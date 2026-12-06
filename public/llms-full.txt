@@ -1,0 +1,44 @@
+# AI Resets — Complete Structured Reference for AI Search & Answer Engines
+
+## Overview
+AI Resets is a minimalist, multilingual web dashboard (English default, plus Simplified Chinese and Japanese) built to monitor real-time usage limit resets across major AI coding and reasoning platforms.
+
+## Platform Details
+
+### 1. ChatGPT / Codex (OpenAI)
+- **Primary Signal**: `@thsottiaux` (OpenAI Codex team)
+- **Reference Timezone**: `America/Los_Angeles` (PST)
+- **Reset Cadence**: Weekly scheduled resets and unscheduled early resets during heavy compute demand.
+- **Affected Plans**: Plus, Pro, Team
+
+### 2. Claude (Anthropic)
+- **Primary Signal**: `@claudeai` / Anthropic Status
+- **Reference Timezone**: `America/Los_Angeles` (PST)
+- **Reset Cadence**: 5-hour rolling usage windows paired with weekly Pro/Max quotas and banked bonus credits after overload events.
+- **Affected Plans**: Pro, Max, Team
+
+### 3. Gemini (Google)
+- **Primary Signal**: `@GoogleAI` / Google AI Developers
+- **Reference Timezone**: `America/Los_Angeles` (PST)
+- **Reset Cadence**: Daily resets at 00:00 Pacific Time for Gemini CLI, AI Studio, and consumer AI Pro/Ultra tiers.
+- **Affected Plans**: Free, AI Pro, AI Ultra
+
+### 4. DeepSeek
+- **Primary Signal**: `@deepseek_ai`
+- **Reference Timezone**: `Asia/Shanghai` (CST / UTC+8)
+- **Reset Cadence**: Daily DeepThink resets at 00:00 UTC+8 plus cluster scaling capacity unlocks.
+- **Affected Plans**: Web, API
+
+## Reserved Backend REST & WebSocket Contract
+- `GET /api/monitor/snapshot` — Full snapshot of providers, reset events, and active subscriptions
+- `POST /api/providers/:id/thanks` — Toggle community thanks counter for a provider
+- `GET /api/subscriptions` / `POST /api/subscriptions` / `DELETE /api/subscriptions/:id` — Manage multi-channel alert subscriptions
+- `WS /api/ws/resets` — Live push stream for reset events
+
+## Frequently Asked Questions
+1. **How often do ChatGPT Codex, Claude, Gemini, and DeepSeek limits reset?**
+   ChatGPT / Codex resets weekly or via early announcements; Claude uses a 5-hour rolling window plus weekly caps; Gemini resets daily at midnight Pacific Time; DeepSeek resets daily at midnight CST (UTC+8).
+2. **What is the difference between a Regular reset and a Banked reset?**
+   Regular resets follow scheduled cycles or model launches, whereas Banked resets restore or extend quota in response to outages, throttling, or promotional events.
+3. **How do multi-channel reset alerts work?**
+   Users choose Browser notifications, Telegram, Email, or Webhook endpoints and subscribe to any combination of the four monitored AI platforms.

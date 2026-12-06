@@ -1,0 +1,164 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  buildHeatmapGrid,
+  computeProviderStats,
+  filterResetEvents,
+  formatRelativeDuration,
+  formatTimestampForZone,
+  validateSubscriptionInput,
+} from './resetAnalytics';
+import { DEFAULT_LOCALE, LOCALE_OPTIONS, pickLocalized, resolveLocale } from '../i18n/translations';
+import type { ResetEvent } from '../types/monitor';
+
+const NOW = Date.parse('2026-12-03T12:00:00.000Z');
+
+const SAMPLE_EVENTS: ResetEvent[] = [
+  {
+    id: 'e1',
+    providerId: 'chatgpt',
+    timestamp: '2026-10-01T12:00:00.000Z',
+    type: 'regular',
+    title: 'Codex weekly quota cleared early',
+    note: 'Plus and Pro users received a fresh weekly quota',
+    titleI18n: {
+      en: 'Codex weekly quota cleared early',
+      zh: 'Codex 每周限额提前刷新',
+      ja: 'Codex 週次枠の早期リセット',
+    },
+    sourceHandle: '@thsottiaux',
+    affectedPlans: ['Plus', 'Pro'],
+  },
+  {
+    id: 'e2',
+    providerId: 'chatgpt',
+    timestamp: '2026-11-10T12:00:00.000Z',
+    type: 'banked',
+    title: 'Outage rollover credit',
+    note: 'Bonus 5-hour window restored',
+    sourceHandle: '@thsottiaux',
+    affectedPlans: ['Pro'],
+  },
+  {
+    id: 'e3',
+    providerId: 'chatgpt',
+    timestamp: '2026-12-03T08:00:00.000Z',
+    type: 'regular',
+    title: 'Codex regular limit reset',
+    note: 'All subscription tiers refreshed',
+    sourceHandle: '@thsottiaux',
+    affectedPlans: ['Plus', 'Pro', 'Team'],
+  },
+];
+
+test('resolveLocale defaults to English and maps zh/ja variants accurately', () => {
+  assert.equal(DEFAULT_LOCALE, 'en');
+  assert.equal(resolveLocale(undefined), 'en');
+  assert.equal(resolveLocale('fr'), 'en');
+  assert.equal(resolveLocale('zh-CN'), 'zh');
+  assert.equal(resolveLocale('zh'), 'zh');
+  assert.equal(resolveLocale('ja-JP'), 'ja');
+  assert.equal(
+    pickLocalized('fallback', SAMPLE_EVENTS[0].titleI18n, 'ja'),
+    'Codex 週次枠の早期リセット'
+  );
+  assert.ok(LOCALE_OPTIONS.every((opt) => opt.nativeLabel.length > 0 && opt.shortCode.length >= 2));
+});
+
+test('formatRelativeDuration returns accurate English, Chinese, and Japanese relative durations', () => {
+  assert.equal(formatRelativeDuration('2026-12-03T11:59:30.000Z', NOW, 'en'), 'Just now');
+  assert.equal(formatRelativeDuration('2026-12-03T11:35:00.000Z', NOW, 'en'), '25 mins ago');
+  assert.equal(formatRelativeDuration('2026-12-03T08:00:00.000Z', NOW, 'en'), '4 hours ago');
+  assert.equal(formatRelativeDuration('2026-12-01T12:00:00.000Z', NOW, 'en'), '2 days ago');
+
+  assert.equal(formatRelativeDuration('2026-12-03T08:00:00.000Z', NOW, 'zh'), '4 小时前');
+  assert.equal(formatRelativeDuration('2026-12-03T08:00:00.000Z', NOW, 'ja'), '4時間前');
+});
+
+test('formatTimestampForZone switches between local and source timezones across locales', () => {
+  const enLocal = formatTimestampForZone(
+    '2026-12-03T08:00:00.000Z',
+    'local',
+    'America/Los_Angeles',
+    'PST',
+    'en'
+  );
+  const enSource = formatTimestampForZone(
+    '2026-12-03T08:00:00.000Z',
+    'source',
+    'America/Los_Angeles',
+    'PST',
+    'en'
+  );
+  const zhLocal = formatTimestampForZone(
+    '2026-12-03T08:00:00.000Z',
+    'local',
+    'America/Los_Angeles',
+    'PST',
+    'zh'
+  );
+  assert.ok(enLocal.includes('Local time'));
+  assert.ok(enSource.includes('PST'));
+  assert.ok(zhLocal.includes('本地时间'));
+});
+
+test('computeProviderStats calculates counts, avg interval, and longest wait accurately', () => {
+  const stats = computeProviderStats(SAMPLE_EVENTS, NOW);
+  assert.equal(stats.totalResets, 3);
+  assert.equal(stats.regularCount, 2);
+  assert.equal(stats.bankedCount, 1);
+  assert.equal(stats.avgIntervalDays, 31.4);
+  assert.equal(stats.longestWaitDays, 40);
+  assert.equal(stats.latestEvent?.id, 'e3');
+});
+
+test('buildHeatmapGrid produces 26 weeks x 7 days with English month labels by default', () => {
+  const grid = buildHeatmapGrid(SAMPLE_EVENTS, NOW, 26, 'en');
+  assert.equal(grid.weeks.length, 26);
+  for (const week of grid.weeks) {
+    assert.equal(week.length, 7);
+  }
+  assert.equal(grid.totalEventsInRange, 3);
+  assert.ok(grid.monthLabels.some((m) => m.label === 'Dec'));
+
+  const zhGrid = buildHeatmapGrid(SAMPLE_EVENTS, NOW, 26, 'zh');
+  assert.ok(zhGrid.monthLabels.some((m) => m.label === '12月'));
+});
+
+test('validateSubscriptionInput enforces channel-specific formats in English and Chinese', () => {
+  const missingProvider = validateSubscriptionInput('email', 'dev@example.com', [], 'en');
+  assert.equal(missingProvider.valid, false);
+  assert.ok(missingProvider.error?.includes('select at least one'));
+
+  const invalidEmailZh = validateSubscriptionInput('email', 'bad', ['chatgpt'], 'zh');
+  assert.equal(invalidEmailZh.valid, false);
+  assert.ok(invalidEmailZh.error?.includes('邮箱'));
+
+  assert.equal(validateSubscriptionInput('email', 'dev@example.com', ['chatgpt'], 'en').valid, true);
+  assert.equal(validateSubscriptionInput('telegram', '@alice_dev', ['claude'], 'en').valid, true);
+  assert.equal(validateSubscriptionInput('webhook', 'https://hooks.example.com/reset', ['gemini'], 'en').valid, true);
+});
+
+test('filterResetEvents matches localized i18n titles and sorts newest first', () => {
+  const mixed: ResetEvent[] = [
+    ...SAMPLE_EVENTS,
+    {
+      id: 'c1',
+      providerId: 'claude',
+      timestamp: '2026-12-03T10:00:00.000Z',
+      type: 'banked',
+      title: 'Claude Pro 5-hour window unlocked early',
+      note: 'Anthropic restored capacity',
+      sourceHandle: '@claudeai',
+      affectedPlans: ['Pro', 'Max'],
+    },
+  ];
+
+  const onlyClaude = filterResetEvents(mixed, { providerId: 'claude', type: 'all', query: '' });
+  assert.equal(onlyClaude.length, 1);
+  assert.equal(onlyClaude[0].id, 'c1');
+
+  const zhQueryMatch = filterResetEvents(mixed, { providerId: 'all', type: 'all', query: '提前刷新' });
+  assert.equal(zhQueryMatch.length, 1);
+  assert.equal(zhQueryMatch[0].id, 'e1');
+});

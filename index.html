@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Resets – Live ChatGPT, Claude &amp; Gemini Limit Tracker</title>
+    <meta
+      name="description"
+      content="Track live AI usage limit resets for ChatGPT, Codex, Claude, Gemini, and DeepSeek with 26-week heatmaps and instant alerts."
+    />
+    <meta
+      name="keywords"
+      content="ChatGPT limit reset, Codex reset tracker, Claude 5 hour limit reset, Gemini quota reset, DeepSeek reset monitor, AI usage limits"
+    />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="author" content="AI Resets" />
+    <meta name="theme-color" content="#F7F8FA" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#090B0F" media="(prefers-color-scheme: dark)" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="AI Resets" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="zh_CN" />
+    <meta property="og:locale:alternate" content="ja_JP" />
+    <meta property="og:title" content="AI Resets – Live ChatGPT, Claude &amp; Gemini Limit Tracker" />
+    <meta
+      property="og:description"
+      content="Track live AI usage limit resets for ChatGPT, Codex, Claude, Gemini, and DeepSeek with 26-week heatmaps and instant alerts."
+    />
+    <meta property="og:image" content="/og-cover.svg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="AI Resets multi-platform quota reset dashboard preview" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="AI Resets – Live ChatGPT, Claude &amp; Gemini Limit Tracker" />
+    <meta
+      name="twitter:description"
+      content="Track live AI usage limit resets for ChatGPT, Codex, Claude, Gemini, and DeepSeek with 26-week heatmaps and instant alerts."
+    />
+    <meta name="twitter:image" content="/og-cover.svg" />
+
+    <script id="ai-resets-jsonld" type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebApplication",
+            "name": "AI Resets",
+            "alternateName": "Multi-AI Quota Reset Monitor",
+            "applicationCategory": "DeveloperApplication",
+            "operatingSystem": "All",
+            "inLanguage": ["en", "zh-CN", "ja"],
+            "description": "Real-time multi-platform AI quota reset monitor tracking ChatGPT, Codex, Claude, Gemini, and DeepSeek reset announcements, intervals, and 26-week history heatmaps.",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            },
+            "featureList": [
+              "Simultaneous live status for ChatGPT / Codex, Claude, Gemini, and DeepSeek",
+              "26-week interactive reset heatmap distinguishing regular and banked resets",
+              "Source timezone vs. local timezone toggle",
+              "Browser, Telegram, Email, and Webhook reset alert subscriptions"
+            ]
+          },
+          {
+            "@type": "Dataset",
+            "name": "Multi-Platform AI Usage Limit Reset History",
+            "description": "Structured timeline of regular quota refreshes and banked rollover resets across OpenAI ChatGPT/Codex, Anthropic Claude, Google Gemini, and DeepSeek.",
+            "keywords": [
+              "ChatGPT reset",
+              "Codex limit",
+              "Claude 5 hour window",
+              "Gemini quota refresh",
+              "DeepSeek DeepThink cap"
+            ],
+            "license": "https://creativecommons.org/licenses/by/4.0/",
+            "variableMeasured": [
+              "Total Resets",
+              "Average Reset Interval (days)",
+              "Longest Wait (days)"
+            ]
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "How often do ChatGPT Codex, Claude, Gemini, and DeepSeek limits reset?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "ChatGPT / Codex typically refreshes weekly or via early manual resets announced by @thsottiaux after peak load. Claude uses a rolling 5-hour session window paired with weekly Pro/Max quotas. Gemini resets daily limits at midnight Pacific Time (PST/PDT), and DeepSeek refreshes deep-thinking quotas daily at 00:00 CST (UTC+8)."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "What is the difference between a Regular reset and a Banked reset?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "A Regular reset clears your standard usage counter on a scheduled cadence or global release. A Banked (or bonus rollover) reset happens when a provider restores consumed quota after service outages, latency spikes, or promotional capacity expansions."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How do multi-channel reset alerts work?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "You can subscribe via Browser notifications, Telegram, Email, or Webhook and choose any combination of AI platforms. Once connected to a backend worker, new verified reset announcements trigger instant notifications to your chosen endpoints."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-[#F7F8FA] text-zinc-950 antialiased dark:bg-[#090B0F] dark:text-zinc-100">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

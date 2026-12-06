@@ -1,0 +1,6 @@
+{
+  "name": "AI Resets — 多平台 AI 额度重置监控",
+  "description": "简约清晰的多平台 AI 额度重置实时监控面板，同时追踪 ChatGPT、Claude、Gemini 与 DeepSeek 的重置动态、历史热力图与订阅提醒。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
