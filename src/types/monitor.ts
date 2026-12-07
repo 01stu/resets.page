@@ -1,6 +1,6 @@
 export type Locale = 'en' | 'zh' | 'ja';
 
-export type AIProviderId = 'chatgpt' | 'claude' | 'gemini' | 'deepseek';
+export type AIProviderId = 'chatgpt' | 'claude' | 'gemini' | 'grok';
 
 export type ResetType = 'regular' | 'banked';
 

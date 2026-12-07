@@ -136,7 +136,7 @@ test('validateSubscriptionInput enforces channel-specific formats in English and
 
   assert.equal(validateSubscriptionInput('email', 'dev@example.com', ['chatgpt'], 'en').valid, true);
   assert.equal(validateSubscriptionInput('telegram', '@alice_dev', ['claude'], 'en').valid, true);
-  assert.equal(validateSubscriptionInput('webhook', 'https://hooks.example.com/reset', ['gemini'], 'en').valid, true);
+  assert.equal(validateSubscriptionInput('webhook', 'https://hooks.example.com/reset', ['gemini', 'grok'], 'en').valid, true);
 });
 
 test('filterResetEvents matches localized i18n titles and sorts newest first', () => {
@@ -152,11 +152,25 @@ test('filterResetEvents matches localized i18n titles and sorts newest first', (
       sourceHandle: '@claudeai',
       affectedPlans: ['Pro', 'Max'],
     },
+    {
+      id: 'g1',
+      providerId: 'grok',
+      timestamp: '2026-12-03T11:00:00.000Z',
+      type: 'regular',
+      title: 'Grok DeepSearch daily limit reset',
+      note: 'SuperGrok and X Premium+ quotas refreshed',
+      sourceHandle: '@grok',
+      affectedPlans: ['SuperGrok', 'X Premium+'],
+    },
   ];
 
   const onlyClaude = filterResetEvents(mixed, { providerId: 'claude', type: 'all', query: '' });
   assert.equal(onlyClaude.length, 1);
   assert.equal(onlyClaude[0].id, 'c1');
+
+  const onlyGrok = filterResetEvents(mixed, { providerId: 'grok', type: 'all', query: '' });
+  assert.equal(onlyGrok.length, 1);
+  assert.equal(onlyGrok[0].id, 'g1');
 
   const zhQueryMatch = filterResetEvents(mixed, { providerId: 'all', type: 'all', query: '提前刷新' });
   assert.equal(zhQueryMatch.length, 1);

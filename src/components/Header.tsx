@@ -85,7 +85,7 @@ export function Header({
           href="#overview"
           className="text-lg font-bold tracking-tight text-zinc-950 whitespace-nowrap shrink-0 dark:text-zinc-50"
         >
-          AI Resets
+          Resets.Page
         </a>
 
         {/* Zone 2: Clean single-line navigation links */}

@@ -63,13 +63,13 @@ export function ProviderOverviewStrip({
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0">
                   <span
-                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md border transition-colors ${
+                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-colors ${
                       isSelected
-                        ? 'border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950'
-                        : 'border-zinc-200/90 bg-zinc-50 text-zinc-700 dark:border-[#2A303E] dark:bg-[#171C25] dark:text-zinc-300'
+                        ? 'border-zinc-900/20 bg-zinc-100 text-zinc-950 dark:border-zinc-300/25 dark:bg-[#1D2330] dark:text-zinc-50'
+                        : 'border-zinc-200/90 bg-zinc-50 text-zinc-800 dark:border-[#2A303E] dark:bg-[#171C25] dark:text-zinc-200'
                     }`}
                   >
-                    <ProviderIcon providerId={provider.id} className="h-4 w-4" />
+                    <ProviderIcon providerId={provider.id} className="h-[18px] w-[18px]" />
                   </span>
                   <div className="min-w-0">
                     <div className="truncate text-sm font-semibold text-zinc-950 dark:text-zinc-50">

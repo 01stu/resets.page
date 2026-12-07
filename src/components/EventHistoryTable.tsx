@@ -214,8 +214,8 @@ export function EventHistoryTable({
                       >
                         <td className="py-3 pr-4 pl-5 align-top whitespace-nowrap">
                           <div className="flex items-center gap-2">
-                            <span className="text-zinc-600 dark:text-zinc-400">
-                              <ProviderIcon providerId={event.providerId} className="h-3.5 w-3.5" />
+                            <span className="text-zinc-900 dark:text-zinc-100">
+                              <ProviderIcon providerId={event.providerId} className="h-4 w-4" />
                             </span>
                             <span className="font-medium text-zinc-900 dark:text-zinc-100">
                               {provider?.name ?? event.providerId}

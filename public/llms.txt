@@ -1,13 +1,14 @@
-# AI Resets — Multi-Platform AI Quota Reset Monitor
+# Resets.Page — Multi-Platform AI Quota Reset Monitor
 
-> Live tracker for usage limit resets across OpenAI ChatGPT / Codex, Anthropic Claude, Google Gemini, and DeepSeek. Supports English (default), Simplified Chinese (`?lang=zh`), and Japanese (`?lang=ja`).
+> Official site: https://resets.page
+> Live tracker for usage limit resets across OpenAI ChatGPT / Codex, Anthropic Claude, Google Gemini, and xAI Grok. Supports English (default), Simplified Chinese (`https://resets.page/?lang=zh`), and Japanese (`https://resets.page/?lang=ja`).
 
 ## Tracked AI Platforms & Reset Schedules
 
 - **ChatGPT / Codex (OpenAI)**: Tracked via `@thsottiaux`. Regular weekly quota refreshes plus early manual resets after peak capacity events. Reference timezone: `America/Los_Angeles` (PST/PDT). Plans: Plus, Pro, Team.
 - **Claude (Anthropic)**: Tracked via `@claudeai`. Combines a rolling 5-hour session window with weekly Pro/Max quotas and banked rollover credits after service throttling or 529 overloads. Reference timezone: `America/Los_Angeles` (PST/PDT). Plans: Pro, Max, Team.
 - **Gemini (Google)**: Tracked via `@GoogleAI`. Daily request quota resets at midnight Pacific Time (00:00 PST/PDT) across AI Pro, AI Ultra, AI Studio, and Gemini CLI. Plans: Free, AI Pro, AI Ultra.
-- **DeepSeek**: Tracked via `@deepseek_ai`. Daily DeepThink quota refresh at 00:00 CST (UTC+8) plus off-peak API concurrency expansions. Plans: Web, API.
+- **Grok (xAI)**: Tracked via `@grok`. 2-hour rolling chat window paired with daily DeepSearch resets and SuperGrok / X Premium+ capacity updates. Reference timezone: `America/Los_Angeles` (PST/PDT). Plans: X Premium+, SuperGrok, Heavy, API.
 
 ## Reset Classification
 
@@ -17,4 +18,4 @@
 ## Key Features & Reserved API Endpoints
 
 - Simultaneous 4-platform live overview, 26-week interactive calendar heatmap, filterable event feed, and multi-channel alerts (Browser, Telegram, Email, Webhook).
-- Detailed reference: [llms-full.txt](/llms-full.txt)
+- Detailed reference: [llms-full.txt](https://resets.page/llms-full.txt)

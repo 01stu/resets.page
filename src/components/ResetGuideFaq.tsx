@@ -52,7 +52,7 @@ export function ResetGuideFaq({ locale, providers }: ResetGuideFaqProps) {
                 <tr key={provider.id} className="hover:bg-zinc-50/60 dark:hover:bg-[#161B24]/70">
                   <td className="py-3 pr-4 pl-5 font-medium text-zinc-900 whitespace-nowrap dark:text-zinc-100">
                     <div className="flex items-center gap-2">
-                      <ProviderIcon providerId={provider.id} className="h-3.5 w-3.5 text-zinc-500" />
+                      <ProviderIcon providerId={provider.id} className="h-4 w-4 text-zinc-900 dark:text-zinc-100" />
                       <span>{provider.name}</span>
                     </div>
                   </td>

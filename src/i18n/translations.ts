@@ -196,11 +196,11 @@ export interface TranslationDictionary {
 export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
   en: {
     seo: {
-      title: 'AI Resets – Live ChatGPT, Claude & Gemini Limit Tracker',
+      title: 'Resets.Page – Live ChatGPT, Claude, Gemini & Grok Limit Tracker',
       description:
-        'Track live AI usage limit resets for ChatGPT, Codex, Claude, Gemini, and DeepSeek with 26-week heatmaps and instant alerts.',
+        'Track live AI usage limit resets for ChatGPT, Codex, Claude, Gemini, and Grok with 26-week heatmaps and instant alerts.',
       keywords:
-        'ChatGPT limit reset, Codex reset tracker, Claude 5 hour limit reset, Gemini quota reset, DeepSeek reset monitor, AI usage limits',
+        'ChatGPT limit reset, Codex reset tracker, Claude 5 hour limit reset, Gemini quota reset, Grok reset monitor, AI usage limits',
     },
     nav: {
       overview: 'Overview',
@@ -309,7 +309,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       sectionLabel: 'AI Reset Cadence Reference & FAQ',
       heading: 'Reset Cadence & Frequently Asked Questions',
       subtitle:
-        'Verified quota refresh windows and terminology across ChatGPT / Codex, Claude, Gemini, and DeepSeek.',
+        'Verified quota refresh windows and terminology across ChatGPT / Codex, Claude, Gemini, and Grok.',
       cadenceTableTitle: 'Platform Reset Schedules at a Glance',
       colProvider: 'AI Platform',
       colSource: 'Primary Signal',
@@ -317,9 +317,9 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       colTimeZone: 'Reference Timezone',
       items: [
         {
-          question: 'How often do ChatGPT Codex, Claude, Gemini, and DeepSeek limits reset?',
+          question: 'How often do ChatGPT Codex, Claude, Gemini, and Grok limits reset?',
           answer:
-            'ChatGPT / Codex typically refreshes weekly or via early manual resets announced by @thsottiaux after peak load. Claude uses a rolling 5-hour session window paired with weekly Pro/Max quotas. Gemini resets daily limits at midnight Pacific Time (PST/PDT), and DeepSeek refreshes deep-thinking quotas daily at 00:00 CST (UTC+8).',
+            'ChatGPT / Codex typically refreshes weekly or via early manual resets announced by @thsottiaux after peak load. Claude uses a rolling 5-hour session window paired with weekly Pro/Max quotas. Gemini resets daily limits at midnight Pacific Time (PST/PDT), and Grok uses a 2-hour rolling chat window paired with daily DeepSearch and SuperGrok resets.',
         },
         {
           question: 'What is the difference between a Regular reset and a Banked reset?',
@@ -384,17 +384,17 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       retry: 'Retry',
     },
     footer: {
-      tagline: 'AI Resets · Multi-Platform AI Quota Reset Monitor',
+      tagline: 'Resets.Page · Multi-Platform AI Quota Reset Monitor',
       webhookLink: 'Webhook API',
     },
   },
   zh: {
     seo: {
-      title: 'AI Resets — 多平台 AI 额度重置监控（ChatGPT / Claude / Gemini）',
+      title: 'Resets.Page — 多平台 AI 额度重置监控（ChatGPT / Claude / Gemini / Grok）',
       description:
-        '实时监控 ChatGPT、Codex、Claude、Gemini 与 DeepSeek 的额度重置动态、26 周历史热力图与多渠道重置提醒。',
+        '实时监控 ChatGPT、Codex、Claude、Gemini 与 Grok 的额度重置动态、26 周历史热力图与多渠道重置提醒。',
       keywords:
-        'ChatGPT 额度重置, Codex 重置监控, Claude 5小时限流, Gemini 配额刷新, DeepSeek 限额监控',
+        'ChatGPT 额度重置, Codex 重置监控, Claude 5小时限流, Gemini 配额刷新, Grok 限额监控',
     },
     nav: {
       overview: '多平台总览',
@@ -502,7 +502,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
     faq: {
       sectionLabel: '各平台重置规律与常见问题',
       heading: '平台重置规律与常见问题',
-      subtitle: '汇总 ChatGPT / Codex、Claude、Gemini 与 DeepSeek 的常规配额刷新机制与名词说明。',
+      subtitle: '汇总 ChatGPT / Codex、Claude、Gemini 与 Grok 的常规配额刷新机制与名词说明。',
       cadenceTableTitle: '主流平台重置周期速览',
       colProvider: 'AI 平台',
       colSource: '核心监控源',
@@ -510,9 +510,9 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       colTimeZone: '参考时区',
       items: [
         {
-          question: 'ChatGPT Codex、Claude、Gemini 和 DeepSeek 通常多久重置一次额度？',
+          question: 'ChatGPT Codex、Claude、Gemini 和 Grok 通常多久重置一次额度？',
           answer:
-            'ChatGPT / Codex 通常按周刷新，或在高峰限流后由 @thsottiaux 发布提前重置公告；Claude 采用 5 小时滑动窗口与周度配额结合；Gemini 在太平洋时间（PST/PDT）午夜 00:00 刷新每日额度；DeepSeek 则于北京时间 00:00（UTC+8）刷新深度思考配额。',
+            'ChatGPT / Codex 通常按周刷新，或在高峰限流后由 @thsottiaux 发布提前重置公告；Claude 采用 5 小时滑动窗口与周度配额结合；Gemini 在太平洋时间（PST/PDT）午夜 00:00 刷新每日额度；Grok 采用 2 小时滑动对话窗口，并按日刷新 DeepSearch 与 SuperGrok / X Premium+ 配额。',
         },
         {
           question: '「常规重置」和「补偿 / 顺延」有什么区别？',
@@ -577,17 +577,17 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       retry: '重新加载',
     },
     footer: {
-      tagline: 'AI Resets · 多平台 AI 额度重置追踪看板',
+      tagline: 'Resets.Page · 多平台 AI 额度重置追踪看板',
       webhookLink: 'Webhook 接入',
     },
   },
   ja: {
     seo: {
-      title: 'AI Resets – ChatGPT・Claude・Gemini 利用枠リセット監視',
+      title: 'Resets.Page – ChatGPT・Claude・Gemini・Grok 利用枠リセット監視',
       description:
-        'ChatGPT、Codex、Claude、Gemini、DeepSeek の利用制限リセットをリアルタイムで追跡。26週間の履歴ヒートマップと即時アラートに対応。',
+        'ChatGPT、Codex、Claude、Gemini、Grok の利用制限リセットをリアルタイムで追跡。26週間の履歴ヒートマップと即時アラートに対応。',
       keywords:
-        'ChatGPT リセット, Codex 制限解除, Claude 5時間制限, Gemini クォータ, DeepSeek 監視',
+        'ChatGPT リセット, Codex 制限解除, Claude 5時間制限, Gemini クォータ, Grok 監視',
     },
     nav: {
       overview: '概要',
@@ -695,7 +695,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
     faq: {
       sectionLabel: 'AIリセット周期とFAQ',
       heading: 'リセット周期とよくある質問',
-      subtitle: 'ChatGPT / Codex、Claude、Gemini、DeepSeek の公式リセット仕様と用語ガイド。',
+      subtitle: 'ChatGPT / Codex、Claude、Gemini、Grok の公式リセット仕様と用語ガイド。',
       cadenceTableTitle: 'プラットフォーム別リセット周期一覧',
       colProvider: 'AI プラットフォーム',
       colSource: '主な監視ソース',
@@ -703,9 +703,9 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       colTimeZone: '基準タイムゾーン',
       items: [
         {
-          question: 'ChatGPT Codex・Claude・Gemini・DeepSeek の制限はどのくらいでリセットされますか？',
+          question: 'ChatGPT Codex・Claude・Gemini・Grok の制限はどのくらいでリセットされますか？',
           answer:
-            'ChatGPT / Codex は主に週次リセットおよび高負荷後の臨時の早期リセットが行われます。Claude は5時間ローリング枠と週次枠を併用しています。Gemini は米国太平洋時間（PST/PDT）の00:00、DeepSeek は北京時間（CST / UTC+8）の00:00に日次枠が更新されます。',
+            'ChatGPT / Codex は主に週次リセットおよび高負荷後の臨時の早期リセットが行われます。Claude は5時間ローリング枠と週次枠を併用しています。Gemini は米国太平洋時間（PST/PDT）の00:00に日次枠が更新され、Grok は2時間ローリング会話枠と日次の DeepSearch / SuperGrok 更新を採用しています。',
         },
         {
           question: '「定期リセット」と「補填・繰越」の違いは何ですか？',
@@ -770,7 +770,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       retry: '再読み込み',
     },
     footer: {
-      tagline: 'AI Resets · マルチAI 利用枠リセット監視ダッシュボード',
+      tagline: 'Resets.Page · マルチAI 利用枠リセット監視ダッシュボード',
       webhookLink: 'Webhook 連携',
     },
   },

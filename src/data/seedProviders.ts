@@ -99,29 +99,29 @@ export const INITIAL_PROVIDERS: AIProvider[] = [
     },
   },
   {
-    id: 'deepseek',
-    name: 'DeepSeek',
-    productName: 'DeepSeek Web & API',
-    company: 'DeepSeek',
+    id: 'grok',
+    name: 'Grok',
+    productName: 'Grok SuperGrok & API',
+    company: 'xAI',
     description:
-      'Monitors DeepSeek DeepThink daily caps, off-peak API discount windows, and cluster scaling resets.',
+      'Monitors Grok 2-hour rolling windows, DeepSearch daily caps, and SuperGrok / X Premium+ quota resets.',
     descriptionI18n: {
-      en: 'Monitors DeepSeek DeepThink daily caps, off-peak API discount windows, and cluster scaling resets.',
-      zh: '监控 DeepSeek 对话深度思考额度、API 夜间优惠窗口与算力扩容后的配额解除状态。',
-      ja: 'DeepSeek DeepThink の日次上限、夜間API割引枠、クラスタ増強時の制限解除を監視。',
+      en: 'Monitors Grok 2-hour rolling windows, DeepSearch daily caps, and SuperGrok / X Premium+ quota resets.',
+      zh: '监控 Grok 2 小时滑动对话窗口、DeepSearch 每日配额及 SuperGrok / X Premium+ 额度重置动态。',
+      ja: 'Grok の2時間ローリング枠、DeepSearch 日次上限、SuperGrok / X Premium+ の制限解除を監視。',
     },
-    sourceHandle: '@deepseek_ai',
-    sourceLabel: 'DeepSeek Official',
-    sourceTimeZone: 'Asia/Shanghai',
-    sourceTimeZoneLabel: 'CST',
-    accentHex: '#0F766E',
-    thanksCount: 6328,
-    onlineWatchers: 152,
-    resetCadenceHint: 'Daily 00:00 CST (UTC+8) / Cluster expansion resets',
+    sourceHandle: '@grok',
+    sourceLabel: 'xAI / Grok Official',
+    sourceTimeZone: 'America/Los_Angeles',
+    sourceTimeZoneLabel: 'PST',
+    accentHex: '#18181B',
+    thanksCount: 7845,
+    onlineWatchers: 186,
+    resetCadenceHint: '2-hour rolling window + Daily DeepSearch reset',
     resetCadenceHintI18n: {
-      en: 'Daily 00:00 CST (UTC+8) / Cluster expansion resets',
-      zh: '每日 UTC+8 零点 / 集群扩容重置',
-      ja: '毎日 00:00 CST (UTC+8) / クラスタ増強時リセット',
+      en: '2-hour rolling window + Daily DeepSearch reset',
+      zh: '2 小时滑动窗口 + 每日 DeepSearch 刷新',
+      ja: '2時間ローリング枠 + DeepSearch 日次リセット',
     },
   },
 ];
@@ -551,84 +551,156 @@ const GEMINI_HISTORY_OFFSETS: SeedOffsetSpec[] = [
   },
 ];
 
-const DEEPSEEK_HISTORY_OFFSETS: SeedOffsetSpec[] = [
+const GROK_HISTORY_OFFSETS: SeedOffsetSpec[] = [
   {
     daysAgo: 2,
     type: 'regular',
     title: {
-      en: 'DeepSeek DeepThink daily reset',
-      zh: 'DeepSeek 深度思考每日重置',
-      ja: 'DeepSeek DeepThink 日次リセット',
+      en: 'Grok DeepSearch daily quota reset',
+      zh: 'Grok DeepSearch 每日配额重置',
+      ja: 'Grok DeepSearch 日次クォータリセット',
     },
     note: {
-      en: 'Triggered at 00:00 CST (UTC+8) for Web and mobile apps.',
-      zh: '北京时间 00:00 触发 Web 与 App 深度思考额度刷新。',
-      ja: '北京時間 00:00 に Web・アプリ版の DeepThink 枠が更新されました。',
+      en: '2-hour chat window and daily DeepSearch / Think allowances refreshed across all tiers.',
+      zh: '2 小时滑动对话窗口与每日 DeepSearch / Think 额度在各订阅层级同步刷新。',
+      ja: '2時間チャット枠と日次 DeepSearch / Think 枠が全プランで更新されました。',
     },
-    plans: ['Web', 'API'],
+    plans: ['SuperGrok', 'X Premium+'],
   },
   {
     daysAgo: 7,
     type: 'banked',
-    title: { en: 'Off-peak cluster capacity expansion', zh: '算力集群扩容额外放量', ja: 'アイドル時クラスタ増強・増枠' },
-    note: { en: 'Higher off-peak concurrency carried over.', zh: '晚间闲时并发与深度思考次数临时放宽并顺延。', ja: '夜間アイドル時の並列実行枠を一時拡大・繰越。' },
-    plans: ['Web', 'API'],
+    title: {
+      en: 'Colossus cluster expansion bonus quota',
+      zh: 'Colossus 集群扩容额外放量',
+      ja: 'Colossus クラスタ増強による追加枠',
+    },
+    note: {
+      en: 'Temporary 2x Grok-3 reasoning headroom carried forward for active subscribers.',
+      zh: 'Colossus 算力扩容后为活跃订阅用户开放临时双倍推理额度并顺延。',
+      ja: 'Colossus クラスタ増強に伴いアクティブユーザー向けの2倍推論枠を繰越付与。',
+    },
+    plans: ['SuperGrok', 'Heavy'],
   },
   {
     daysAgo: 13,
     type: 'regular',
-    title: { en: 'Regular DeepThink cap reset', zh: '常规周期限额刷新', ja: '定期上限リフレッシュ' },
-    note: { en: 'All active DeepThink limits cleared.', zh: '所有活跃账号深度思考限流状态已重置。', ja: '全アカウントの DeepThink 制限状態を解除。' },
-    plans: ['Web'],
+    title: {
+      en: 'Regular 2-hour & daily cap refresh',
+      zh: '常规周期与每日限额刷新',
+      ja: '定期2時間・日次上限リフレッシュ',
+    },
+    note: {
+      en: 'All active Grok Web and X app rate-limit counters cleared.',
+      zh: 'Grok Web 端与 X 客户端限流计数器全部归零。',
+      ja: 'Grok Web および X アプリの制限カウンターをすべて初期化。',
+    },
+    plans: ['SuperGrok', 'X Premium+'],
   },
   {
     daysAgo: 22,
     type: 'regular',
-    title: { en: 'Model checkpoint update reset', zh: '模型权重更新伴随重置', ja: 'モデル更新に伴うリセット' },
-    note: { en: 'Reset usage counters following checkpoint rollout.', zh: '小版本迭代完成，全量用户限额归零。', ja: 'マイナーアップデート完了に伴い全ユーザー枠を初期化。' },
-    plans: ['Web', 'API'],
+    title: {
+      en: 'Grok model update usage reset',
+      zh: 'Grok 模型升级伴随额度重置',
+      ja: 'Grok モデル更新に伴うリセット',
+    },
+    note: {
+      en: 'Reset rolling conversation counters following reasoning model release.',
+      zh: '推理模型小版本迭代完成，全量用户限额归零。',
+      ja: '推論モデルアップデート完了に伴い全ユーザー枠を初期化。',
+    },
+    plans: ['SuperGrok', 'X Premium+', 'Heavy'],
   },
   {
     daysAgo: 34,
     type: 'banked',
-    title: { en: 'Busy-server compensation credit', zh: '高峰期繁忙补偿', ja: 'サーバー混雑時の補填' },
-    note: { en: 'Extra DeepThink turns granted after peak busy alerts.', zh: '针对当日服务器繁忙提示，自动补发额外对话次数。', ja: '混雑エラー発生分として追加の対話回数を自動付与。' },
-    plans: ['Web'],
+    title: {
+      en: 'Peak traffic throttling credit',
+      zh: '高峰期限流补偿配额',
+      ja: 'ピーク混雑制限の補填枠',
+    },
+    note: {
+      en: 'Extra Think turns granted after high-load queueing spikes.',
+      zh: '针对高并发排队期间的触发限制，自动补发额外深度推理次数。',
+      ja: '高負荷キュー発生時の制限に対し、追加の推論回数を自動付与。',
+    },
+    plans: ['SuperGrok'],
   },
   {
     daysAgo: 46,
     type: 'regular',
-    title: { en: 'Midnight CST quota refresh', zh: '常规额度刷新', ja: '定例枠リフレッシュ' },
-    note: { en: 'Daily UTC+8 reset completed.', zh: '北京时间零点常规重置。', ja: '北京時間0時の定期リセット。' },
-    plans: ['Web', 'API'],
+    title: {
+      en: 'Scheduled DeepSearch quota reset',
+      zh: '常规 DeepSearch 额度刷新',
+      ja: '定例 DeepSearch 枠リフレッシュ',
+    },
+    note: {
+      en: 'Daily UTC/PST cycle reset completed.',
+      zh: '每日周期常规重置完成。',
+      ja: '日次定例リセットが完了しました。',
+    },
+    plans: ['SuperGrok', 'X Premium+'],
   },
   {
     daysAgo: 63,
     type: 'regular',
-    title: { en: 'API concurrency limit reset', zh: 'API 并发限额重置', ja: 'API 並列上限リセット' },
-    note: { en: 'Cleared legacy rate-limit flags.', zh: '释放历史限速标记并刷新配额。', ja: '過去のレート制限フラグを解除し枠を更新。' },
-    plans: ['API'],
+    title: {
+      en: 'xAI API & SuperGrok rate-limit reset',
+      zh: 'xAI API 与 SuperGrok 并发重置',
+      ja: 'xAI API・SuperGrok 制限リセット',
+    },
+    note: {
+      en: 'Cleared legacy rate-limit flags and restored standard RPM caps.',
+      zh: '释放历史限速标记并恢复标准并发阈值。',
+      ja: '過去のレート制限フラグを解除し標準RPM上限へ復旧。',
+    },
+    plans: ['SuperGrok', 'Heavy'],
   },
   {
     daysAgo: 85,
     type: 'banked',
-    title: { en: 'Nightly discount window rollover', zh: '夜间错峰优惠额度顺延', ja: '夜間割引枠の繰越' },
-    note: { en: 'Unused off-peak quota retained for 24h.', zh: '未使用的错峰额度保留至次日。', ja: '未使用のオフピーク枠を翌日まで延長。' },
-    plans: ['API'],
+    title: {
+      en: 'Weekend SuperGrok rollover allowance',
+      zh: '周末 SuperGrok 额外额度顺延',
+      ja: '週末 SuperGrok 枠の繰越',
+    },
+    note: {
+      en: 'Unused DeepSearch quota retained into the next 24h cycle.',
+      zh: '未耗尽的 DeepSearch 配额顺延至下一周期。',
+      ja: '未使用の DeepSearch 枠を翌24時間サイクルへ延長。',
+    },
+    plans: ['SuperGrok'],
   },
   {
     daysAgo: 112,
     type: 'regular',
-    title: { en: 'Platform-wide quota reset', zh: '常规额度重置', ja: '全プラットフォームリセット' },
-    note: { en: 'All conversation caps refreshed.', zh: '全平台对话配额刷新完成。', ja: '全対話クォータの更新完了。' },
-    plans: ['Web', 'API'],
+    title: {
+      en: 'Platform-wide Grok quota reset',
+      zh: '全平台 Grok 额度重置',
+      ja: 'Grok 全プラットフォームリセット',
+    },
+    note: {
+      en: 'All conversation and Think windows refreshed.',
+      zh: '全平台对话与深度推理配额刷新完成。',
+      ja: 'すべての対話・推論クォータを更新しました。',
+    },
+    plans: ['SuperGrok', 'X Premium+'],
   },
   {
     daysAgo: 145,
     type: 'regular',
-    title: { en: 'Cluster scaling full unlock', zh: '集群扩容全员重置', ja: 'クラスタ増強の全面解除' },
-    note: { en: 'Lifted peak-hour throttling across all accounts.', zh: '解除高峰期限流限制。', ja: 'ピーク時の速度制限を全面解除。' },
-    plans: ['Web', 'API'],
+    title: {
+      en: 'Cluster scaling full unlock',
+      zh: '集群扩容全员限额解除',
+      ja: 'クラスタ増強の全面解除',
+    },
+    note: {
+      en: 'Lifted peak-hour throttling across all Grok accounts.',
+      zh: '全面解除高峰期对话速率限制。',
+      ja: 'ピーク時の速度制限を全面解除しました。',
+    },
+    plans: ['SuperGrok', 'X Premium+'],
   },
 ];
 
@@ -698,25 +770,25 @@ export function generateSeedEvents(nowMs: number): ResetEvent[] {
       affectedPlans: ['Free', 'AI Pro', 'AI Ultra'],
     },
     {
-      id: 'deepseek-latest',
-      providerId: 'deepseek',
-      timestamp: isoHoursAgo(nowMs, 29),
+      id: 'grok-latest',
+      providerId: 'grok',
+      timestamp: isoHoursAgo(nowMs, 6),
       type: 'regular',
-      title: 'DeepSeek DeepThink cycle reset',
-      note: 'Inference cluster load stabilized; Web DeepThink daily limits and API concurrency caps returned to standard thresholds.',
+      title: 'Grok 2-hour & DeepSearch quota reset',
+      note: 'xAI inference capacity stabilized; SuperGrok and X Premium+ rolling 2-hour chat windows and DeepSearch limits refreshed.',
       titleI18n: {
-        en: 'DeepSeek DeepThink cycle reset',
-        zh: 'DeepSeek 深度思考周期重置',
-        ja: 'DeepSeek DeepThink 周期リセット',
+        en: 'Grok 2-hour & DeepSearch quota reset',
+        zh: 'Grok 2 小时与 DeepSearch 配额重置',
+        ja: 'Grok 2時間・DeepSearch クォータリセット',
       },
       noteI18n: {
-        en: 'Inference cluster load stabilized; Web DeepThink daily limits and API concurrency caps returned to standard thresholds.',
-        zh: '推理集群负载回落，Web 端深度思考上限与 API 并发限额已恢复常规阈值。',
-        ja: '推論クラスタの負荷が安定し、Web版 DeepThink 上限および API 並列数が標準値へ回復しました。',
+        en: 'xAI inference capacity stabilized; SuperGrok and X Premium+ rolling 2-hour chat windows and DeepSearch limits refreshed.',
+        zh: 'xAI 推理集群负载回落，SuperGrok 与 X Premium+ 的 2 小时对话窗口及 DeepSearch 配额已恢复标准上限。',
+        ja: 'xAI 推論クラスタが安定し、SuperGrok と X Premium+ の2時間チャット枠および DeepSearch 上限が回復しました。',
       },
-      sourceHandle: '@deepseek_ai',
-      sourceUrl: 'https://x.com/deepseek_ai',
-      affectedPlans: ['Web', 'API'],
+      sourceHandle: '@grok',
+      sourceUrl: 'https://x.com/grok',
+      affectedPlans: ['SuperGrok', 'X Premium+', 'Heavy'],
     },
   ];
 
@@ -744,7 +816,7 @@ export function generateSeedEvents(nowMs: number): ResetEvent[] {
   appendHistory('chatgpt', '@thsottiaux', CHATGPT_HISTORY_OFFSETS);
   appendHistory('claude', '@claudeai', CLAUDE_HISTORY_OFFSETS);
   appendHistory('gemini', '@GoogleAI', GEMINI_HISTORY_OFFSETS);
-  appendHistory('deepseek', '@deepseek_ai', DEEPSEEK_HISTORY_OFFSETS);
+  appendHistory('grok', '@grok', GROK_HISTORY_OFFSETS);
 
   return events.sort((a, b) => Date.parse(b.timestamp) - Date.parse(a.timestamp));
 }

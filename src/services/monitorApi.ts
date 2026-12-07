@@ -34,7 +34,7 @@ export const BACKEND_API_ENDPOINTS = {
   liveWebSocket: '/api/ws/resets',
 } as const;
 
-const STORAGE_KEY = 'ai_resets_monitor_state_v2';
+const STORAGE_KEY = 'ai_resets_monitor_state_v3';
 
 interface PersistedLocalState {
   providers: AIProvider[];

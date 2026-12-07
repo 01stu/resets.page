@@ -32,11 +32,13 @@ function upsertLink(rel: string, href: string, hreflang?: string): void {
   el.setAttribute('href', href);
 }
 
+export const SITE_ORIGIN = 'https://resets.page';
+
 export function SeoHead({ locale }: SeoHeadProps) {
   useEffect(() => {
     const t = TRANSLATIONS[locale];
     const metaLocale = LOCALE_OPTIONS.find((item) => item.id === locale) ?? LOCALE_OPTIONS[0];
-    const baseUrl = `${window.location.origin}${window.location.pathname}`;
+    const baseUrl = `${SITE_ORIGIN}/`;
     const canonicalUrl = locale === 'en' ? baseUrl : `${baseUrl}?lang=${locale}`;
 
     document.documentElement.lang = metaLocale.htmlLang;
@@ -48,11 +50,13 @@ export function SeoHead({ locale }: SeoHeadProps) {
     upsertMeta('property', 'og:description', t.seo.description);
     upsertMeta('property', 'og:locale', metaLocale.ogLocale);
     upsertMeta('property', 'og:url', canonicalUrl);
+    upsertMeta('property', 'og:image', `${SITE_ORIGIN}/og-cover.svg`);
     upsertMeta('name', 'twitter:title', t.seo.title);
     upsertMeta('name', 'twitter:description', t.seo.description);
+    upsertMeta('name', 'twitter:image', `${SITE_ORIGIN}/og-cover.svg`);
 
     upsertLink('canonical', canonicalUrl);
-    upsertLink('alternate', `${baseUrl}?lang=en`, 'en');
+    upsertLink('alternate', baseUrl, 'en');
     upsertLink('alternate', `${baseUrl}?lang=zh`, 'zh-Hans');
     upsertLink('alternate', `${baseUrl}?lang=ja`, 'ja');
     upsertLink('alternate', baseUrl, 'x-default');
@@ -65,7 +69,7 @@ export function SeoHead({ locale }: SeoHeadProps) {
         '@graph': [
           {
             '@type': 'WebApplication',
-            name: 'AI Resets',
+            name: 'Resets.Page',
             url: canonicalUrl,
             applicationCategory: 'DeveloperApplication',
             operatingSystem: 'All',
