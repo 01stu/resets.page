@@ -3,7 +3,7 @@
 React + Vite frontend for tracking AI reset announcements, with English, Chinese,
 and Japanese interfaces.
 
-Codex records come from our backend archive with attribution to Codex Resets.
+Codex records come from our backend archive.
 Other providers currently use labeled demo data. If the backend is unavailable,
 the page remains usable with built-in demo data and local preferences.
 
@@ -30,11 +30,28 @@ npm test
 npm run build
 ```
 
-## Cloudflare Pages
+## Cloudflare Workers
 
-Build with `npm run build` and publish `dist`. Configure `VITE_API_BASE_URL`
-before building; changes require a new build. The backend must allow the
-frontend origin in its CORS configuration.
+Run `npm run deploy` to build and publish the frontend with Workers Static Assets.
+Wrangler serves `dist`, supports single-page application routing, and binds
+`resets.page` and `www.resets.page` as custom domains. There is no Pages project.
+
+The committed `.env.production` contains only the public API origin
+`https://api.resets.page`. Set `VITE_API_BASE_URL` in the build environment to
+override it; changes require a new build. The backend must allow the frontend
+origin in its CORS configuration.
+
+For Workers Builds connected to GitHub:
+
+| Setting | Value |
+| --- | --- |
+| Production branch | `main` |
+| Root directory | Repository root |
+| Build command | `npm run build` |
+| Deploy command | `npx wrangler deploy` |
+| Node.js version | `22` |
+
+Workers reads the output directory from `assets.directory` in `wrangler.jsonc`.
 
 Browser notifications require HTTPS, browser support, user permission, and a
 backend with Web Push configured. Other notification channels currently save
@@ -46,7 +63,8 @@ preferences only.
   configuration such as the API origin in these variables.
 - API tokens and VAPID private keys belong in backend secrets, never in this repo.
 - Keep local environment files, `.dev.vars`, `.wrangler`, databases, and key files
-  out of Git. The ignore rules cover common forms of these files.
+  out of Git. The ignore rules cover common forms of these files. The committed
+  `.env.production` is the exception and must contain public configuration only.
 - Demo preferences and the anonymous visitor ID are stored in each visitor's
   browser at runtime. They are not source files and must not be exported into
   fixtures or public assets.
