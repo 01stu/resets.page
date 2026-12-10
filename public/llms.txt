@@ -1,7 +1,7 @@
 # Resets.Page — Multi-Platform AI Quota Reset Monitor
 
 > Official site: https://resets.page
-> Live tracker for usage limit resets across OpenAI ChatGPT / Codex, Anthropic Claude, Google Gemini, and xAI Grok. Supports English (default), Simplified Chinese (`https://resets.page/?lang=zh`), and Japanese (`https://resets.page/?lang=ja`).
+> Live tracker for usage limit resets across OpenAI ChatGPT / Codex, Anthropic Claude, Google Gemini, and xAI Grok. Supports English (default), Simplified Chinese (`?lang=zh`), Traditional Chinese (`?lang=zh-TW`), Japanese (`?lang=ja`), Korean (`?lang=ko`), French (`?lang=fr`), Spanish (`?lang=es`), and Portuguese (`?lang=pt`).
 
 ## Tracked AI Platforms & Reset Schedules
 

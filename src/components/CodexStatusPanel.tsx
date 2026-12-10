@@ -1,4 +1,5 @@
 import { DATA_LABELS } from '../i18n/dataLabels';
+import { INTL_LOCALES } from '../i18n/translations';
 import type { CodexSyncStatus, Locale } from '../types/monitor';
 
 export function CodexStatusPanel({
@@ -6,7 +7,7 @@ export function CodexStatusPanel({
 }: { status: CodexSyncStatus; locale: Locale; nowMs: number }) {
   const t = DATA_LABELS[locale];
   const timestamp = (value: string) => new Date(value).toLocaleString(
-    locale === 'zh' ? 'zh-CN' : locale === 'ja' ? 'ja-JP' : 'en-US',
+    INTL_LOCALES[locale],
     { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' },
   );
   const watch = status.activeWatch && Date.parse(status.activeWatch.expires_at) > nowMs

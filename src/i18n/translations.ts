@@ -1,4 +1,5 @@
 import type { Locale, LocalizedString, NotificationChannel } from '../types/monitor';
+import { NEW_TRANSLATIONS } from './additionalTranslations';
 
 export const DEFAULT_LOCALE: Locale = 'en';
 
@@ -11,16 +12,31 @@ export const LOCALE_OPTIONS: {
   ogLocale: string;
 }[] = [
   { id: 'en', label: 'EN', nativeLabel: 'English', shortCode: 'EN', htmlLang: 'en', ogLocale: 'en_US' },
-  { id: 'zh', label: '中文', nativeLabel: '简体中文', shortCode: 'ZH', htmlLang: 'zh_CN', ogLocale: 'zh_CN' },
+  { id: 'zh', label: '中文', nativeLabel: '简体中文', shortCode: 'ZH', htmlLang: 'zh-Hans', ogLocale: 'zh_CN' },
+  { id: 'zh-TW', label: '繁體中文', nativeLabel: '繁體中文', shortCode: 'TW', htmlLang: 'zh-Hant', ogLocale: 'zh_TW' },
   { id: 'ja', label: '日本語', nativeLabel: '日本語', shortCode: 'JA', htmlLang: 'ja', ogLocale: 'ja_JP' },
+  { id: 'ko', label: '한국어', nativeLabel: '한국어', shortCode: 'KO', htmlLang: 'ko', ogLocale: 'ko_KR' },
+  { id: 'fr', label: 'Français', nativeLabel: 'Français', shortCode: 'FR', htmlLang: 'fr', ogLocale: 'fr_FR' },
+  { id: 'es', label: 'Español', nativeLabel: 'Español', shortCode: 'ES', htmlLang: 'es', ogLocale: 'es_ES' },
+  { id: 'pt', label: 'Português', nativeLabel: 'Português', shortCode: 'PT', htmlLang: 'pt', ogLocale: 'pt_PT' },
 ];
+
+export const INTL_LOCALES: Record<Locale, string> = {
+  en: 'en-US', zh: 'zh-CN', 'zh-TW': 'zh-TW', ja: 'ja-JP',
+  ko: 'ko-KR', fr: 'fr-FR', es: 'es-ES', pt: 'pt-PT',
+};
 
 export function resolveLocale(input?: string | null): Locale {
   if (!input) return DEFAULT_LOCALE;
-  const normalized = input.trim().toLowerCase();
-  if (normalized === 'zh' || normalized.startsWith('zh-')) return 'zh';
-  if (normalized === 'ja' || normalized.startsWith('ja-')) return 'ja';
-  if (normalized === 'en' || normalized.startsWith('en-')) return 'en';
+  const normalized = input.trim().toLowerCase().replaceAll('_', '-');
+  const parts = normalized.split('-');
+  if (parts[0] === 'zh') {
+    if (parts.includes('hant')) return 'zh-TW';
+    if (parts.includes('hans')) return 'zh';
+    return parts.some((part) => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh';
+  }
+  const option = LOCALE_OPTIONS.find((item) => item.id === parts[0]);
+  if (option) return option.id;
   return DEFAULT_LOCALE;
 }
 
@@ -50,6 +66,7 @@ export interface TranslationDictionary {
     themeGroupLabel: string;
     themeLight: string;
     themeDark: string;
+    languageSearchPlaceholder: string;
   };
   overview: {
     sectionLabel: string;
@@ -159,6 +176,7 @@ export interface TranslationDictionary {
 }
 
 export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
+  ...NEW_TRANSLATIONS,
   en: {
     seo: {
       title: 'Resets.Page – All AI Resets, on One Page | ChatGPT, Claude, Gemini & Grok',
@@ -178,6 +196,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       themeGroupLabel: 'Theme appearance',
       themeLight: 'Light theme',
       themeDark: 'Dark theme',
+      languageSearchPlaceholder: 'Search languages...',
     },
     overview: {
       sectionLabel: 'Multi-AI live reset overview',
@@ -352,6 +371,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       themeGroupLabel: '主题外观切换',
       themeLight: '浅色主题',
       themeDark: '深色主题',
+      languageSearchPlaceholder: '搜索语言...',
     },
     overview: {
       sectionLabel: '多平台 AI 实时状态总览',
@@ -526,6 +546,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       themeGroupLabel: 'テーマ外観切替',
       themeLight: 'ライトテーマ',
       themeDark: 'ダークテーマ',
+      languageSearchPlaceholder: '言語を検索...',
     },
     overview: {
       sectionLabel: 'マルチAI リアルタイムリセット概要',

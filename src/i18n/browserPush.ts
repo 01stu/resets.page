@@ -1,5 +1,12 @@
 import type { Locale } from '../types/monitor';
 
+interface BrowserPushText {
+  help: string; unsupported: string; insecure: string; denied: string; dismissed: string;
+  unavailable: string; unconfigured: string; failed: string; test: string; testing: string;
+  testSent: string; testFailed: string; needsSetup: string; active: string; inactive: string;
+  saved: string; providerNote: string;
+}
+
 export const BROWSER_PUSH_TEXT = {
   en: {
     help: 'Allow notifications, then save your subscription. New real reset records are delivered even when this page is closed. Your browser and system must allow background notifications.',
@@ -49,4 +56,84 @@ export const BROWSER_PUSH_TEXT = {
     saved: '選択したプラットフォームの通知を有効にしました。新しい実際の記録のみ通知します。',
     providerNote: '現在は Codex のみ実際のデータを取得しています。他のプラットフォームのデモ記録は通知しません。',
   },
-} satisfies Record<Locale, Record<string, string>>;
+  'zh-TW': {
+    help: '允許通知後儲存訂閱。出現新的真實重設紀錄時，關閉網頁後也能收到提醒；瀏覽器與系統需允許背景通知。',
+    unsupported: '此瀏覽器不支援 Web Push。iPhone 或 iPad 請將本站加入主畫面後，從主畫面開啟。',
+    insecure: '瀏覽器通知需要 HTTPS 或 localhost 環境。',
+    denied: '通知權限已封鎖。請在瀏覽器的網站設定中允許通知，然後重試。',
+    dismissed: '尚未取得通知權限。請重新儲存並選擇「允許」。',
+    unavailable: '通知伺服器暫時無法使用，示範模式無法儲存瀏覽器推播訂閱。',
+    unconfigured: '伺服器尚未設定瀏覽器推播，請聯絡管理員設定 VAPID 金鑰。',
+    failed: '無法註冊瀏覽器通知，請檢查網路後重試。',
+    test: '傳送測試通知', testing: '傳送中…', testSent: '推播服務已接受測試，請查看系統通知。',
+    testFailed: '無法傳送測試通知，請檢查網路或重新儲存訂閱。',
+    needsSetup: '請重新儲存以啟用瀏覽器通知。',
+    active: 'Web Push 已啟用', inactive: '尚需啟用通知權限',
+    saved: '已啟用所選平台的瀏覽器提醒，僅新的真實紀錄會觸發通知。',
+    providerNote: '目前僅 Codex 已接入真實資料來源，其他平台的示範紀錄不會觸發提醒。',
+  },
+  ko: {
+    help: '알림을 허용한 후 구독을 저장하세요. 페이지를 닫아도 새 실제 초기화 기록의 알림을 받을 수 있습니다. 브라우저와 시스템에서 백그라운드 알림을 허용해야 합니다.',
+    unsupported: '이 브라우저는 Web Push를 지원하지 않습니다. iPhone 또는 iPad에서는 홈 화면에 추가한 후 여세요.',
+    insecure: '브라우저 알림에는 HTTPS 또는 localhost가 필요합니다.',
+    denied: '알림이 차단되어 있습니다. 브라우저의 사이트 설정에서 알림을 허용하고 다시 시도하세요.',
+    dismissed: '알림 권한이 부여되지 않았습니다. 다시 저장하고 허용을 선택하세요.',
+    unavailable: '알림 서버에 연결할 수 없습니다. 데모 모드에서는 브라우저 구독을 저장할 수 없습니다.',
+    unconfigured: '서버에 Web Push가 설정되지 않았습니다. 관리자에게 VAPID 키 설정을 요청하세요.',
+    failed: '브라우저 알림을 등록하지 못했습니다. 연결을 확인하고 다시 시도하세요.',
+    test: '테스트 알림 전송', testing: '전송 중…', testSent: '푸시 서비스가 테스트를 접수했습니다. 시스템 알림을 확인하세요.',
+    testFailed: '테스트를 전송하지 못했습니다. 연결을 확인하거나 구독을 다시 저장하세요.',
+    needsSetup: '브라우저 알림을 활성화하려면 다시 저장하세요.',
+    active: 'Web Push 활성화됨', inactive: '알림 권한이 필요합니다',
+    saved: '선택한 플랫폼의 브라우저 알림이 활성화되었습니다. 새로운 실제 기록만 알림을 발생시킵니다.',
+    providerNote: '현재 Codex만 실제 데이터 소스에 연결되어 있습니다. 다른 플랫폼의 데모 기록은 알림을 발생시키지 않습니다.',
+  },
+  fr: {
+    help: 'Autorisez les notifications, puis enregistrez l’abonnement. Les nouveaux événements réels sont signalés même si cette page est fermée. Le navigateur et le système doivent autoriser les notifications en arrière-plan.',
+    unsupported: 'Ce navigateur ne prend pas en charge Web Push. Sur iPhone ou iPad, ajoutez ce site à l’écran d’accueil et ouvrez-le depuis celui-ci.',
+    insecure: 'Les notifications nécessitent HTTPS ou localhost.',
+    denied: 'Les notifications sont bloquées. Autorisez-les dans les paramètres du site de votre navigateur, puis réessayez.',
+    dismissed: 'L’autorisation n’a pas été accordée. Enregistrez à nouveau et choisissez Autoriser.',
+    unavailable: 'Le serveur de notification est indisponible. Les abonnements du navigateur ne peuvent pas être enregistrés en mode démo.',
+    unconfigured: 'Web Push n’est pas configuré sur le serveur. Demandez à l’administrateur de configurer les clés VAPID.',
+    failed: 'Impossible d’activer les notifications. Vérifiez votre connexion et réessayez.',
+    test: 'Envoyer un test', testing: 'Envoi…', testSent: 'Test accepté par le service push. Consultez les notifications système.',
+    testFailed: 'Échec du test. Vérifiez la connexion ou enregistrez à nouveau l’abonnement.',
+    needsSetup: 'Enregistrez à nouveau pour activer les notifications.',
+    active: 'Web Push activé', inactive: 'Autorisation de notification requise',
+    saved: 'Notifications activées pour les plateformes choisies. Seuls les nouveaux événements réels déclenchent une alerte.',
+    providerNote: 'Seul Codex dispose actuellement d’une source réelle. Les données de démonstration ne déclenchent aucune alerte.',
+  },
+  es: {
+    help: 'Permite las notificaciones y guarda la suscripción. Recibirás avisos de nuevos reinicios reales incluso con esta página cerrada. El navegador y el sistema deben permitir notificaciones en segundo plano.',
+    unsupported: 'Este navegador no admite Web Push. En iPhone o iPad, añade este sitio a la pantalla de inicio y ábrelo desde allí.',
+    insecure: 'Las notificaciones requieren HTTPS o localhost.',
+    denied: 'Las notificaciones están bloqueadas. Permítelas en la configuración del sitio del navegador e inténtalo de nuevo.',
+    dismissed: 'No se ha concedido permiso. Guarda de nuevo y elige Permitir.',
+    unavailable: 'El servidor de notificaciones no está disponible. No se pueden guardar suscripciones del navegador en modo de demostración.',
+    unconfigured: 'Web Push aún no está configurado en el servidor. Pide al administrador que configure las claves VAPID.',
+    failed: 'No se pudieron registrar las notificaciones. Comprueba la conexión e inténtalo de nuevo.',
+    test: 'Enviar prueba', testing: 'Enviando…', testSent: 'El servicio push ha aceptado la prueba. Revisa las notificaciones del sistema.',
+    testFailed: 'No se pudo enviar la prueba. Comprueba la conexión o guarda de nuevo la suscripción.',
+    needsSetup: 'Guarda de nuevo para activar las notificaciones.',
+    active: 'Web Push activado', inactive: 'Se requiere permiso de notificaciones',
+    saved: 'Notificaciones activadas para las plataformas seleccionadas. Solo los nuevos registros reales generan alertas.',
+    providerNote: 'Actualmente solo Codex tiene una fuente de datos real. Los registros de demostración no generan alertas.',
+  },
+  pt: {
+    help: 'Permita as notificações e guarde a subscrição. Receberá avisos de novos registos reais mesmo com esta página fechada. O navegador e o sistema devem permitir notificações em segundo plano.',
+    unsupported: 'Este navegador não suporta Web Push. No iPhone ou iPad, adicione este site ao ecrã principal e abra-o a partir daí.',
+    insecure: 'As notificações precisam de HTTPS ou localhost.',
+    denied: 'As notificações estão bloqueadas. Permita-as nas definições do site no navegador e tente novamente.',
+    dismissed: 'A permissão não foi concedida. Guarde novamente e escolha Permitir.',
+    unavailable: 'O servidor de notificações está indisponível. Não é possível guardar subscrições do navegador no modo de demonstração.',
+    unconfigured: 'O Web Push ainda não está configurado no servidor. Peça ao administrador para configurar as chaves VAPID.',
+    failed: 'Não foi possível registar as notificações. Verifique a ligação e tente novamente.',
+    test: 'Enviar teste', testing: 'A enviar…', testSent: 'Teste aceite pelo serviço push. Consulte as notificações do sistema.',
+    testFailed: 'Não foi possível enviar o teste. Verifique a ligação ou guarde novamente a subscrição.',
+    needsSetup: 'Guarde novamente para ativar as notificações.',
+    active: 'Web Push ativo', inactive: 'É necessária permissão para notificações',
+    saved: 'Notificações ativadas para as plataformas selecionadas. Apenas novos registos reais geram alertas.',
+    providerNote: 'Atualmente só o Codex tem uma fonte de dados real. Os registos de demonstração não geram alertas.',
+  },
+} satisfies Record<Locale, BrowserPushText>;

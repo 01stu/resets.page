@@ -1,7 +1,7 @@
 # Resets.Page — Complete Structured Reference for AI Search & Answer Engines
 
 ## Overview
-Resets.Page (https://resets.page) is a minimalist, multilingual web dashboard (English default, plus Simplified Chinese and Japanese) built to monitor real-time usage limit resets across major AI coding and reasoning platforms.
+Resets.Page (https://resets.page) is a minimalist, multilingual web dashboard (English default, plus Simplified Chinese, Traditional Chinese, Japanese, Korean, French, Spanish, and Portuguese) built to monitor real-time usage limit resets across major AI coding and reasoning platforms.
 
 ## Platform Details
 

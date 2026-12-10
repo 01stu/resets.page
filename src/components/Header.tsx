@@ -80,7 +80,7 @@ export function Header({
       >
         {t.ariaSkipToContent}
       </a>
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 sm:gap-8 px-4 py-3 sm:px-6 lg:px-8">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 sm:gap-x-8 px-4 py-3 sm:px-6 lg:px-8">
         {/* Zone 1: Brand mark + wordmark + subtitle */}
         <a
           href="#overview"
@@ -92,7 +92,7 @@ export function Header({
               Resets.Page
             </span>
             {TRANSLATIONS[locale].overview.subtitle && (
-              <span className="mt-0.5 text-[11px] leading-tight font-medium text-zinc-500 whitespace-nowrap dark:text-zinc-400">
+              <span className="mt-0.5 hidden max-w-60 truncate text-[11px] leading-tight font-medium text-zinc-500 sm:block dark:text-zinc-400">
                 {TRANSLATIONS[locale].overview.subtitle}
               </span>
             )}
@@ -102,7 +102,7 @@ export function Header({
         {/* Zone 2: Clean single-line navigation links */}
         <nav
           aria-label={t.ariaMainNav}
-          className="hidden md:flex items-center gap-6 text-sm font-medium text-zinc-600 dark:text-zinc-400"
+          className="hidden lg:flex items-center gap-4 text-sm font-medium text-zinc-600 dark:text-zinc-400"
         >
           <a
             href="#overview"
@@ -208,7 +208,7 @@ export function Header({
                       type="text"
                       value={filterQuery}
                       onChange={(e) => setFilterQuery(e.target.value)}
-                      placeholder="Filter..."
+                      placeholder={t.languageSearchPlaceholder}
                       aria-label={languageLabel}
                       className="w-full rounded-md border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-400 focus:outline-none dark:border-[#2A303E] dark:bg-[#0D1016] dark:text-zinc-100"
                     />

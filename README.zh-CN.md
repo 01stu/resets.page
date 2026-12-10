@@ -1,0 +1,151 @@
+# Resets.Page — AI 额度重置追踪
+
+[English](./README.md) | **简体中文**
+
+所有 AI 重置，一页掌握。
+
+[Resets.Page](https://resets.page/?lang=zh) 将 AI 使用额度重置公告、历史记录和提醒整合到一个面板中，提供 OpenAI Codex、Anthropic Claude、Google Gemini 和 xAI Grok 的平台视图。本仓库为网站的 React + TypeScript 前端。
+
+**[访问网站](https://resets.page/?lang=zh)** ·
+[重置历史](https://resets.page/?lang=zh#history) ·
+[重置热力图](https://resets.page/?lang=zh#heatmap) ·
+[常见问题](https://resets.page/?lang=zh#faq)
+
+## 功能
+
+- **平台总览：** 切换 Codex、Claude、Gemini 和 Grok，查看最近一次事件、重置次数、平均间隔和最长等待时间。
+- **26 周热力图：** 查看单个平台或全部平台的重置活动，点击日期查看当天记录。
+- **历史搜索：** 按平台筛选记录，搜索事件内容。
+- **时区切换：** 按本地时区或来源时区显示事件时间。
+- **浏览器提醒：** 配置兼容后端后，通过 Web Push 订阅新的真实重置记录。
+- **多语言和主题：** 默认英文，支持简体中文、繁体中文、日语、韩语、法语、西班牙语、葡萄牙语，以及浅色和深色主题。
+- **演示回退：** 无需后端即可使用内置示例数据浏览界面，并在浏览器中保存本地偏好。
+
+## 如何使用网站
+
+1. 打开 [AI 额度重置追踪网站](https://resets.page/?lang=zh)，在总览中选择平台。
+2. 查看最近一次重置、来源链接和数据状态标识。
+3. 浏览[重置热力图](https://resets.page/?lang=zh#heatmap)，或在[历史记录](https://resets.page/?lang=zh#history)中搜索过去的事件。
+4. 在提醒入口选择“浏览器”，勾选平台并保存，允许浏览器通知。保存后可点击“发送测试通知”验证。
+5. 在页头切换语言和主题，在平台操作区切换时间显示方式。
+
+无需注册账号。网站会在浏览器中保存匿名访客 ID，用于访问后端中的个人偏好；清除站点数据会生成新身份，不支持跨设备同步。
+
+### 数据与通知状态
+
+| 平台 / 渠道 | 当前行为 |
+| --- | --- |
+| OpenAI Codex | 展示后端归档的真实记录，由第三方 Codex Resets 服务同步 |
+| Claude、Gemini、Grok | 展示带有演示标识的示例数据 |
+| 浏览器通知 | 通过 Web Push 发送新的真实记录；需要后端配置 VAPID 并获得通知权限 |
+| Telegram、飞书、钉钉、Slack | 目前仅保存订阅偏好，尚未实现通知发送 |
+
+Codex 记录仅描述 Codex 相关事件，不代表整个 ChatGPT 产品的额度变化。本网站是独立项目，与 OpenAI、Anthropic、Google 和 xAI 无隶属关系。历史事件不能确定个人账号下一次重置的时间。
+
+浏览器推送在生产环境需要 HTTPS（本地开发可使用 `localhost`），同时需要浏览器支持和系统通知权限。关闭网页后的接收情况取决于浏览器与操作系统。
+
+## 本地运行
+
+需要 **Node.js 22.12+** 和 npm。
+
+```sh
+git clone https://github.com/01stu/resets.page.git
+cd resets.page
+npm ci
+npm run dev
+```
+
+打开 **http://localhost:3000**。预览演示界面无需启动后端。
+
+Vite 默认将 `/api` 代理到 `http://127.0.0.1:8787`。后端未启动，或快照请求失败、返回无效数据、超过 3 秒时，界面会自动回退到本地演示数据。演示模式中的点赞和订阅偏好保存在当前浏览器，后端恢复后不会自动上传。点击“同步”或刷新页面可重新尝试连接后端。
+
+### 连接后端
+
+本仓库只包含前端。需要连接兼容 API 时，将 [`.env.example`](./.env.example) 复制为 `.env.local`：
+
+```sh
+cp .env.example .env.local
+```
+
+设置后端 origin，不要在末尾加 `/api`：
+
+```dotenv
+VITE_API_BASE_URL=https://your-api.example.com
+```
+
+修改环境变量后重启开发服务器。后端需要通过 CORS 允许前端来源，并允许 `X-Client-Id` 请求头。接口路径见 [`src/services/monitorApi.ts`](./src/services/monitorApi.ts)，请求与响应类型见 [`src/types/monitor.ts`](./src/types/monitor.ts)。
+
+## 构建与检查
+
+| 命令 | 用途 |
+| --- | --- |
+| `npm run dev` | 启动开发服务器，端口为 3000 |
+| `npm run lint` | 执行 TypeScript 类型检查 |
+| `npm test` | 测试重置统计、API 行为和浏览器推送 |
+| `npm run build` | 构建生产资源到 `dist/` |
+| `npm run preview` | 在本地预览生产构建 |
+| `npm run deploy` | 构建并部署到 Cloudflare Workers |
+
+检查并预览生产构建：
+
+```sh
+npm run lint
+npm test
+npm run build
+npm run preview
+```
+
+生产构建默认使用 [`.env.production`](./.env.production) 中的公开 API 地址 `https://api.resets.page`。自行部署时，请在构建前用自己的后端 origin 覆盖 `VITE_API_BASE_URL`。该变量在构建时写入前端，修改后需要重新构建。设为空值时会请求同源的 `/api` 路径；没有兼容 API 时，界面会使用演示数据。
+
+## 部署到 Cloudflare Workers
+
+前端使用 **Workers Static Assets**。[`wrangler.jsonc`](./wrangler.jsonc) 指定 `dist/` 为静态资源目录，并启用单页应用回退。
+
+1. 按上文配置自己的 API 地址。
+2. 修改 `wrangler.jsonc` 中的 `name`，设置自己的 Worker 名称。将 `routes` 中的 `resets.page`、`www.resets.page` 替换为自己的自定义域名；也可以删除 `routes`，使用 `workers.dev` 地址。
+3. 登录并部署：
+
+```sh
+npx wrangler login
+npm run deploy
+```
+
+通过 Cloudflare Workers Builds 连接自己的 GitHub fork 时：
+
+| 配置 | 值 |
+| --- | --- |
+| 生产分支 | `main` |
+| 根目录 | 仓库根目录 |
+| 构建命令 | `npm run build` |
+| 部署命令 | `npx wrangler deploy` |
+| 环境变量 `NODE_VERSION` | `22` |
+| 环境变量 `VITE_API_BASE_URL` | 自己的后端 origin |
+
+同时在后端 CORS 配置中允许部署后的前端来源。
+
+## 项目结构
+
+```text
+src/
+  components/    总览、热力图、历史记录、SEO 元数据和提醒组件
+  data/          内置演示平台和事件数据
+  i18n/          英文、中文和日文翻译
+  services/      API 客户端、本地演示适配器和浏览器推送
+  types/         共用 TypeScript 数据类型
+  utils/         重置统计、筛选和日期工具
+public/          Service Worker、图标、sitemap、robots.txt 和 llms.txt
+```
+
+## 配置与凭据
+
+- 所有 `VITE_*` 变量都会公开出现在浏览器构建产物中，只能用于 API 地址等公开配置。
+- API Token 和 VAPID 私钥应保存在后端 secrets 中。
+- 本地环境文件、`.dev.vars`、`.wrangler`、数据库和密钥文件已被 Git 忽略。提交到仓库的 `.env.production` 仅包含公开配置。
+- 浏览器访客 ID 和本地偏好属于运行时数据，不要导出到测试样例或公开资源中。
+
+## 参与贡献
+
+欢迎通过 Issue 和 Pull Request 改进界面、翻译、可访问性或修复问题。报告问题时请附复现步骤，涉及界面调整时请附截图。提交 Pull Request 前，请运行 `npm run lint`、`npm test` 和 `npm run build`。
+
+访问 [Resets.Page 英文站](https://resets.page/?lang=en)、
+[简体中文站](https://resets.page/?lang=zh)或[日文站](https://resets.page/?lang=ja)。

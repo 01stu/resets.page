@@ -1,47 +1,152 @@
-# Resets.Page frontend
+# Resets.Page — AI Quota Reset Tracker
 
-React + Vite frontend for tracking AI reset announcements, with English, Chinese,
-and Japanese interfaces.
+**English** | [简体中文](./README.zh-CN.md)
 
-Codex records come from our backend archive.
-Other providers currently use labeled demo data. If the backend is unavailable,
-the page remains usable with built-in demo data and local preferences.
+All your AI resets, on one page.
 
-## Development
+[Resets.Page](https://resets.page/) brings AI usage limit reset announcements,
+history, and alerts into one dashboard, with views for OpenAI Codex, Anthropic
+Claude, Google Gemini, and xAI Grok. This repository contains the website's
+React + TypeScript frontend.
 
-Use Node.js 22.12 or newer.
+**[Visit the website](https://resets.page/)** ·
+[Reset history](https://resets.page/#history) ·
+[Reset heatmap](https://resets.page/#heatmap) ·
+[FAQ](https://resets.page/#faq)
+
+## Features
+
+- **Platform overview:** switch between Codex, Claude, Gemini, and Grok to explore
+  the latest event, reset counts, average intervals, and longest waits.
+- **26-week heatmap:** browse reset activity for one platform or all platforms,
+  and select a day to inspect its records.
+- **Searchable history:** filter records by platform and search event details.
+- **Time zones:** display event timestamps in your local time or the source's
+  time zone.
+- **Browser alerts:** subscribe to new real reset records through Web Push when
+  a compatible backend is configured.
+- **Languages and themes:** English by default, Simplified Chinese, Traditional Chinese,
+  Japanese, Korean, French, Spanish, and Portuguese,
+  with light and dark themes.
+- **Demo fallback:** explore the UI without a backend using built-in sample data
+  and browser-local preferences.
+
+## How to use the website
+
+1. Open the [AI reset tracker](https://resets.page/) and select a platform in the
+   overview.
+2. Check the latest reset, its source, and the data status label.
+3. Browse the [reset heatmap](https://resets.page/#heatmap) or search the
+   [reset history](https://resets.page/#history) for past events.
+4. Choose **Browser** in the alert controls, select your platforms, save, and
+   allow notifications. Use **Send test notification** to check delivery.
+5. Switch the language and theme in the header, or change the timestamp time zone
+   in the platform controls.
+
+No account is required. An anonymous visitor ID is stored in your browser for
+backend preferences; clearing site data creates a new identity. Preferences do
+not sync across devices.
+
+### Data and notification status
+
+| Platform / channel | Current behavior |
+| --- | --- |
+| OpenAI Codex | Real records from our backend archive, synchronized from the third-party Codex Resets service |
+| Claude, Gemini, Grok | Labeled demo data |
+| Browser notifications | Web Push for new real records; requires backend VAPID configuration and notification permission |
+| Telegram, Feishu, DingTalk, Slack | Subscription preferences are saved; notification delivery is not implemented |
+
+Codex records describe Codex events, rather than all ChatGPT usage limits. The
+site is an independent project and is not affiliated with OpenAI, Anthropic,
+Google, or xAI. Historical events do not determine your personal account's next
+reset time.
+
+Browser push requires HTTPS in production (`localhost` works for development),
+a supported browser, and operating system notification access. Delivery while
+the page is closed depends on the browser and operating system.
+
+## Run locally
+
+Requires **Node.js 22.12+** and npm.
 
 ```sh
+git clone https://github.com/01stu/resets.page.git
+cd resets.page
 npm ci
 npm run dev
 ```
 
-Open `http://localhost:3000`. Vite proxies `/api` requests to a separately running
-backend at `http://127.0.0.1:8787`. No backend is required to preview the demo.
+Open **http://localhost:3000**. A backend is optional for the demo.
 
-To use a deployed backend, copy `.env.example` to `.env.local` and set
-`VITE_API_BASE_URL` to the backend origin, without an `/api` suffix.
+By default, Vite proxies `/api` to `http://127.0.0.1:8787`. If no backend is
+running, or a snapshot request fails, returns invalid data, or exceeds three
+seconds, the UI falls back to local demo data. Demo likes and subscription
+preferences stay in your browser and are not uploaded when the backend returns.
+Use **Sync** or reload the page to retry the backend.
 
-## Checks
+### Connect a backend
+
+This repository contains the frontend only. To connect a compatible API, copy
+[`.env.example`](./.env.example) to `.env.local`:
+
+```sh
+cp .env.example .env.local
+```
+
+Set the backend origin, without a trailing `/api`:
+
+```dotenv
+VITE_API_BASE_URL=https://your-api.example.com
+```
+
+Restart the development server after changing environment variables. The backend
+must allow your frontend origin through CORS and accept the `X-Client-Id` header.
+See [`src/services/monitorApi.ts`](./src/services/monitorApi.ts) for request paths
+and [`src/types/monitor.ts`](./src/types/monitor.ts) for payload types.
+
+## Build and check
+
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start the development server on port 3000 |
+| `npm run lint` | Run TypeScript checks |
+| `npm test` | Test reset analytics, API behavior, and browser push |
+| `npm run build` | Build production assets into `dist/` |
+| `npm run preview` | Preview the production build locally |
+| `npm run deploy` | Build and deploy to Cloudflare Workers |
+
+To check a production build:
 
 ```sh
 npm run lint
 npm test
 npm run build
+npm run preview
 ```
 
-## Cloudflare Workers
+Production builds use the public API origin in [`.env.production`](./.env.production):
+`https://api.resets.page`. For your own deployment, override `VITE_API_BASE_URL`
+with your backend origin before building. This value is embedded at build time,
+so changing it requires a rebuild. An empty value uses same-origin `/api` paths;
+without a compatible API, the UI uses demo data.
 
-Run `npm run deploy` to build and publish the frontend with Workers Static Assets.
-Wrangler serves `dist`, supports single-page application routing, and binds
-`resets.page` and `www.resets.page` as custom domains. There is no Pages project.
+## Deploy to Cloudflare Workers
 
-The committed `.env.production` contains only the public API origin
-`https://api.resets.page`. Set `VITE_API_BASE_URL` in the build environment to
-override it; changes require a new build. The backend must allow the frontend
-origin in its CORS configuration.
+The frontend uses **Workers Static Assets**. [`wrangler.jsonc`](./wrangler.jsonc)
+serves `dist/` with single-page application fallback.
 
-For Workers Builds connected to GitHub:
+1. Set your API origin as described above.
+2. Change `name` in `wrangler.jsonc` for your Worker. Replace the existing
+   `resets.page` and `www.resets.page` entries in `routes` with your own custom
+   domains, or remove `routes` to use a `workers.dev` address.
+3. Sign in and deploy:
+
+```sh
+npx wrangler login
+npm run deploy
+```
+
+For Cloudflare Workers Builds connected to your GitHub fork:
 
 | Setting | Value |
 | --- | --- |
@@ -49,22 +154,42 @@ For Workers Builds connected to GitHub:
 | Root directory | Repository root |
 | Build command | `npm run build` |
 | Deploy command | `npx wrangler deploy` |
-| Node.js version | `22` |
+| Environment variable `NODE_VERSION` | `22` |
+| Environment variable `VITE_API_BASE_URL` | Your backend origin |
 
-Workers reads the output directory from `assets.directory` in `wrangler.jsonc`.
+Allow your deployed frontend origin in the backend's CORS configuration.
 
-Browser notifications require HTTPS, browser support, user permission, and a
-backend with Web Push configured. Other notification channels currently save
-preferences only.
+## Project structure
 
-## Public repository and credentials
+```text
+src/
+  components/    Dashboard, heatmap, history, SEO metadata, and alert controls
+  data/          Built-in demo providers and events
+  i18n/          Translations for all eight supported languages
+  services/      API client, local demo adapter, and browser push
+  types/         Shared TypeScript data types
+  utils/         Reset statistics, filtering, and date helpers
+public/          Service worker, icons, sitemap, robots.txt, and llms.txt
+```
 
-- Every `VITE_*` variable is public in the generated JavaScript. Only put public
-  configuration such as the API origin in these variables.
-- API tokens and VAPID private keys belong in backend secrets, never in this repo.
-- Keep local environment files, `.dev.vars`, `.wrangler`, databases, and key files
-  out of Git. The ignore rules cover common forms of these files. The committed
-  `.env.production` is the exception and must contain public configuration only.
-- Demo preferences and the anonymous visitor ID are stored in each visitor's
-  browser at runtime. They are not source files and must not be exported into
-  fixtures or public assets.
+## Configuration and credentials
+
+- All `VITE_*` variables are public in the browser bundle. Use them only for
+  public configuration such as the API origin.
+- Keep API tokens and VAPID private keys in backend secrets.
+- Local environment files, `.dev.vars`, `.wrangler`, databases, and key files
+  are ignored by Git. The committed `.env.production` contains public
+  configuration only.
+- Browser visitor IDs and local preferences are runtime data; do not export
+  them into fixtures or public assets.
+
+## Contributing
+
+Issues and pull requests are welcome for UI improvements, translations,
+accessibility, and bug fixes. Include reproduction steps for bugs and screenshots
+for visual changes. Run `npm run lint`, `npm test`, and `npm run build` before
+submitting a pull request.
+
+Explore [Resets.Page in English](https://resets.page/?lang=en),
+[简体中文](https://resets.page/?lang=zh), or
+[日本語](https://resets.page/?lang=ja).

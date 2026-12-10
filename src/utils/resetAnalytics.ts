@@ -10,6 +10,8 @@ import type {
   ResetType,
   TimeZoneMode,
 } from '../types/monitor';
+import { INTL_LOCALES } from '../i18n/translations';
+import { FORMATTING_TEXT } from '../i18n/formatting';
 
 const MS_PER_MINUTE = 60 * 1000;
 const MS_PER_HOUR = 60 * MS_PER_MINUTE;
@@ -28,40 +30,44 @@ export function formatRelativeDuration(
   locale: Locale = 'en'
 ): string {
   const targetMs = Date.parse(timestampIso);
+  const text = FORMATTING_TEXT[locale];
   if (Number.isNaN(targetMs)) {
-    if (locale === 'zh') return '时间未知';
-    if (locale === 'ja') return '不明';
-    return 'Unknown';
+    return text.unknown;
   }
 
   const diffMs = Math.max(0, nowMs - targetMs);
   if (diffMs < MS_PER_MINUTE) {
-    if (locale === 'zh') return '刚刚';
-    if (locale === 'ja') return 'たった今';
-    return 'Just now';
+    return text.justNow;
   }
+  // Preserve the existing compact English and Japanese labels.
+  const relative = (value: number, unit: Intl.RelativeTimeFormatUnit) =>
+    new Intl.RelativeTimeFormat(INTL_LOCALES[locale], { numeric: 'always' }).format(-value, unit);
   if (diffMs < MS_PER_HOUR) {
     const minutes = Math.floor(diffMs / MS_PER_MINUTE);
     if (locale === 'zh') return `${minutes} 分钟前`;
+    if (locale === 'zh-TW') return `${minutes} 分鐘前`;
     if (locale === 'ja') return `${minutes}分前`;
-    return `${minutes} ${minutes === 1 ? 'min' : 'mins'} ago`;
+    return locale === 'en' ? `${minutes} ${minutes === 1 ? 'min' : 'mins'} ago` : relative(minutes, 'minute');
   }
   if (diffMs < MS_PER_DAY) {
     const hours = Math.floor(diffMs / MS_PER_HOUR);
     if (locale === 'zh') return `${hours} 小时前`;
+    if (locale === 'zh-TW') return `${hours} 小時前`;
     if (locale === 'ja') return `${hours}時間前`;
-    return `${hours} ${hours === 1 ? 'hour' : 'hours'} ago`;
+    return locale === 'en' ? `${hours} ${hours === 1 ? 'hour' : 'hours'} ago` : relative(hours, 'hour');
   }
   const days = Math.floor(diffMs / MS_PER_DAY);
   if (days < 30) {
     if (locale === 'zh') return `${days} 天前`;
+    if (locale === 'zh-TW') return `${days} 天前`;
     if (locale === 'ja') return `${days}日前`;
-    return `${days} ${days === 1 ? 'day' : 'days'} ago`;
+    return locale === 'en' ? `${days} ${days === 1 ? 'day' : 'days'} ago` : relative(days, 'day');
   }
   const months = Math.floor(days / 30);
   if (locale === 'zh') return `${months} 个月前`;
+  if (locale === 'zh-TW') return `${months} 個月前`;
   if (locale === 'ja') return `${months}か月前`;
-  return `${months} ${months === 1 ? 'month' : 'months'} ago`;
+  return locale === 'en' ? `${months} ${months === 1 ? 'month' : 'months'} ago` : relative(months, 'month');
 }
 
 export function formatTimestampForZone(
@@ -76,7 +82,7 @@ export function formatTimestampForZone(
     return '--';
   }
 
-  const intlLocale = locale === 'zh' ? 'zh-CN' : locale === 'ja' ? 'ja-JP' : 'en-US';
+  const intlLocale = INTL_LOCALES[locale];
 
   try {
     const formatter = new Intl.DateTimeFormat(intlLocale, {
@@ -91,8 +97,7 @@ export function formatTimestampForZone(
     if (mode === 'source') {
       return `${formatted} (${sourceTimeZoneLabel})`;
     }
-    const localSuffix =
-      locale === 'zh' ? '本地时间' : locale === 'ja' ? '現地時間' : 'Local time';
+    const localSuffix = FORMATTING_TEXT[locale].localTime;
     return `${formatted} (${localSuffix})`;
   } catch {
     return date.toISOString().slice(0, 16).replace('T', ' ');
@@ -100,13 +105,13 @@ export function formatTimestampForZone(
 }
 
 export function formatFullDateLabel(date: Date, locale: Locale = 'en'): string {
-  if (locale === 'zh') {
+  if (locale === 'zh' || locale === 'zh-TW') {
     return `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日`;
   }
   if (locale === 'ja') {
     return `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日`;
   }
-  return new Intl.DateTimeFormat('en-US', {
+  return new Intl.DateTimeFormat(INTL_LOCALES[locale], {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
@@ -114,24 +119,11 @@ export function formatFullDateLabel(date: Date, locale: Locale = 'en'): string {
 }
 
 function formatMonthLabel(monthIndex: number, locale: Locale): string {
-  if (locale === 'zh' || locale === 'ja') {
+  if (locale === 'zh' || locale === 'zh-TW' || locale === 'ja') {
     return `${monthIndex + 1}月`;
   }
-  const enMonths = [
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec',
-  ];
-  return enMonths[monthIndex] ?? '';
+  return new Intl.DateTimeFormat(INTL_LOCALES[locale], { month: 'short' })
+    .format(new Date(2026, monthIndex, 1));
 }
 
 export function computeProviderStats(
@@ -298,15 +290,11 @@ export function validateSubscriptionInput(
   providerIds: AIProviderId[],
   locale: Locale = 'en'
 ): ValidationResult {
+  const errors = FORMATTING_TEXT[locale].validation;
   if (!providerIds || providerIds.length === 0) {
     return {
       valid: false,
-      error:
-        locale === 'zh'
-          ? '请至少选择一个需要监控的 AI 平台。'
-          : locale === 'ja'
-          ? '監視するAIプラットフォームを1つ以上選択してください。'
-          : 'Please select at least one AI platform to monitor.',
+      error: errors.providers,
     };
   }
 
@@ -320,24 +308,14 @@ export function validateSubscriptionInput(
     if (!trimmed) {
       return {
         valid: false,
-        error:
-          locale === 'zh'
-            ? '请输入 Telegram 用户名（@username）或 Chat ID。'
-            : locale === 'ja'
-            ? 'Telegram ユーザー名（@username）または Chat ID を入力してください。'
-            : 'Please enter a Telegram @username or Chat ID.',
+        error: errors.telegramRequired,
       };
     }
     const tgPattern = /^(@[a-zA-Z0-9_]{4,32}|-?\d{5,20})$/;
     if (!tgPattern.test(trimmed)) {
       return {
         valid: false,
-        error:
-          locale === 'zh'
-            ? '格式应为 @username（至少 4 位）或数字 Chat ID。'
-            : locale === 'ja'
-            ? '@username（4文字以上）または数字の Chat ID を入力してください。'
-            : 'Enter a valid @username (min 4 chars) or numeric Chat ID.',
+        error: errors.telegramInvalid,
       };
     }
     return { valid: true };
@@ -347,12 +325,7 @@ export function validateSubscriptionInput(
     if (!trimmed) {
       return {
         valid: false,
-        error:
-          locale === 'zh'
-            ? '请输入 Webhook 回调地址（https://...）。'
-            : locale === 'ja'
-            ? 'Webhook URL（https://...）を入力してください。'
-            : 'Please enter a Webhook URL (https://...).',
+        error: errors.webhookRequired,
       };
     }
     try {
@@ -360,23 +333,13 @@ export function validateSubscriptionInput(
       if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
         return {
           valid: false,
-          error:
-            locale === 'zh'
-              ? 'Webhook 地址必须以 http:// 或 https:// 开头。'
-              : locale === 'ja'
-              ? 'Webhook URL は http:// または https:// で始まる必要があります。'
-              : 'Webhook URL must start with http:// or https://.',
+          error: errors.webhookProtocol,
         };
       }
     } catch {
       return {
         valid: false,
-        error:
-          locale === 'zh'
-            ? '请输入有效的 URL 地址。'
-            : locale === 'ja'
-            ? '有効な URL を入力してください。'
-            : 'Please enter a valid URL.',
+        error: errors.urlInvalid,
       };
     }
     return { valid: true };
@@ -409,12 +372,8 @@ export function filterResetEvents(
         const haystack = [
           event.title,
           event.note,
-          event.titleI18n?.en ?? '',
-          event.titleI18n?.zh ?? '',
-          event.titleI18n?.ja ?? '',
-          event.noteI18n?.en ?? '',
-          event.noteI18n?.zh ?? '',
-          event.noteI18n?.ja ?? '',
+          ...Object.values(event.titleI18n ?? {}),
+          ...Object.values(event.noteI18n ?? {}),
           event.sourceHandle,
           ...event.affectedPlans,
         ]

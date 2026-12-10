@@ -7,7 +7,7 @@ import {
   RefreshCw,
   Send,
 } from 'lucide-react';
-import { TRANSLATIONS, pickLocalized } from '../i18n/translations';
+import { INTL_LOCALES, TRANSLATIONS, pickLocalized } from '../i18n/translations';
 import type {
   AIProvider,
   AlertSubscription,
@@ -234,7 +234,7 @@ export function LatestResetHero({
                 data-testid="thanks-count"
                 className="font-mono-tabular font-semibold"
               >
-                {provider.thanksCount.toLocaleString('en-US')}
+                {provider.thanksCount.toLocaleString(INTL_LOCALES[locale])}
               </span>
             </button>
           </div>
@@ -244,7 +244,7 @@ export function LatestResetHero({
               {latestTitle}
             </h2>
             {latest?.sourceType && (
-              <p className="mt-2 whitespace-pre-wrap break-words text-sm text-zinc-600 dark:text-zinc-300">{latest.note}</p>
+              <p className="mt-2 whitespace-pre-wrap break-words text-sm text-zinc-600 dark:text-zinc-300">{pickLocalized(latest.note, latest.noteI18n, locale)}</p>
             )}
           </div>
         </div>

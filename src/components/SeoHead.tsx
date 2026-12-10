@@ -56,9 +56,16 @@ export function SeoHead({ locale }: SeoHeadProps) {
     upsertMeta('name', 'twitter:image', `${SITE_ORIGIN}/og-cover.svg`);
 
     upsertLink('canonical', canonicalUrl);
-    upsertLink('alternate', baseUrl, 'en');
-    upsertLink('alternate', `${baseUrl}?lang=zh`, 'zh-Hans');
-    upsertLink('alternate', `${baseUrl}?lang=ja`, 'ja');
+    for (const option of LOCALE_OPTIONS) {
+      upsertLink('alternate', option.id === 'en' ? baseUrl : `${baseUrl}?lang=${option.id}`, option.htmlLang);
+    }
+    document.head.querySelectorAll('meta[property="og:locale:alternate"]').forEach((element) => element.remove());
+    for (const option of LOCALE_OPTIONS.filter((item) => item.id !== locale)) {
+      const alternate = document.createElement('meta');
+      alternate.setAttribute('property', 'og:locale:alternate');
+      alternate.content = option.ogLocale;
+      document.head.appendChild(alternate);
+    }
     upsertLink('alternate', baseUrl, 'x-default');
 
     // Synchronize structured data language dynamically for crawlers executing JS

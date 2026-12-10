@@ -6,9 +6,14 @@ import {
   filterResetEvents,
   formatRelativeDuration,
   formatTimestampForZone,
+  formatFullDateLabel,
   validateSubscriptionInput,
 } from './resetAnalytics';
-import { DEFAULT_LOCALE, LOCALE_OPTIONS, pickLocalized, resolveLocale } from '../i18n/translations';
+import { DEFAULT_LOCALE, INTL_LOCALES, LOCALE_OPTIONS, TRANSLATIONS, pickLocalized, resolveLocale } from '../i18n/translations';
+import { BROWSER_PUSH_TEXT } from '../i18n/browserPush';
+import { DATA_LABELS } from '../i18n/dataLabels';
+import { FORMATTING_TEXT } from '../i18n/formatting';
+import { INITIAL_PROVIDERS, generateSeedEvents } from '../data/seedProviders';
 import type { ResetEvent } from '../types/monitor';
 
 const NOW = Date.parse('2026-12-03T12:00:00.000Z');
@@ -51,18 +56,103 @@ const SAMPLE_EVENTS: ResetEvent[] = [
   },
 ];
 
-test('resolveLocale defaults to English and maps zh/ja variants accurately', () => {
+test('resolveLocale supports language and region tags while distinguishing Chinese scripts', () => {
   assert.equal(DEFAULT_LOCALE, 'en');
   assert.equal(resolveLocale(undefined), 'en');
-  assert.equal(resolveLocale('fr'), 'en');
+  assert.equal(resolveLocale('de'), 'en');
   assert.equal(resolveLocale('zh-CN'), 'zh');
   assert.equal(resolveLocale('zh'), 'zh');
   assert.equal(resolveLocale('ja-JP'), 'ja');
+  for (const tag of ['zh-TW', 'ZH_tw', 'zh-HK', 'zh-MO', 'zh-Hant', 'zh-Hant-HK']) {
+    assert.equal(resolveLocale(tag), 'zh-TW', tag);
+  }
+  assert.equal(resolveLocale('zh-Hans-HK'), 'zh');
+  for (const [tag, expected] of [
+    ['ko-KR', 'ko'], [' fr-CA ', 'fr'], ['es-MX', 'es'], ['pt-BR', 'pt'], ['pt-PT', 'pt'],
+  ] as const) {
+    assert.equal(resolveLocale(tag), expected);
+  }
   assert.equal(
     pickLocalized('fallback', SAMPLE_EVENTS[0].titleI18n, 'ja'),
     'Codex 週次枠の早期リセット'
   );
   assert.ok(LOCALE_OPTIONS.every((opt) => opt.nativeLabel.length > 0 && opt.shortCode.length >= 2));
+});
+
+test('all eight languages have complete interface dictionaries and localized helpers', () => {
+  function paths(value: unknown, prefix = ''): string[] {
+    if (typeof value === 'string') return [prefix];
+    return Object.entries(value as Record<string, unknown>)
+      .flatMap(([key, item]) => paths(item, `${prefix}.${key}`)).sort();
+  }
+  assert.equal(LOCALE_OPTIONS.length, 8);
+  assert.equal(new Set(LOCALE_OPTIONS.map((option) => option.id)).size, 8);
+  for (const { id, htmlLang } of LOCALE_OPTIONS) {
+    assert.deepEqual(paths(TRANSLATIONS[id]), paths(TRANSLATIONS.en), id);
+    assert.deepEqual(paths(BROWSER_PUSH_TEXT[id]), paths(BROWSER_PUSH_TEXT.en), id);
+    assert.deepEqual(paths(DATA_LABELS[id]), paths(DATA_LABELS.en), id);
+    assert.deepEqual(paths(FORMATTING_TEXT[id]), paths(FORMATTING_TEXT.en), id);
+    assert.doesNotThrow(() => new Intl.Locale(htmlLang));
+    assert.equal(resolveLocale(id), id);
+  }
+});
+
+test('new languages localize durations, dates, calendar months and validation errors', () => {
+  for (const locale of ['zh-TW', 'ko', 'fr', 'es', 'pt'] as const) {
+    const text = FORMATTING_TEXT[locale];
+    assert.equal(formatRelativeDuration('invalid', NOW, locale), text.unknown);
+    assert.equal(formatRelativeDuration(new Date(NOW + 1000).toISOString(), NOW, locale), text.justNow);
+    assert.equal(formatRelativeDuration('2026-12-03T11:59:30Z', NOW, locale), text.justNow);
+    for (const [value, unit, ms] of [
+      [1, 'minute', 60_000], [4, 'hour', 3_600_000], [2, 'day', 86_400_000], [2, 'month', 30 * 86_400_000],
+    ] as const) {
+      const result = formatRelativeDuration(new Date(NOW - value * ms).toISOString(), NOW, locale);
+      const expected = locale === 'zh-TW'
+        ? ({ minute: '1 分鐘前', hour: '4 小時前', day: '2 天前', month: '2 個月前' }[unit])
+        : new Intl.RelativeTimeFormat(INTL_LOCALES[locale], { numeric: 'always' }).format(-value, unit);
+      assert.equal(result, expected, `${locale}/${unit}`);
+    }
+    const date = new Date(2026, 11, 3, 12);
+    assert.notEqual(formatFullDateLabel(date, locale), formatFullDateLabel(date, 'en'));
+    const grid = buildHeatmapGrid(SAMPLE_EVENTS, NOW, 26, locale);
+    const december = locale === 'zh-TW' ? '12月'
+      : new Intl.DateTimeFormat(INTL_LOCALES[locale], { month: 'short' }).format(date);
+    assert.ok(grid.monthLabels.some((item) => item.label === december), locale);
+    assert.ok(formatTimestampForZone(date.toISOString(), 'local', 'America/Los_Angeles', 'PST', locale).includes(text.localTime));
+    assert.equal(validateSubscriptionInput('browser', '', [], locale).error, text.validation.providers);
+    assert.equal(validateSubscriptionInput('telegram', '', ['chatgpt'], locale).error, text.validation.telegramRequired);
+    assert.equal(validateSubscriptionInput('telegram', 'bad', ['chatgpt'], locale).error, text.validation.telegramInvalid);
+    assert.equal(validateSubscriptionInput('slack', '', ['chatgpt'], locale).error, text.validation.webhookRequired);
+    assert.equal(validateSubscriptionInput('slack', 'ftp://example.com', ['chatgpt'], locale).error, text.validation.webhookProtocol);
+    assert.equal(validateSubscriptionInput('slack', 'bad', ['chatgpt'], locale).error, text.validation.urlInvalid);
+    assert.equal(validateSubscriptionInput('browser', '', ['chatgpt'], locale).valid, true);
+  }
+});
+
+test('localized event selection falls back to English and search includes every language', () => {
+  const titleI18n = {
+    en: 'Reset', zh: '重置', ja: 'リセット', 'zh-TW': '重設',
+    ko: '초기화', fr: 'Réinitialisation', es: 'Reinicio', pt: 'Reposição',
+  };
+  const event = { ...SAMPLE_EVENTS[0], titleI18n, noteI18n: { ...titleI18n, fr: 'Détails uniques' } };
+  for (const locale of ['zh-TW', 'ko', 'fr', 'es', 'pt'] as const) {
+    assert.equal(pickLocalized('fallback', titleI18n, locale), titleI18n[locale]);
+    assert.equal(pickLocalized('fallback', SAMPLE_EVENTS[0].titleI18n, locale), SAMPLE_EVENTS[0].titleI18n!.en);
+    assert.equal(filterResetEvents([event], { providerId: 'all', query: titleI18n[locale] }).length, 1);
+  }
+  assert.equal(filterResetEvents([event], { providerId: 'all', query: 'détails uniques' }).length, 1);
+});
+
+test('platform descriptions and demo history are translated in every supported language', () => {
+  const content = [
+    ...INITIAL_PROVIDERS.flatMap((provider) => [provider.descriptionI18n, provider.resetCadenceHintI18n]),
+    ...generateSeedEvents(NOW).flatMap((event) => [event.titleI18n, event.noteI18n]),
+  ];
+  for (const localized of content) {
+    for (const { id } of LOCALE_OPTIONS) {
+      assert.ok(localized?.[id]?.trim(), `Missing ${id} translation for ${localized?.en}`);
+    }
+  }
 });
 
 test('formatRelativeDuration returns accurate English, Chinese, and Japanese relative durations', () => {
