@@ -13,15 +13,11 @@ export function CodexStatusPanel({
     ? status.activeWatch : null;
   const stale = status.stale || !status.lastSuccessAt ||
     nowMs - Date.parse(status.lastSuccessAt) > 15 * 60_000;
+  if (!status.importing && !status.syncFailed && !stale && !status.scheduledReset && !watch) {
+    return null;
+  }
   return (
     <aside aria-label={t.syncStatus} className="space-y-3 rounded-xl border border-zinc-200 bg-white p-4 text-xs text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span>{status.lastSuccessAt
-          ? <>{t.synced}: <time dateTime={status.lastSuccessAt}>{timestamp(status.lastSuccessAt)}</time></>
-          : t.neverSynced}
-        </span>
-      </div>
-      <p>{t.announcedTime}</p>
       {status.importing && <p role="status">{t.importing}</p>}
       {(status.syncFailed || stale) && (
         <p role="status" className="text-amber-700 dark:text-amber-300">

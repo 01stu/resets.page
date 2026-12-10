@@ -8,7 +8,6 @@ import { ResetHeatmap } from './components/ResetHeatmap';
 import { SeoHead } from './components/SeoHead';
 import { SubscriptionModal } from './components/SubscriptionModal';
 import { CodexStatusPanel } from './components/CodexStatusPanel';
-import { DATA_LABELS } from './i18n/dataLabels';
 import { DEFAULT_LOCALE, TRANSLATIONS, resolveLocale } from './i18n/translations';
 import { monitorApi } from './services/monitorApi';
 import { requestBrowserPushPermission, subscribeBrowserPush, updateBrowserPushWorker } from './services/browserPush';
@@ -289,9 +288,9 @@ export default function App() {
       />
 
       <main id="main-content" className="mx-auto max-w-6xl space-y-10 px-4 py-8 sm:px-6 lg:px-8">
-        {demoMode && (
+        {demoMode && (isLocalMode || !codexSync) && (
           <p role="note" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-200">
-            {isLocalMode ? t.notices.localDemoNotice : codexSync ? DATA_LABELS[locale].mixed : t.notices.demoNotice}
+            {isLocalMode ? t.notices.localDemoNotice : t.notices.demoNotice}
           </p>
         )}
         {notice && (
