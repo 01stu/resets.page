@@ -1,213 +1,149 @@
-import {
-  INITIAL_PROVIDERS,
-  INITIAL_SUBSCRIPTIONS,
-  generateSeedEvents,
-} from '../data/seedProviders';
 import type {
-  AIProvider,
   AIProviderId,
   AlertSubscription,
   CreateSubscriptionPayload,
   MonitorSnapshot,
-  ResetEvent,
 } from '../types/monitor';
+import { createLocalMonitor } from './localMonitor';
 
-/**
- * Reserved Backend API Endpoint Contract
- *
- * When a backend service is ready, set `VITE_API_BASE_URL` (e.g. https://api.yoursite.com/v1)
- * in your environment variables. All frontend calls automatically switch from the local
- * persistence adapter to real REST endpoints matching the specification below:
- *
- *   GET    /api/monitor/snapshot         -> MonitorSnapshot
- *   POST   /api/providers/:id/thanks     -> { providerId, thanksCount, thanked }
- *   GET    /api/subscriptions            -> AlertSubscription[]
- *   POST   /api/subscriptions            -> AlertSubscription
- *   DELETE /api/subscriptions/:id        -> { deleted: true }
- *   WS     /api/ws/resets                -> Real-time push stream for new ResetEvent
- */
 export const BACKEND_API_ENDPOINTS = {
   snapshot: '/api/monitor/snapshot',
   thanks: (providerId: AIProviderId) => `/api/providers/${providerId}/thanks`,
   subscriptions: '/api/subscriptions',
-  deleteSubscription: (id: string) => `/api/subscriptions/${id}`,
-  liveWebSocket: '/api/ws/resets',
+  deleteSubscription: (id: string) => `/api/subscriptions/${encodeURIComponent(id)}`,
 } as const;
 
-const STORAGE_KEY = 'ai_resets_monitor_state_v3';
+const CLIENT_STORAGE_KEY = 'ai_resets_client_id_v1';
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+let clientId: string | undefined;
 
-interface PersistedLocalState {
-  providers: AIProvider[];
-  events: ResetEvent[];
-  subscriptions: AlertSubscription[];
-  thankedProviderIds: AIProviderId[];
-  seededAtMs: number;
+function getClientId(): string {
+  if (clientId) return clientId;
+  try {
+    const saved = window.localStorage.getItem(CLIENT_STORAGE_KEY);
+    if (saved && UUID.test(saved)) return (clientId = saved);
+  } catch {
+    // Keep the same identity for this page session if storage is unavailable.
+  }
+  clientId = crypto.randomUUID();
+  try {
+    window.localStorage.setItem(CLIENT_STORAGE_KEY, clientId);
+  } catch {
+    // Private browsing may disable persistence.
+  }
+  return clientId;
 }
 
-function getApiBaseUrl(): string {
-  try {
-    const base = import.meta.env?.VITE_API_BASE_URL;
-    return typeof base === 'string' ? base.trim().replace(/\/+$/, '') : '';
-  } catch {
-    return '';
+class ApiError extends Error {
+  constructor(message: string, readonly status: number) {
+    super(message);
   }
 }
 
-function readLocalState(): PersistedLocalState {
-  const nowMs = Date.now();
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw) as PersistedLocalState;
-      if (
-        Array.isArray(parsed.providers) &&
-        parsed.providers.length > 0 &&
-        Array.isArray(parsed.events)
-      ) {
-        return parsed;
-      }
+export function createMonitorApi({
+  fetcher = fetch,
+  baseUrl = (import.meta.env?.VITE_API_BASE_URL ?? '').trim().replace(/\/+$/, ''),
+  local = createLocalMonitor(),
+}: {
+  fetcher?: typeof fetch;
+  baseUrl?: string;
+  local?: ReturnType<typeof createLocalMonitor>;
+} = {}) {
+  let localMode = true;
+
+  async function fetchJson<T>(path: string, init?: RequestInit): Promise<T> {
+    // Empty base uses the Vite proxy locally or a same-origin /api route in production.
+    const headers = new Headers(init?.headers);
+    headers.set('X-Client-Id', getClientId());
+    if (init?.body) headers.set('Content-Type', 'application/json');
+    const response = await fetcher(`${baseUrl}${path}`, {
+      ...init,
+      headers,
+      signal: init?.signal ?? AbortSignal.timeout(3000),
+    });
+    if (!response.ok) {
+      const body = await response.json().catch(() => null) as { error?: string } | null;
+      throw new ApiError(body?.error ?? `API request failed (${response.status})`, response.status);
     }
-  } catch {
-    // Ignore storage read errors and re-seed cleanly
+    return response.json() as Promise<T>;
   }
 
-  const fresh: PersistedLocalState = {
-    providers: INITIAL_PROVIDERS.map((p) => ({ ...p })),
-    events: generateSeedEvents(nowMs),
-    subscriptions: INITIAL_SUBSCRIPTIONS.map((s) => ({ ...s })),
-    thankedProviderIds: [],
-    seededAtMs: nowMs,
-  };
-  writeLocalState(fresh);
-  return fresh;
-}
-
-function writeLocalState(state: PersistedLocalState): void {
-  try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch {
-    // Storage unavailable (private mode or quota)
+  async function mutate<T>(remote: () => Promise<T>, fallback: () => T): Promise<T> {
+    if (localMode) return fallback();
+    try {
+      return await remote();
+    } catch (cause) {
+      // Validation and authorization failures should remain visible to the user.
+      if (cause instanceof ApiError && cause.status < 500) throw cause;
+      localMode = true;
+      return fallback();
+    }
   }
-}
 
-async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(url, {
-    headers: {
-      'Content-Type': 'application/json',
-      ...(init?.headers ?? {}),
+  return {
+    getDemoSnapshot: () => local.getSnapshot(),
+    isLocalMode: () => localMode,
+
+    async getPushConfig(): Promise<{ enabled: boolean; publicKey: string | null }> {
+      return fetchJson('/api/push/config');
     },
-    ...init,
-  });
-  if (!res.ok) {
-    throw new Error(`API request failed (${res.status})`);
-  }
-  return (await res.json()) as T;
+
+    async sendTestPush(): Promise<{ sent: boolean }> {
+      return fetchJson('/api/push/test', { method: 'POST', signal: AbortSignal.timeout(15_000) });
+    },
+
+    async getSnapshot(): Promise<MonitorSnapshot> {
+      try {
+        const snapshot = await fetchJson<MonitorSnapshot>(BACKEND_API_ENDPOINTS.snapshot);
+        if (
+          !snapshot || !Array.isArray(snapshot.providers) || snapshot.providers.length === 0 ||
+          !Array.isArray(snapshot.events) || !Array.isArray(snapshot.subscriptions) ||
+          !Array.isArray(snapshot.thankedProviderIds)
+        ) throw new Error('Invalid monitor snapshot.');
+        localMode = false;
+        return { ...snapshot, dataSource: 'remote-api' };
+      } catch {
+        localMode = true;
+        return local.getSnapshot();
+      }
+    },
+
+    async toggleThanks(
+      providerId: AIProviderId,
+    ): Promise<{ providerId: AIProviderId; thanksCount: number; thanked: boolean }> {
+      return mutate(
+        () => fetchJson(BACKEND_API_ENDPOINTS.thanks(providerId), { method: 'POST' }),
+        () => local.toggleThanks(providerId),
+      );
+    },
+
+    async createSubscription(payload: CreateSubscriptionPayload): Promise<AlertSubscription> {
+      // A local preference cannot receive background push. Never report it as a successful browser subscription.
+      if (payload.channel === 'browser') {
+        const subscription = await fetchJson<AlertSubscription>(BACKEND_API_ENDPOINTS.subscriptions, {
+          method: 'POST', body: JSON.stringify(payload),
+        });
+        localMode = false;
+        return subscription;
+      }
+      return mutate(
+        () => fetchJson(BACKEND_API_ENDPOINTS.subscriptions, {
+          method: 'POST', body: JSON.stringify(payload),
+        }),
+        () => local.createSubscription(payload),
+      );
+    },
+
+    async deleteSubscription(id: string, requireRemote = false): Promise<{ deleted: boolean }> {
+      if (requireRemote) {
+        return fetchJson(BACKEND_API_ENDPOINTS.deleteSubscription(id), { method: 'DELETE' });
+      }
+      return mutate(
+        () => fetchJson(BACKEND_API_ENDPOINTS.deleteSubscription(id), { method: 'DELETE' }),
+        () => local.deleteSubscription(id),
+      );
+    },
+  };
 }
 
-export const monitorApi = {
-  isRemoteConfigured(): boolean {
-    return Boolean(getApiBaseUrl());
-  },
-
-  async getSnapshot(): Promise<MonitorSnapshot> {
-    const baseUrl = getApiBaseUrl();
-    if (baseUrl) {
-      const remote = await fetchJson<MonitorSnapshot>(`${baseUrl}${BACKEND_API_ENDPOINTS.snapshot}`);
-      return { ...remote, dataSource: 'remote-api' };
-    }
-
-    const local = readLocalState();
-    return {
-      providers: local.providers,
-      events: local.events,
-      subscriptions: local.subscriptions,
-      thankedProviderIds: local.thankedProviderIds,
-      lastSyncedAt: new Date().toISOString(),
-      dataSource: 'local-adapter',
-    };
-  },
-
-  async toggleThanks(
-    providerId: AIProviderId
-  ): Promise<{ providerId: AIProviderId; thanksCount: number; thanked: boolean }> {
-    const baseUrl = getApiBaseUrl();
-    if (baseUrl) {
-      return fetchJson(`${baseUrl}${BACKEND_API_ENDPOINTS.thanks(providerId)}`, {
-        method: 'POST',
-      });
-    }
-
-    const state = readLocalState();
-    const alreadyThanked = state.thankedProviderIds.includes(providerId);
-    const nextThankedIds = alreadyThanked
-      ? state.thankedProviderIds.filter((id) => id !== providerId)
-      : [...state.thankedProviderIds, providerId];
-
-    let updatedCount = 0;
-    const nextProviders = state.providers.map((provider) => {
-      if (provider.id !== providerId) return provider;
-      updatedCount = Math.max(0, provider.thanksCount + (alreadyThanked ? -1 : 1));
-      return { ...provider, thanksCount: updatedCount };
-    });
-
-    writeLocalState({
-      ...state,
-      providers: nextProviders,
-      thankedProviderIds: nextThankedIds,
-    });
-
-    return {
-      providerId,
-      thanksCount: updatedCount,
-      thanked: !alreadyThanked,
-    };
-  },
-
-  async createSubscription(payload: CreateSubscriptionPayload): Promise<AlertSubscription> {
-    const baseUrl = getApiBaseUrl();
-    if (baseUrl) {
-      return fetchJson<AlertSubscription>(`${baseUrl}${BACKEND_API_ENDPOINTS.subscriptions}`, {
-        method: 'POST',
-        body: JSON.stringify(payload),
-      });
-    }
-
-    const state = readLocalState();
-    const created: AlertSubscription = {
-      id: `sub-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-      channel: payload.channel,
-      target:
-        payload.channel === 'browser'
-          ? 'Browser Push'
-          : payload.target.trim(),
-      providerIds: [...payload.providerIds],
-      createdAt: new Date().toISOString(),
-      enabled: true,
-    };
-
-    writeLocalState({
-      ...state,
-      subscriptions: [created, ...state.subscriptions],
-    });
-
-    return created;
-  },
-
-  async deleteSubscription(id: string): Promise<{ deleted: boolean }> {
-    const baseUrl = getApiBaseUrl();
-    if (baseUrl) {
-      return fetchJson<{ deleted: boolean }>(
-        `${baseUrl}${BACKEND_API_ENDPOINTS.deleteSubscription(id)}`,
-        { method: 'DELETE' }
-      );
-    }
-
-    const state = readLocalState();
-    writeLocalState({
-      ...state,
-      subscriptions: state.subscriptions.filter((sub) => sub.id !== id),
-    });
-
-    return { deleted: true };
-  },
-};
+export const monitorApi = createMonitorApi();

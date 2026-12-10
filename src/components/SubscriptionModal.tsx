@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Bell, Mail, Send, Trash2, Webhook, X } from 'lucide-react';
+import { Bell, Hash, MessageSquare, Send, Trash2, X } from 'lucide-react';
 import { TRANSLATIONS } from '../i18n/translations';
 import type {
   AIProvider,
@@ -10,6 +10,8 @@ import type {
   NotificationChannel,
 } from '../types/monitor';
 import { validateSubscriptionInput } from '../utils/resetAnalytics';
+import { BROWSER_PUSH_TEXT } from '../i18n/browserPush';
+import { browserPushPermission } from '../services/browserPush';
 
 interface SubscriptionModalProps {
   locale: Locale;
@@ -20,16 +22,18 @@ interface SubscriptionModalProps {
   onClose: () => void;
   onCreateSubscription: (payload: CreateSubscriptionPayload) => Promise<void>;
   onDeleteSubscription: (id: string) => Promise<void>;
+  onTestBrowserPush: () => Promise<void>;
 }
 
 const CHANNEL_ICONS: Record<NotificationChannel, typeof Bell> = {
   browser: Bell,
   telegram: Send,
-  email: Mail,
-  webhook: Webhook,
+  feishu: Send,
+  dingtalk: MessageSquare,
+  slack: Hash,
 };
 
-const CHANNEL_ORDER: NotificationChannel[] = ['browser', 'telegram', 'email', 'webhook'];
+const CHANNEL_ORDER: NotificationChannel[] = ['browser', 'telegram', 'feishu', 'dingtalk', 'slack'];
 
 export function SubscriptionModal({
   locale,
@@ -40,8 +44,10 @@ export function SubscriptionModal({
   onClose,
   onCreateSubscription,
   onDeleteSubscription,
+  onTestBrowserPush,
 }: SubscriptionModalProps) {
   const t = TRANSLATIONS[locale].subModal;
+  const pushText = BROWSER_PUSH_TEXT[locale];
   const [channel, setChannel] = useState<NotificationChannel>(initialChannel);
   const [target, setTarget] = useState('');
   const [selectedProviderIds, setSelectedProviderIds] = useState<AIProviderId[]>(
@@ -49,13 +55,18 @@ export function SubscriptionModal({
   );
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [testing, setTesting] = useState(false);
+  const [testNotice, setTestNotice] = useState<string | null>(null);
 
   useEffect(() => {
     if (isOpen) {
       setChannel(initialChannel);
       setTarget('');
       setError(null);
-      setSelectedProviderIds(providers.map((p) => p.id));
+      setTestNotice(null);
+      const existing = subscriptions.find((sub) => sub.channel === 'browser');
+      setSelectedProviderIds(initialChannel === 'browser' && existing ? existing.providerIds : providers.map((p) => p.id));
     }
   }, [isOpen, initialChannel, providers]);
 
@@ -71,6 +82,9 @@ export function SubscriptionModal({
   if (!isOpen) return null;
 
   const activeChannelMeta = t.channels[channel];
+  const permission = browserPushPermission();
+  const browserSaved = subscriptions.some((sub) =>
+    sub.channel === 'browser' && sub.enabled && sub.deliveryStatus === 'active');
 
   const toggleProvider = (id: AIProviderId) => {
     setSelectedProviderIds((prev) =>
@@ -104,6 +118,19 @@ export function SubscriptionModal({
     }
   };
 
+  const handleDelete = async (id: string) => {
+    if (deletingId) return;
+    setDeletingId(id);
+    setError(null);
+    try {
+      await onDeleteSubscription(id);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to remove subscription.');
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/50 p-4 backdrop-blur-xs dark:bg-black/70"
@@ -114,7 +141,7 @@ export function SubscriptionModal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-lg rounded-2xl border border-zinc-200 bg-white shadow-xl dark:border-[#242936] dark:bg-[#11141A] dark:shadow-[0_24px_60px_-16px_rgba(0,0,0,0.85)]">
+      <div className="max-h-[calc(100dvh-2rem)] w-full max-w-xl overflow-y-auto rounded-2xl border border-zinc-200 bg-white shadow-xl dark:border-[#242936] dark:bg-[#11141A] dark:shadow-[0_24px_60px_-16px_rgba(0,0,0,0.85)]">
         <div className="flex items-center justify-between border-b border-zinc-100 px-6 py-4 dark:border-[#1E232E]">
           <div>
             <h2
@@ -142,7 +169,7 @@ export function SubscriptionModal({
             <span className="block text-xs font-medium text-zinc-700 dark:text-zinc-300">
               {t.channelLabel}
             </span>
-            <div className="mt-2 grid grid-cols-2 gap-1.5 rounded-lg border border-zinc-200/90 bg-zinc-100/70 p-1 sm:grid-cols-4 dark:border-[#242936] dark:bg-[#0D1016]">
+            <div className="mt-2 grid grid-cols-2 gap-1.5 rounded-lg border border-zinc-200/90 bg-zinc-100/70 p-1 sm:grid-cols-5 dark:border-[#242936] dark:bg-[#0D1016]">
               {CHANNEL_ORDER.map((id) => {
                 const Icon = CHANNEL_ICONS[id];
                 return (
@@ -151,7 +178,13 @@ export function SubscriptionModal({
                     type="button"
                     onClick={() => {
                       setChannel(id);
+                      setTarget('');
                       setError(null);
+                      setTestNotice(null);
+                      if (id === 'browser') {
+                        const existing = subscriptions.find((sub) => sub.channel === 'browser');
+                        if (existing) setSelectedProviderIds(existing.providerIds);
+                      }
                     }}
                     aria-pressed={channel === id}
                     className={`inline-flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
@@ -169,6 +202,37 @@ export function SubscriptionModal({
             <p className="mt-2 text-xs text-zinc-500 dark:text-zinc-400">
               {activeChannelMeta.helper}
             </p>
+            {channel === 'browser' && (
+              <div className="mt-3 space-y-2 rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2.5 text-xs dark:border-zinc-800 dark:bg-zinc-950/60">
+                <p className="text-zinc-600 dark:text-zinc-300">{pushText.help}</p>
+                <p className="text-zinc-500 dark:text-zinc-400">{pushText.providerNote}</p>
+                {permission === 'unsupported' && <p role="alert" className="text-amber-700 dark:text-amber-400">{pushText.unsupported}</p>}
+                {permission === 'denied' && <p role="alert" className="text-amber-700 dark:text-amber-400">{pushText.denied}</p>}
+                {browserSaved && (
+                  <button
+                    type="button"
+                    disabled={testing || submitting || permission !== 'granted'}
+                    onClick={async () => {
+                      setTesting(true);
+                      setError(null);
+                      setTestNotice(null);
+                      try {
+                        await onTestBrowserPush();
+                        setTestNotice(pushText.testSent);
+                      } catch (cause) {
+                        setError(cause instanceof Error ? cause.message : pushText.testFailed);
+                      } finally {
+                        setTesting(false);
+                      }
+                    }}
+                    className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 font-medium text-zinc-700 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 cursor-pointer"
+                  >
+                    {testing ? pushText.testing : pushText.test}
+                  </button>
+                )}
+                {testNotice && <p role="status" className="text-emerald-700 dark:text-emerald-400">{testNotice}</p>}
+              </div>
+            )}
           </div>
 
           {channel !== 'browser' && (
@@ -181,7 +245,7 @@ export function SubscriptionModal({
               </label>
               <input
                 id="subscription-target-input"
-                type={channel === 'email' ? 'email' : channel === 'webhook' ? 'url' : 'text'}
+                type={channel === 'telegram' ? 'text' : 'url'}
                 value={target}
                 onChange={(e) => {
                   setTarget(e.target.value);
@@ -241,7 +305,7 @@ export function SubscriptionModal({
             </button>
             <button
               type="submit"
-              disabled={submitting}
+              disabled={submitting || testing}
               className="rounded-lg bg-zinc-900 px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-zinc-800 disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200 cursor-pointer"
             >
               {submitting ? t.saving : t.save}
@@ -259,7 +323,7 @@ export function SubscriptionModal({
                 const names = sub.providerIds
                   .map((id) => providers.find((p) => p.id === id)?.name ?? id)
                   .join(' · ');
-                const channelLabel = t.channels[sub.channel].label;
+                const channelLabel = t.channels[sub.channel]?.label ?? sub.channel;
                 return (
                   <li
                     key={sub.id}
@@ -278,10 +342,16 @@ export function SubscriptionModal({
                       <div className="mt-0.5 truncate text-[11px] text-zinc-500 dark:text-zinc-400">
                         {names}
                       </div>
+                      {sub.channel === 'browser' && (
+                        <p className="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400">
+                          {sub.enabled && sub.deliveryStatus === 'active' && permission === 'granted' ? pushText.active : pushText.needsSetup}
+                        </p>
+                      )}
                     </div>
                     <button
                       type="button"
-                      onClick={() => onDeleteSubscription(sub.id)}
+                      onClick={() => void handleDelete(sub.id)}
+                      disabled={deletingId !== null}
                       aria-label={`${t.deleteLabelPrefix} ${channelLabel} ${sub.target}`}
                       className="shrink-0 rounded-md p-1.5 text-zinc-400 transition-colors hover:bg-zinc-200/70 hover:text-red-600 dark:hover:bg-zinc-800 dark:hover:text-red-400 cursor-pointer"
                     >

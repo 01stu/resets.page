@@ -1,0 +1,158 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { createLocalMonitor } from './localMonitor';
+import { createMonitorApi } from './monitorApi';
+
+function storage() {
+  const values = new Map<string, string>();
+  return {
+    getItem: (key: string) => values.get(key) ?? null,
+    setItem: (key: string, value: string) => { values.set(key, value); },
+  };
+}
+
+test('network failure shows demo data and persists local interactions across reloads', async () => {
+  const saved = storage();
+  let calls = 0;
+  const api = createMonitorApi({
+    baseUrl: '',
+    local: createLocalMonitor(() => saved),
+    fetcher: async () => { calls++; throw new TypeError('Failed to fetch'); },
+  });
+  const snapshot = await api.getSnapshot();
+  assert.equal(snapshot.dataSource, 'local-adapter');
+  assert.equal(snapshot.providers.length, 4);
+  assert.equal(snapshot.events.length, 62);
+  const originalCount = snapshot.providers[0].thanksCount;
+  await api.toggleThanks('chatgpt');
+  const sub = await api.createSubscription({ channel: 'feishu', target: 'https://open.feishu.cn/open-apis/bot/v2/hook/demo', providerIds: ['claude'] });
+  assert.equal(calls, 1, 'local interactions should not keep contacting a stopped backend');
+  const reload = createLocalMonitor(() => saved);
+  assert.deepEqual(reload.getSnapshot().events, snapshot.events);
+  assert.equal(reload.getSnapshot().providers[0].thanksCount, originalCount + 1);
+  assert.deepEqual(reload.getSnapshot().thankedProviderIds, ['chatgpt']);
+  assert.equal(reload.getSnapshot().subscriptions[0].id, sub.id);
+  await api.deleteSubscription(sub.id);
+  assert.equal(createLocalMonitor(() => saved).getSnapshot().subscriptions.length, 0);
+  assert.equal((await api.toggleThanks('chatgpt')).thanksCount, originalCount);
+});
+
+test('server errors, missing API routes, HTML and malformed snapshots fall back to demo', async () => {
+  for (const response of [
+    new Response('', { status: 503 }),
+    new Response('', { status: 404 }),
+    new Response('<html>Pages SPA</html>'),
+    Response.json({ providers: [] }),
+    Response.json(null),
+  ]) {
+    const api = createMonitorApi({
+      baseUrl: '', fetcher: async () => response,
+      local: createLocalMonitor(() => storage()),
+    });
+    assert.equal((await api.getSnapshot()).dataSource, 'local-adapter');
+  }
+});
+
+test('sync reconnects to backend without uploading local demo interactions', async () => {
+  let available = false;
+  const demo = createLocalMonitor(() => storage());
+  const remote = { ...demo.getSnapshot(), dataSource: 'remote-api', thankedProviderIds: [] };
+  let requests = 0;
+  const api = createMonitorApi({
+    baseUrl: '', local: demo,
+    fetcher: async () => {
+      requests++;
+      if (!available) throw new TypeError('offline');
+      return Response.json(remote);
+    },
+  });
+  await api.getSnapshot();
+  await api.toggleThanks('chatgpt');
+  available = true;
+  const snapshot = await api.getSnapshot();
+  assert.equal(snapshot.dataSource, 'remote-api');
+  assert.deepEqual(snapshot.thankedProviderIds, []);
+  assert.equal(api.isLocalMode(), false);
+  assert.equal(requests, 2);
+});
+
+test('archived Codex data and stale sync metadata remain remote data when the source is unavailable', async () => {
+  const demo = createLocalMonitor(() => storage()).getSnapshot();
+  const codexSync = {
+    source: { name: 'Codex Resets', url: 'https://codex-resets.com' },
+    lastAttemptAt: '2026-12-10T12:05:00Z',
+    lastSuccessAt: '2026-12-10T12:00:00Z',
+    lastFullSyncAt: '2026-12-10T12:00:00Z',
+    nextRetryAt: '2026-12-10T12:10:00Z',
+    stale: true, syncFailed: true, importing: false, scheduledReset: null, activeWatch: null,
+  };
+  const archived = {
+    ...demo, dataSource: 'remote-api',
+    events: [{ ...demo.events[0], id: 'codex-resets:real-announcement', providerId: 'chatgpt' }],
+    codexSync,
+  };
+  const api = createMonitorApi({
+    baseUrl: '', fetcher: async () => Response.json(archived),
+  });
+  const snapshot = await api.getSnapshot();
+  assert.equal(snapshot.dataSource, 'remote-api');
+  assert.equal(snapshot.events[0].id, 'codex-resets:real-announcement');
+  assert.deepEqual(snapshot.codexSync, codexSync);
+  assert.equal(api.isLocalMode(), false);
+});
+
+test('backend loss during an interaction switches to local demo', async () => {
+  const demo = createLocalMonitor(() => storage());
+  const api = createMonitorApi({
+    baseUrl: '', local: demo,
+    fetcher: async (_url, init) => init?.method === 'POST'
+      ? new Response('', { status: 503 })
+      : Response.json(demo.getSnapshot()),
+  });
+  await api.getSnapshot();
+  assert.equal(api.isLocalMode(), false);
+  assert.equal((await api.toggleThanks('grok')).thanked, true);
+  assert.equal(api.isLocalMode(), true);
+  assert.deepEqual(api.getDemoSnapshot().thankedProviderIds, ['grok']);
+});
+
+test('backend validation errors stay visible and do not create a local subscription', async () => {
+  const demo = createLocalMonitor(() => storage());
+  const api = createMonitorApi({
+    baseUrl: '', local: demo,
+    fetcher: async (_url, init) => init?.method === 'POST'
+      ? Response.json({ error: 'Invalid subscription' }, { status: 400 })
+      : Response.json(demo.getSnapshot()),
+  });
+  await api.getSnapshot();
+  await assert.rejects(api.createSubscription({ channel: 'slack', target: 'bad', providerIds: ['claude'] }), /Invalid subscription/);
+  assert.equal(api.isLocalMode(), false);
+  assert.deepEqual(demo.getSnapshot().subscriptions, []);
+});
+
+test('demo remains functional when browser storage is unavailable or corrupt', () => {
+  for (const getStorage of [
+    () => { throw new Error('Storage disabled'); },
+    () => ({ getItem: () => '{broken', setItem: () => { throw new Error('Quota'); } }),
+  ]) {
+    const demo = createLocalMonitor(getStorage);
+    assert.equal(demo.getSnapshot().providers.length, 4);
+    demo.toggleThanks('gemini');
+    assert.deepEqual(demo.getSnapshot().thankedProviderIds, ['gemini']);
+  }
+});
+
+test('hanging backend requests time out and return local demo', async () => {
+  const api = createMonitorApi({
+    baseUrl: '',
+    local: createLocalMonitor(() => storage()),
+    fetcher: async (_url, init) => new Promise((_resolve, reject) => {
+      const keepAlive = setTimeout(() => reject(new Error('Request did not time out')), 5000);
+      init!.signal!.addEventListener('abort', () => {
+        clearTimeout(keepAlive);
+        reject(init!.signal!.reason);
+      }, { once: true });
+    }),
+  });
+  assert.equal((await api.getSnapshot()).dataSource, 'local-adapter');
+});

@@ -39,4 +39,4 @@ Resets.Page (https://resets.page) is a minimalist, multilingual web dashboard (E
 1. **How often do ChatGPT Codex, Claude, Gemini, and Grok limits reset?**
    ChatGPT / Codex resets weekly or via early announcements; Claude uses a 5-hour rolling window plus weekly caps; Gemini resets daily at midnight Pacific Time; Grok uses a 2-hour rolling chat window paired with daily DeepSearch and SuperGrok resets.
 2. **How do multi-channel reset alerts work?**
-   Users choose Browser notifications, Telegram, Email, or Webhook endpoints and subscribe to any combination of the four monitored AI platforms.
+   Browser alerts use Web Push, require user permission and server VAPID configuration, and can arrive after the page is closed. They only notify new real records after subscribing; currently only Codex has a real data source. Telegram, Feishu, DingTalk, and Slack currently save preferences only. Feishu, DingTalk, and Slack each use their own bot Webhook URL.

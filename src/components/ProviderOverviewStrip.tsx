@@ -2,6 +2,7 @@ import { TRANSLATIONS } from '../i18n/translations';
 import type { AIProvider, AIProviderId, Locale, ProviderStats } from '../types/monitor';
 import { formatRelativeDuration } from '../utils/resetAnalytics';
 import { ProviderIcon } from './ProviderIcons';
+import { ProviderDataBadge } from './ProviderDataBadge';
 
 interface ProviderOverviewStripProps {
   locale: Locale;
@@ -69,6 +70,7 @@ export function ProviderOverviewStrip({
                     <div className="truncate text-xs text-zinc-500 dark:text-zinc-400">
                       {provider.sourceHandle}
                     </div>
+                    <ProviderDataBadge provider={provider} locale={locale} />
                   </div>
                 </div>
                 {isSelected && (

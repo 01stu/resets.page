@@ -6,3 +6,14 @@ coverage/
 *.log
 .env*
 !.env.example
+.wrangler/
+.dev.vars*
+.npmrc
+.netrc
+*.pem
+*.key
+*.p12
+*.pfx
+*.sqlite*
+*.db
+backups/

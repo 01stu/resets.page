@@ -1,4 +1,4 @@
-import type { Locale, LocalizedString } from '../types/monitor';
+import type { Locale, LocalizedString, NotificationChannel } from '../types/monitor';
 
 export const DEFAULT_LOCALE: Locale = 'en';
 
@@ -61,12 +61,7 @@ export interface TranslationDictionary {
   };
   hero: {
     sectionSuffix: string;
-    channels: {
-      browser: string;
-      telegram: string;
-      email: string;
-      webhook: string;
-    };
+    channels: Record<NotificationChannel, string>;
     timezoneGroupLabel: string;
     sourceZonePrefix: string;
     localTimeLabel: string;
@@ -129,12 +124,6 @@ export interface TranslationDictionary {
   faq: {
     sectionLabel: string;
     heading: string;
-    subtitle: string;
-    cadenceTableTitle: string;
-    colProvider: string;
-    colSource: string;
-    colWindow: string;
-    colTimeZone: string;
     items: { question: string; answer: string }[];
   };
   subModal: {
@@ -142,17 +131,8 @@ export interface TranslationDictionary {
     subtitle: string;
     closeLabel: string;
     channelLabel: string;
-    channels: {
-      browser: { label: string; helper: string; placeholder: string };
-      telegram: { label: string; helper: string; placeholder: string };
-      email: { label: string; helper: string; placeholder: string };
-      webhook: { label: string; helper: string; placeholder: string };
-    };
-    targetLabels: {
-      email: string;
-      telegram: string;
-      webhook: string;
-    };
+    channels: Record<NotificationChannel, { label: string; helper: string; placeholder: string }>;
+    targetLabels: Record<Exclude<NotificationChannel, 'browser'>, string>;
     providersLabel: string;
     cancel: string;
     saving: string;
@@ -168,12 +148,13 @@ export interface TranslationDictionary {
     synced: string;
     dismiss: string;
     loadingLabel: string;
+    demoNotice: string;
+    localDemoNotice: string;
     loadErrorFallback: string;
     retry: string;
   };
   footer: {
     tagline: string;
-    webhookLink: string;
   };
 }
 
@@ -211,8 +192,9 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       channels: {
         browser: 'Browser',
         telegram: 'Telegram',
-        email: 'Email',
-        webhook: 'Webhook',
+        feishu: 'Feishu',
+        dingtalk: 'DingTalk',
+        slack: 'Slack',
       },
       timezoneGroupLabel: 'Timezone display switch',
       sourceZonePrefix: 'Source',
@@ -274,14 +256,8 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       expandSuffix: '',
     },
     faq: {
-      sectionLabel: 'AI Reset Cadence Reference & FAQ',
-      heading: 'Schedules & FAQ',
-      subtitle: '',
-      cadenceTableTitle: '',
-      colProvider: 'Platform',
-      colSource: 'Source',
-      colWindow: 'Cadence',
-      colTimeZone: 'Timezone',
+      sectionLabel: 'Frequently asked questions',
+      heading: 'FAQ',
       items: [
         {
           question: 'How often do ChatGPT Codex, Claude, Gemini, and Grok limits reset?',
@@ -291,19 +267,19 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
         {
           question: 'How do multi-channel reset alerts work?',
           answer:
-            'Subscribe via Browser, Telegram, Email, or Webhook and pick the AI platforms you want to track.',
+            'Subscribe via Browser, Telegram, Feishu, DingTalk, or Slack and pick the AI platforms you want to track.',
         },
       ],
     },
     subModal: {
       title: 'Reset Alert Subscriptions',
-      subtitle: 'Choose a delivery channel and the AI platforms you want to monitor',
+      subtitle: 'Browser alerts use Web Push. Other channels currently save preferences only.',
       closeLabel: 'Close subscription dialog',
       channelLabel: 'Delivery Channel',
       channels: {
         browser: {
           label: 'Browser',
-          helper: 'Receive instant desktop push alerts in this browser when selected limits reset.',
+          helper: 'Receive system notifications for new real reset records on your selected platforms.',
           placeholder: '',
         },
         telegram: {
@@ -311,21 +287,27 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
           helper: 'Send reset notifications directly to your Telegram handle or group Chat ID.',
           placeholder: 'e.g. @your_handle or 123456789',
         },
-        email: {
-          label: 'Email',
-          helper: 'Receive a concise email digest whenever a monitored AI resets quotas.',
-          placeholder: 'e.g. dev@example.com',
+        feishu: {
+          label: 'Feishu',
+          helper: 'Save your Feishu bot Webhook URL for reset alerts.',
+          placeholder: 'https://open.feishu.cn/open-apis/bot/v2/hook/...',
         },
-        webhook: {
-          label: 'Webhook',
-          helper: 'Forward JSON reset payloads to Slack, Discord, Lark, or your custom endpoint.',
-          placeholder: 'https://hooks.example.com/ai-resets',
+        dingtalk: {
+          label: 'DingTalk',
+          helper: 'Save your DingTalk bot Webhook URL for reset alerts.',
+          placeholder: 'https://oapi.dingtalk.com/robot/send?access_token=...',
+        },
+        slack: {
+          label: 'Slack',
+          helper: 'Save your Slack Incoming Webhook URL for reset alerts.',
+          placeholder: 'https://hooks.slack.com/services/...',
         },
       },
       targetLabels: {
-        email: 'Email address',
         telegram: 'Telegram username or Chat ID',
-        webhook: 'Webhook endpoint URL',
+        feishu: 'Feishu bot Webhook URL',
+        dingtalk: 'DingTalk bot Webhook URL',
+        slack: 'Slack Incoming Webhook URL',
       },
       providersLabel: 'AI Platforms to Monitor',
       cancel: 'Cancel',
@@ -342,12 +324,13 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       synced: 'Synchronized latest reset status across all AI platforms.',
       dismiss: 'Dismiss',
       loadingLabel: 'Loading multi-AI reset monitor',
+      demoNotice: 'Demo data: reset records and viewer counts are fixed examples. Demo records do not trigger browser notifications.',
+      localDemoNotice: 'Local demo mode: showing sample data. Likes and other channel preferences are saved locally; browser push requires the backend. Use Sync to reconnect.',
       loadErrorFallback: 'Failed to load monitoring data. Please try again.',
       retry: 'Retry',
     },
     footer: {
       tagline: 'Resets.Page',
-      webhookLink: 'Webhook',
     },
   },
   zh: {
@@ -383,8 +366,9 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       channels: {
         browser: '浏览器',
         telegram: 'Telegram',
-        email: '邮件',
-        webhook: 'Webhook',
+        feishu: '飞书',
+        dingtalk: '钉钉',
+        slack: 'Slack',
       },
       timezoneGroupLabel: '时区显示切换',
       sourceZonePrefix: '源时区',
@@ -446,14 +430,8 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       expandSuffix: '',
     },
     faq: {
-      sectionLabel: '各平台重置规律与常见问题',
-      heading: '周期与问答',
-      subtitle: '',
-      cadenceTableTitle: '',
-      colProvider: '平台',
-      colSource: '监控源',
-      colWindow: '重置周期',
-      colTimeZone: '时区',
+      sectionLabel: '常见问题',
+      heading: '问答',
       items: [
         {
           question: 'ChatGPT Codex、Claude、Gemini 和 Grok 多久重置一次额度？',
@@ -463,19 +441,19 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
         {
           question: '如何开启重置通知提醒？',
           answer:
-            '点击上方浏览器、Telegram、邮件或 Webhook 按钮，勾选关注平台即可订阅。',
+            '点击上方浏览器、Telegram、飞书、钉钉或 Slack 按钮，勾选关注平台即可订阅。',
         },
       ],
     },
     subModal: {
       title: '重置提醒订阅',
-      subtitle: '选择通知渠道与需要监控的 AI 平台，额度刷新时自动通知',
+      subtitle: '浏览器提醒通过 Web Push 发送，其他渠道目前仅保存配置。',
       closeLabel: '关闭订阅弹窗',
       channelLabel: '通知渠道',
       channels: {
         browser: {
           label: '浏览器通知',
-          helper: '通过浏览器桌面推送第一时间提醒所选 AI 平台的额度重置。',
+          helper: '所选平台出现新的真实重置记录时，通过系统通知提醒。',
           placeholder: '',
         },
         telegram: {
@@ -483,43 +461,50 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
           helper: '接入后端 Bot 后将直接推送至你的 Telegram 账号或群组 Chat ID。',
           placeholder: '例如 @your_handle 或 123456789',
         },
-        email: {
-          label: '邮件提醒',
-          helper: '检测到新重置公告后发送一封简洁的邮件摘要，无多余营销信息。',
-          placeholder: '例如 dev@example.com',
+        feishu: {
+          label: '飞书',
+          helper: '填写飞书群自定义机器人的 Webhook 地址，保存重置提醒配置。',
+          placeholder: 'https://open.feishu.cn/open-apis/bot/v2/hook/...',
         },
-        webhook: {
-          label: 'Webhook',
-          helper: '将重置事件 JSON 推送到飞书、钉钉、Slack 或自建自动化服务。',
-          placeholder: 'https://hooks.example.com/ai-resets',
+        dingtalk: {
+          label: '钉钉',
+          helper: '填写钉钉群自定义机器人的 Webhook 地址，保存重置提醒配置。',
+          placeholder: 'https://oapi.dingtalk.com/robot/send?access_token=...',
+        },
+        slack: {
+          label: 'Slack',
+          helper: '填写 Slack Incoming Webhook 地址，保存重置提醒配置。',
+          placeholder: 'https://hooks.slack.com/services/...',
         },
       },
       targetLabels: {
-        email: '接收邮箱地址',
         telegram: 'Telegram 用户名或 Chat ID',
-        webhook: 'Webhook 回调地址',
+        feishu: '飞书机器人 Webhook 地址',
+        dingtalk: '钉钉机器人 Webhook 地址',
+        slack: 'Slack Incoming Webhook 地址',
       },
       providersLabel: '订阅监控的 AI 平台',
       cancel: '取消',
       saving: '保存中...',
       save: '保存提醒订阅',
-      activeListTitle: '已生效的订阅',
+      activeListTitle: '已保存的订阅',
       browserTargetName: '当前浏览器推送',
       deleteLabelPrefix: '删除订阅',
     },
     notices: {
-      subscribedPrefix: '已开启提醒订阅，覆盖 ',
+      subscribedPrefix: '已保存订阅配置，覆盖 ',
       subscribedSuffix: ' 个 AI 平台。',
       unsubscribed: '已移除该提醒订阅。',
       synced: '已同步全部平台最新重置状态。',
       dismiss: '关闭',
       loadingLabel: '正在加载监控面板',
+      demoNotice: '演示模式：重置记录和在线人数为固定示例数据。演示记录不会触发浏览器通知。',
+      localDemoNotice: '本地演示模式：正在展示示例数据，点赞和其他渠道配置保存在当前浏览器；浏览器推送需要连接后端。点击同步可重连。',
       loadErrorFallback: '加载监控数据失败，请稍后重试。',
       retry: '重新加载',
     },
     footer: {
       tagline: 'Resets.Page',
-      webhookLink: 'Webhook',
     },
   },
   ja: {
@@ -555,8 +540,9 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       channels: {
         browser: 'ブラウザ',
         telegram: 'Telegram',
-        email: 'メール',
-        webhook: 'Webhook',
+        feishu: 'Feishu',
+        dingtalk: 'DingTalk',
+        slack: 'Slack',
       },
       timezoneGroupLabel: 'タイムゾーン切替',
       sourceZonePrefix: '公式',
@@ -618,14 +604,8 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       expandSuffix: ' 件',
     },
     faq: {
-      sectionLabel: 'AIリセット周期とFAQ',
-      heading: '周期・FAQ',
-      subtitle: '',
-      cadenceTableTitle: '',
-      colProvider: 'プラットフォーム',
-      colSource: 'ソース',
-      colWindow: 'リセット周期',
-      colTimeZone: 'タイムゾーン',
+      sectionLabel: 'よくある質問',
+      heading: 'FAQ',
       items: [
         {
           question: 'ChatGPT Codex・Claude・Gemini・Grok の制限はどのくらいでリセットされますか？',
@@ -635,19 +615,19 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
         {
           question: '通知アラートはどのように機能しますか？',
           answer:
-            'ブラウザ、Telegram、メール、Webhook から通知先を選び、監視したいAIを指定して保存できます。',
+            'ブラウザ、Telegram、Feishu、DingTalk、Slack から通知先を選び、監視したいAIを指定して保存できます。',
         },
       ],
     },
     subModal: {
       title: 'リセット通知の購読設定',
-      subtitle: '通知チャンネルと監視対象のAIプラットフォームを選択してください',
+      subtitle: 'ブラウザ通知は Web Push で配信します。他のチャンネルは現在設定の保存のみです。',
       closeLabel: 'ダイアログを閉じる',
       channelLabel: '通知チャンネル',
       channels: {
         browser: {
           label: 'ブラウザ通知',
-          helper: '選択したAIの利用枠がリセットされるとデスクトップ通知でお知らせします。',
+          helper: '選択したプラットフォームの新しい実際のリセット記録をシステム通知でお知らせします。',
           placeholder: '',
         },
         telegram: {
@@ -655,21 +635,27 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
           helper: 'Telegram アカウントまたはグループ Chat ID へ通知を送信します。',
           placeholder: '例: @your_handle または 123456789',
         },
-        email: {
-          label: 'メール通知',
-          helper: 'リセット検知時に簡潔なメール通知を送信します。',
-          placeholder: '例: dev@example.com',
+        feishu: {
+          label: 'Feishu',
+          helper: 'リセット通知用の Feishu ボットの Webhook URL を保存します。',
+          placeholder: 'https://open.feishu.cn/open-apis/bot/v2/hook/...',
         },
-        webhook: {
-          label: 'Webhook',
-          helper: 'Slack、Discord、任意の自動化エンドポイントへ JSON を送信します。',
-          placeholder: 'https://hooks.example.com/ai-resets',
+        dingtalk: {
+          label: 'DingTalk',
+          helper: 'リセット通知用の DingTalk ボットの Webhook URL を保存します。',
+          placeholder: 'https://oapi.dingtalk.com/robot/send?access_token=...',
+        },
+        slack: {
+          label: 'Slack',
+          helper: 'リセット通知用の Slack Incoming Webhook URL を保存します。',
+          placeholder: 'https://hooks.slack.com/services/...',
         },
       },
       targetLabels: {
-        email: 'メールアドレス',
         telegram: 'Telegram ユーザー名 / Chat ID',
-        webhook: 'Webhook URL',
+        feishu: 'Feishu ボットの Webhook URL',
+        dingtalk: 'DingTalk ボットの Webhook URL',
+        slack: 'Slack Incoming Webhook URL',
       },
       providersLabel: '監視するAIプラットフォーム',
       cancel: 'キャンセル',
@@ -686,12 +672,13 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       synced: '全AIプラットフォームの最新状況を同期しました。',
       dismiss: '閉じる',
       loadingLabel: '監視ダッシュボードを読み込み中',
+      demoNotice: 'デモデータ：リセット履歴と閲覧者数は固定サンプルです。デモ記録のブラウザ通知は送信しません。',
+      localDemoNotice: 'ローカルデモ：サンプルを表示しています。感謝と他のチャンネル設定はブラウザに保存します。Web Push はサーバー接続が必要です。同期で再接続できます。',
       loadErrorFallback: 'データの読み込みに失敗しました。',
       retry: '再読み込み',
     },
     footer: {
       tagline: 'Resets.Page',
-      webhookLink: 'Webhook',
     },
   },
 };

@@ -7,14 +7,19 @@ import { ResetGuideFaq } from './components/ResetGuideFaq';
 import { ResetHeatmap } from './components/ResetHeatmap';
 import { SeoHead } from './components/SeoHead';
 import { SubscriptionModal } from './components/SubscriptionModal';
+import { CodexStatusPanel } from './components/CodexStatusPanel';
+import { DATA_LABELS } from './i18n/dataLabels';
 import { DEFAULT_LOCALE, TRANSLATIONS, resolveLocale } from './i18n/translations';
 import { monitorApi } from './services/monitorApi';
+import { requestBrowserPushPermission, subscribeBrowserPush, updateBrowserPushWorker } from './services/browserPush';
+import { BROWSER_PUSH_TEXT } from './i18n/browserPush';
 import type {
   AIProvider,
   AIProviderId,
   AlertSubscription,
   CreateSubscriptionPayload,
   Locale,
+  MonitorSnapshot,
   NotificationChannel,
   ProviderStats,
   ResetEvent,
@@ -43,15 +48,20 @@ function getInitialLocale(): Locale {
 }
 
 export default function App() {
+  const [initialSnapshot] = useState(() => monitorApi.getDemoSnapshot());
   const [locale, setLocale] = useState<Locale>(getInitialLocale);
-  const [providers, setProviders] = useState<AIProvider[]>([]);
-  const [events, setEvents] = useState<ResetEvent[]>([]);
-  const [subscriptions, setSubscriptions] = useState<AlertSubscription[]>([]);
-  const [thankedIds, setThankedIds] = useState<AIProviderId[]>([]);
+  const [providers, setProviders] = useState<AIProvider[]>(initialSnapshot.providers);
+  const [events, setEvents] = useState<ResetEvent[]>(initialSnapshot.events);
+  const [subscriptions, setSubscriptions] = useState<AlertSubscription[]>(initialSnapshot.subscriptions);
+  const [thankedIds, setThankedIds] = useState<AIProviderId[]>(initialSnapshot.thankedProviderIds);
   const [selectedProviderId, setSelectedProviderId] = useState<AIProviderId>('chatgpt');
   const [timeZoneMode, setTimeZoneMode] = useState<TimeZoneMode>('local');
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
   const [isSyncing, setIsSyncing] = useState(false);
+  const [isThanking, setIsThanking] = useState(false);
+  const [demoMode, setDemoMode] = useState(true);
+  const [isLocalMode, setIsLocalMode] = useState(true);
+  const [codexSync, setCodexSync] = useState<MonitorSnapshot['codexSync']>();
   const [loadError, setLoadError] = useState<string | null>(null);
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
   const [notice, setNotice] = useState<string | null>(null);
@@ -106,6 +116,17 @@ export default function App() {
     setNotice(message);
   }, []);
 
+  const applySnapshot = useCallback((snapshot: MonitorSnapshot) => {
+    setProviders(snapshot.providers);
+    setEvents(snapshot.events);
+    setSubscriptions(snapshot.subscriptions);
+    setThankedIds(snapshot.thankedProviderIds);
+    setDemoMode(snapshot.demoMode);
+    setIsLocalMode(snapshot.dataSource === 'local-adapter');
+    setCodexSync(snapshot.codexSync);
+    setNowMs(Date.now());
+  }, []);
+
   useEffect(() => {
     if (!notice) return;
     const timer = window.setTimeout(() => setNotice(null), 3200);
@@ -122,24 +143,26 @@ export default function App() {
       setLoadError(null);
       try {
         const snapshot = await monitorApi.getSnapshot();
-        setProviders(snapshot.providers);
-        setEvents(snapshot.events);
-        setSubscriptions(snapshot.subscriptions);
-        setThankedIds(snapshot.thankedProviderIds);
-        setNowMs(Date.now());
+        applySnapshot(snapshot);
+        return snapshot.dataSource === 'remote-api';
       } catch (err) {
         setLoadError(err instanceof Error ? err.message : t.notices.loadErrorFallback);
+        return false;
       } finally {
         setIsLoading(false);
         setIsSyncing(false);
       }
     },
-    [t.notices.loadErrorFallback]
+    [applySnapshot, t.notices.loadErrorFallback]
   );
 
   useEffect(() => {
-    void loadSnapshot(false);
+    void loadSnapshot(true);
   }, [loadSnapshot]);
+
+  useEffect(() => {
+    updateBrowserPushWorker();
+  }, []);
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -183,31 +206,63 @@ export default function App() {
       };
 
   const handleToggleThanks = async () => {
-    if (!selectedProvider) return;
-    const result = await monitorApi.toggleThanks(selectedProvider.id);
-    setProviders((prev) =>
-      prev.map((p) =>
-        p.id === result.providerId ? { ...p, thanksCount: result.thanksCount } : p
-      )
-    );
-    setThankedIds((prev) =>
-      result.thanked
-        ? Array.from(new Set([...prev, result.providerId]))
-        : prev.filter((id) => id !== result.providerId)
-    );
+    if (!selectedProvider || isThanking) return;
+    setIsThanking(true);
+    try {
+      const result = await monitorApi.toggleThanks(selectedProvider.id);
+      if (monitorApi.isLocalMode()) {
+        applySnapshot(monitorApi.getDemoSnapshot());
+        return;
+      }
+      setProviders((prev) =>
+        prev.map((p) =>
+          p.id === result.providerId ? { ...p, thanksCount: result.thanksCount } : p
+        )
+      );
+      setThankedIds((prev) =>
+        result.thanked
+          ? Array.from(new Set([...prev, result.providerId]))
+          : prev.filter((id) => id !== result.providerId)
+      );
+    } catch (err) {
+      showNotice(err instanceof Error ? err.message : t.notices.loadErrorFallback);
+    } finally {
+      setIsThanking(false);
+    }
   };
 
   const handleCreateSubscription = async (payload: CreateSubscriptionPayload) => {
+    if (payload.channel === 'browser') {
+      await requestBrowserPushPermission(locale);
+      const config = await monitorApi.getPushConfig().catch(() => {
+        throw new Error(BROWSER_PUSH_TEXT[locale].unavailable);
+      });
+      if (!config.enabled || !config.publicKey) throw new Error(BROWSER_PUSH_TEXT[locale].unconfigured);
+      payload = { ...payload, push: await subscribeBrowserPush(config.publicKey, locale), locale };
+    }
     const created = await monitorApi.createSubscription(payload);
-    setSubscriptions((prev) => [created, ...prev]);
+    if (monitorApi.isLocalMode()) {
+      applySnapshot(monitorApi.getDemoSnapshot());
+    } else {
+      setSubscriptions((prev) => [created, ...prev.filter((sub) => sub.id !== created.id && !(created.channel === 'browser' && sub.channel === 'browser'))]);
+    }
+    if (created.channel === 'browser') {
+      showNotice(BROWSER_PUSH_TEXT[locale].saved);
+      return;
+    }
     showNotice(
       `${t.notices.subscribedPrefix}${created.providerIds.length}${t.notices.subscribedSuffix}`
     );
   };
 
   const handleDeleteSubscription = async (id: string) => {
-    await monitorApi.deleteSubscription(id);
-    setSubscriptions((prev) => prev.filter((sub) => sub.id !== id));
+    const browser = subscriptions.some((sub) => sub.id === id && sub.channel === 'browser' && sub.deliveryStatus === 'active');
+    await monitorApi.deleteSubscription(id, browser);
+    if (monitorApi.isLocalMode()) {
+      applySnapshot(monitorApi.getDemoSnapshot());
+    } else {
+      setSubscriptions((prev) => prev.filter((sub) => sub.id !== id));
+    }
     showNotice(t.notices.unsubscribed);
   };
 
@@ -217,8 +272,8 @@ export default function App() {
   };
 
   const handleRefreshSync = async () => {
-    await loadSnapshot(true);
-    showNotice(t.notices.synced);
+    const remote = await loadSnapshot(true);
+    showNotice(remote ? t.notices.synced : t.notices.localDemoNotice);
   };
 
   return (
@@ -234,6 +289,11 @@ export default function App() {
       />
 
       <main id="main-content" className="mx-auto max-w-6xl space-y-10 px-4 py-8 sm:px-6 lg:px-8">
+        {demoMode && (
+          <p role="note" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-200">
+            {isLocalMode ? t.notices.localDemoNotice : codexSync ? DATA_LABELS[locale].mixed : t.notices.demoNotice}
+          </p>
+        )}
         {notice && (
           <div
             role="status"
@@ -288,6 +348,9 @@ export default function App() {
 
             {selectedProvider && (
               <>
+                {selectedProvider.id === 'chatgpt' && codexSync && (
+                  <CodexStatusPanel status={codexSync} locale={locale} nowMs={nowMs} />
+                )}
                 <LatestResetHero
                   locale={locale}
                   provider={selectedProvider}
@@ -295,6 +358,7 @@ export default function App() {
                   timeZoneMode={timeZoneMode}
                   onChangeTimeZoneMode={setTimeZoneMode}
                   thanked={thankedIds.includes(selectedProvider.id)}
+                  isThanking={isThanking}
                   onToggleThanks={handleToggleThanks}
                   subscriptions={subscriptions}
                   onOpenSubscribeChannel={handleOpenSubscribeChannel}
@@ -321,7 +385,7 @@ export default function App() {
                   nowMs={nowMs}
                 />
 
-                <ResetGuideFaq locale={locale} providers={providers} />
+                <ResetGuideFaq locale={locale} />
               </>
             )}
           </>
@@ -331,7 +395,7 @@ export default function App() {
       <footer className="mt-12 border-t border-zinc-200/80 dark:border-[#1E232E]">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-6 text-xs text-zinc-500 sm:flex-row sm:px-6 lg:px-8 dark:text-zinc-400">
           <div>{t.footer.tagline}</div>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
             <a
               href="/llms.txt"
               target="_blank"
@@ -340,13 +404,16 @@ export default function App() {
             >
               llms.txt
             </a>
-            <button
-              type="button"
-              onClick={() => handleOpenSubscribeChannel('webhook')}
-              className="transition-colors hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer"
-            >
-              {t.footer.webhookLink}
-            </button>
+            {(['feishu', 'dingtalk', 'slack'] as const).map((channel) => (
+              <button
+                key={channel}
+                type="button"
+                onClick={() => handleOpenSubscribeChannel(channel)}
+                className="transition-colors hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer"
+              >
+                {t.hero.channels[channel]}
+              </button>
+            ))}
           </div>
         </div>
       </footer>
@@ -360,6 +427,7 @@ export default function App() {
         onClose={() => setSubModalOpen(false)}
         onCreateSubscription={handleCreateSubscription}
         onDeleteSubscription={handleDeleteSubscription}
+        onTestBrowserPush={() => monitorApi.sendTestPush().then(() => {})}
       />
     </div>
   );

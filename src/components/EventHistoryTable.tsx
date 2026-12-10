@@ -14,6 +14,8 @@ import {
   formatTimestampForZone,
 } from '../utils/resetAnalytics';
 import { ProviderIcon } from './ProviderIcons';
+import { ProviderDataBadge } from './ProviderDataBadge';
+import { DATA_LABELS } from '../i18n/dataLabels';
 
 interface EventHistoryTableProps {
   locale: Locale;
@@ -184,6 +186,7 @@ export function EventHistoryTable({
                             <span className="font-medium text-zinc-900 dark:text-zinc-100">
                               {provider?.name ?? event.providerId}
                             </span>
+                            {provider && <ProviderDataBadge provider={provider} locale={locale} />}
                           </div>
                         </td>
                         <td className="px-4 py-2.5 align-middle">
@@ -193,6 +196,17 @@ export function EventHistoryTable({
                           >
                             {eventTitle}
                           </div>
+                          {event.sourceType && (
+                            <>
+                              <p className="mt-1 line-clamp-2 break-words text-xs text-zinc-500 dark:text-zinc-400">{eventNote}</p>
+                              <span className="mt-1 inline-block text-[11px] text-zinc-500">
+                                {event.sourceType === 'observed' && <>{DATA_LABELS[locale].observed}{' · '}</>}
+                                {event.sourceUrl && (
+                                  <a href={event.sourceUrl} target="_blank" rel="noreferrer" className="underline underline-offset-2">{DATA_LABELS[locale].sourcePost}</a>
+                                )}
+                              </span>
+                            </>
+                          )}
                         </td>
                         <td className="py-2.5 pr-5 pl-4 text-right align-middle whitespace-nowrap">
                           <div className="font-mono-tabular text-xs font-medium text-zinc-900 dark:text-zinc-100">

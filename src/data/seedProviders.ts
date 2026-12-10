@@ -1,6 +1,5 @@
 import type {
   AIProvider,
-  AlertSubscription,
   LocalizedString,
   ResetEvent,
 } from '../types/monitor';
@@ -15,7 +14,7 @@ function isoHoursAgo(nowMs: number, hoursAgo: number): string {
 function isoDaysAgo(nowMs: number, daysAgo: number, hourOffset: number = 9): string {
   const base = nowMs - Math.round(daysAgo * DAY_MS);
   const d = new Date(base);
-  d.setHours(hourOffset, (Math.round(daysAgo * 13) % 50) + 5, 0, 0);
+  d.setUTCHours(hourOffset, (Math.round(daysAgo * 13) % 50) + 5, 0, 0);
   return d.toISOString();
 }
 
@@ -820,14 +819,3 @@ export function generateSeedEvents(nowMs: number): ResetEvent[] {
 
   return events.sort((a, b) => Date.parse(b.timestamp) - Date.parse(a.timestamp));
 }
-
-export const INITIAL_SUBSCRIPTIONS: AlertSubscription[] = [
-  {
-    id: 'sub-demo-browser',
-    channel: 'browser',
-    target: 'Browser Push',
-    providerIds: ['chatgpt', 'claude', 'gemini'],
-    createdAt: new Date(Date.now() - 3 * DAY_MS).toISOString(),
-    enabled: true,
-  },
-];

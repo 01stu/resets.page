@@ -126,17 +126,17 @@ test('buildHeatmapGrid produces 26 weeks x 7 days with English month labels by d
 });
 
 test('validateSubscriptionInput enforces channel-specific formats in English and Chinese', () => {
-  const missingProvider = validateSubscriptionInput('email', 'dev@example.com', [], 'en');
+  const missingProvider = validateSubscriptionInput('feishu', 'https://hooks.example.com/reset', [], 'en');
   assert.equal(missingProvider.valid, false);
   assert.ok(missingProvider.error?.includes('select at least one'));
 
-  const invalidEmailZh = validateSubscriptionInput('email', 'bad', ['chatgpt'], 'zh');
-  assert.equal(invalidEmailZh.valid, false);
-  assert.ok(invalidEmailZh.error?.includes('邮箱'));
-
-  assert.equal(validateSubscriptionInput('email', 'dev@example.com', ['chatgpt'], 'en').valid, true);
+  for (const channel of ['feishu', 'dingtalk', 'slack'] as const) {
+    assert.equal(validateSubscriptionInput(channel, 'https://hooks.example.com/reset', ['gemini', 'grok'], 'en').valid, true);
+    assert.equal(validateSubscriptionInput(channel, 'bad', ['chatgpt'], 'zh').valid, false);
+    assert.equal(validateSubscriptionInput(channel, 'javascript:alert(1)', ['chatgpt'], 'en').valid, false);
+    assert.equal(validateSubscriptionInput(channel, '', ['chatgpt'], 'ja').valid, false);
+  }
   assert.equal(validateSubscriptionInput('telegram', '@alice_dev', ['claude'], 'en').valid, true);
-  assert.equal(validateSubscriptionInput('webhook', 'https://hooks.example.com/reset', ['gemini', 'grok'], 'en').valid, true);
 });
 
 test('filterResetEvents matches localized i18n titles and sorts newest first', () => {

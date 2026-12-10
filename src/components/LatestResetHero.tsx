@@ -2,10 +2,10 @@ import {
   Bell,
   ExternalLink,
   Heart,
-  Mail,
+  Hash,
+  MessageSquare,
   RefreshCw,
   Send,
-  Webhook,
 } from 'lucide-react';
 import { TRANSLATIONS, pickLocalized } from '../i18n/translations';
 import type {
@@ -21,6 +21,8 @@ import {
   formatTimestampForZone,
 } from '../utils/resetAnalytics';
 import { ProviderIcon } from './ProviderIcons';
+import { ProviderDataBadge } from './ProviderDataBadge';
+import { DATA_LABELS } from '../i18n/dataLabels';
 
 interface LatestResetHeroProps {
   locale: Locale;
@@ -29,6 +31,7 @@ interface LatestResetHeroProps {
   timeZoneMode: TimeZoneMode;
   onChangeTimeZoneMode: (mode: TimeZoneMode) => void;
   thanked: boolean;
+  isThanking: boolean;
   onToggleThanks: () => void;
   subscriptions: AlertSubscription[];
   onOpenSubscribeChannel: (channel: NotificationChannel) => void;
@@ -43,8 +46,9 @@ const CHANNEL_BUTTONS: {
 }[] = [
   { channel: 'browser', Icon: Bell },
   { channel: 'telegram', Icon: Send },
-  { channel: 'email', Icon: Mail },
-  { channel: 'webhook', Icon: Webhook },
+  { channel: 'feishu', Icon: Send },
+  { channel: 'dingtalk', Icon: MessageSquare },
+  { channel: 'slack', Icon: Hash },
 ];
 
 export function LatestResetHero({
@@ -54,6 +58,7 @@ export function LatestResetHero({
   timeZoneMode,
   onChangeTimeZoneMode,
   thanked,
+  isThanking,
   onToggleThanks,
   subscriptions,
   onOpenSubscribeChannel,
@@ -81,7 +86,8 @@ export function LatestResetHero({
     : pickLocalized(provider.description, provider.descriptionI18n, locale);
 
   const countByChannel = (channel: NotificationChannel) =>
-    subscriptions.filter((sub) => sub.channel === channel && sub.enabled).length;
+    subscriptions.filter((sub) => sub.channel === channel && sub.enabled &&
+      (channel !== 'browser' || sub.deliveryStatus === 'active')).length;
 
   return (
     <section aria-label={`${provider.name} ${t.sectionSuffix}`} className="space-y-4">
@@ -170,7 +176,8 @@ export function LatestResetHero({
                 {provider.name}
               </span>
               <span aria-hidden="true">·</span>
-              <span>{provider.sourceHandle}</span>
+              <span>{latest?.sourceType === 'observed' ? DATA_LABELS[locale].observed : latest?.sourceHandle ?? provider.sourceHandle}</span>
+              <ProviderDataBadge provider={provider} locale={locale} />
             </div>
 
             {latest?.sourceUrl && (
@@ -180,7 +187,7 @@ export function LatestResetHero({
                 rel="noreferrer"
                 className="inline-flex items-center gap-1 text-xs font-medium text-zinc-500 transition-colors hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100"
               >
-                <span>{t.viewOfficialSource}</span>
+                <span>{latest.sourceType ? DATA_LABELS[locale].sourcePost : t.viewOfficialSource}</span>
                 <ExternalLink className="h-3 w-3" aria-hidden="true" />
               </a>
             )}
@@ -210,6 +217,7 @@ export function LatestResetHero({
             <button
               type="button"
               onClick={onToggleThanks}
+              disabled={isThanking}
               aria-pressed={thanked}
               className={`inline-flex items-center justify-center gap-2 self-start rounded-xl border px-4 py-2.5 text-sm font-medium transition-all duration-150 sm:self-auto whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:focus-visible:outline-zinc-100 ${
                 thanked
@@ -235,6 +243,9 @@ export function LatestResetHero({
             <h2 className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
               {latestTitle}
             </h2>
+            {latest?.sourceType && (
+              <p className="mt-2 whitespace-pre-wrap break-words text-sm text-zinc-600 dark:text-zinc-300">{latest.note}</p>
+            )}
           </div>
         </div>
 

@@ -316,33 +316,6 @@ export function validateSubscriptionInput(
     return { valid: true };
   }
 
-  if (channel === 'email') {
-    if (!trimmed) {
-      return {
-        valid: false,
-        error:
-          locale === 'zh'
-            ? '请输入接收提醒的邮箱地址。'
-            : locale === 'ja'
-            ? '通知を受け取るメールアドレスを入力してください。'
-            : 'Please enter an email address for alerts.',
-      };
-    }
-    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailPattern.test(trimmed)) {
-      return {
-        valid: false,
-        error:
-          locale === 'zh'
-            ? '邮箱格式不正确，请输入有效邮箱（例如 name@domain.com）。'
-            : locale === 'ja'
-            ? '有効なメールアドレスを入力してください（例: name@domain.com）。'
-            : 'Invalid email format. Please enter a valid address (e.g. name@domain.com).',
-      };
-    }
-    return { valid: true };
-  }
-
   if (channel === 'telegram') {
     if (!trimmed) {
       return {
@@ -370,7 +343,7 @@ export function validateSubscriptionInput(
     return { valid: true };
   }
 
-  if (channel === 'webhook') {
+  if (channel === 'feishu' || channel === 'dingtalk' || channel === 'slack') {
     if (!trimmed) {
       return {
         valid: false,

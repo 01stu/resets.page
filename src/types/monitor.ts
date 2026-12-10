@@ -6,7 +6,7 @@ export type ResetType = 'regular' | 'banked';
 
 export type TimeZoneMode = 'local' | 'source';
 
-export type NotificationChannel = 'browser' | 'telegram' | 'email' | 'webhook';
+export type NotificationChannel = 'browser' | 'telegram' | 'feishu' | 'dingtalk' | 'slack';
 
 export interface LocalizedString {
   en: string;
@@ -25,6 +25,7 @@ export interface ResetEvent {
   noteI18n?: LocalizedString;
   sourceHandle: string;
   sourceUrl?: string;
+  sourceType?: 'x_post' | 'observed';
   affectedPlans: string[];
 }
 
@@ -44,6 +45,7 @@ export interface AIProvider {
   onlineWatchers: number;
   resetCadenceHint: string;
   resetCadenceHintI18n?: LocalizedString;
+  dataMode?: 'live' | 'demo' | 'pending';
 }
 
 export interface ProviderStats {
@@ -83,12 +85,21 @@ export interface AlertSubscription {
   providerIds: AIProviderId[];
   createdAt: string;
   enabled: boolean;
+  deliveryStatus?: 'active' | 'needs-setup';
+}
+
+export interface BrowserPushSubscription {
+  endpoint: string;
+  expirationTime: number | null;
+  keys: { p256dh: string; auth: string };
 }
 
 export interface CreateSubscriptionPayload {
   channel: NotificationChannel;
   target: string;
   providerIds: AIProviderId[];
+  push?: BrowserPushSubscription;
+  locale?: Locale;
 }
 
 export interface MonitorSnapshot {
@@ -97,5 +108,44 @@ export interface MonitorSnapshot {
   subscriptions: AlertSubscription[];
   thankedProviderIds: AIProviderId[];
   lastSyncedAt: string;
-  dataSource: 'local-adapter' | 'remote-api';
+  dataSource: 'remote-api' | 'local-adapter';
+  demoMode: boolean;
+  codexSync?: CodexSyncStatus;
+}
+
+export type UpstreamSource =
+  | { type: 'x_post'; author: 'thsottiaux'; url: string }
+  | { type: 'observed'; url?: string };
+
+export interface ScheduledReset {
+  id: string;
+  status: 'scheduled';
+  reset_type: ResetType;
+  announced_at: string;
+  scheduled_for: string | null;
+  text: string;
+  source: UpstreamSource;
+}
+
+export interface ResetWatch {
+  level: 'elevated' | 'strong';
+  reset_chance_percent: number | null;
+  forecast_window: string;
+  observed_at: string;
+  expires_at: string;
+  text: string;
+  source: UpstreamSource;
+}
+
+export interface CodexSyncStatus {
+  source: { name: string; url: string };
+  lastAttemptAt: string | null;
+  lastSuccessAt: string | null;
+  lastFullSyncAt: string | null;
+  nextRetryAt: string | null;
+  stale: boolean;
+  syncFailed: boolean;
+  importing: boolean;
+  scheduledReset: ScheduledReset | null;
+  activeWatch: ResetWatch | null;
 }

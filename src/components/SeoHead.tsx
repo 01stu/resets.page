@@ -61,7 +61,7 @@ export function SeoHead({ locale }: SeoHeadProps) {
     upsertLink('alternate', `${baseUrl}?lang=ja`, 'ja');
     upsertLink('alternate', baseUrl, 'x-default');
 
-    // Synchronize FAQPage + WebApplication JSON-LD language dynamically for crawlers executing JS
+    // Synchronize structured data language dynamically for crawlers executing JS
     const jsonLdEl = document.getElementById('ai-resets-jsonld');
     if (jsonLdEl) {
       const schemaGraph = {
