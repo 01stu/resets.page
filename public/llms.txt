@@ -6,9 +6,9 @@
 ## Tracked AI Platforms & Reset Schedules
 
 - **ChatGPT / Codex (OpenAI)**: Tracked via `@thsottiaux`. Regular weekly quota refreshes plus early manual resets after peak capacity events. Reference timezone: `America/Los_Angeles` (PST/PDT). Plans: Plus, Pro, Team.
-- **Claude (Anthropic)**: Tracked via `@claudeai`. Combines a rolling 5-hour session window with weekly Pro/Max quotas and banked rollover credits after service throttling or 529 overloads. Reference timezone: `America/Los_Angeles` (PST/PDT). Plans: Pro, Max, Team.
-- **Gemini (Google)**: Tracked via `@GoogleAI`. Daily request quota resets at midnight Pacific Time (00:00 PST/PDT) across AI Pro, AI Ultra, AI Studio, and Gemini CLI. Plans: Free, AI Pro, AI Ultra.
-- **Grok (xAI)**: Tracked via `@grok`. 2-hour rolling chat window paired with daily DeepSearch resets and SuperGrok / X Premium+ capacity updates. Reference timezone: `America/Los_Angeles` (PST/PDT).
+- **Claude (Anthropic)**: Tracked via `@lydiahallie`. Combines a rolling 5-hour session window with weekly Pro/Max quotas and banked rollover credits after service throttling or 529 overloads. Reference timezone: `America/Los_Angeles` (PST/PDT). Plans: Pro, Max, Team.
+- **Gemini (Google)**: Tracked via `@_mohansolo`. Daily request quota resets at midnight Pacific Time (00:00 PST/PDT) across AI Pro, AI Ultra, AI Studio, and Gemini CLI. Plans: Free, AI Pro, AI Ultra.
+- **Grok (xAI)**: Tracked via `@bot`. 2-hour rolling chat window paired with daily DeepSearch resets and SuperGrok / X Premium+ capacity updates. Reference timezone: `America/Los_Angeles` (PST/PDT).
 
 ## Key Features & Reserved API Endpoints
 

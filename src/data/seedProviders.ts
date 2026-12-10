@@ -57,8 +57,8 @@ export const INITIAL_PROVIDERS: AIProvider[] = [
       zh: '监控 Claude 5 小时滑动窗口、每周配额重置及高峰期异常限流后的官方额度返还。',
       ja: 'Claude の5時間ローリング枠、週次 Pro/Max クォータ、障害回復時の補填を監視。',
     },
-    sourceHandle: '@claudeai',
-    sourceLabel: 'Anthropic Status & X',
+    sourceHandle: '@lydiahallie',
+    sourceLabel: '@lydiahallie',
     sourceTimeZone: 'America/Los_Angeles',
     sourceTimeZoneLabel: 'PST',
     accentHex: '#C2410C',
@@ -83,8 +83,8 @@ export const INITIAL_PROVIDERS: AIProvider[] = [
       zh: '追踪 Gemini Advanced、AI Studio 与 Gemini CLI 每日/周期配额刷新及模型限额放宽通知。',
       ja: 'Gemini AI Pro/Ultra、AI Studio、Gemini CLI の日次リセットおよび上限拡大を追跡。',
     },
-    sourceHandle: '@GoogleAI',
-    sourceLabel: 'Google AI Developers',
+    sourceHandle: '@_mohansolo',
+    sourceLabel: '@_mohansolo',
     sourceTimeZone: 'America/Los_Angeles',
     sourceTimeZoneLabel: 'PST',
     accentHex: '#2563EB',
@@ -109,8 +109,8 @@ export const INITIAL_PROVIDERS: AIProvider[] = [
       zh: '监控 Grok 2 小时滑动对话窗口、DeepSearch 每日配额及 SuperGrok / X Premium+ 额度重置动态。',
       ja: 'Grok の2時間ローリング枠、DeepSearch 日次上限、SuperGrok / X Premium+ の制限解除を監視。',
     },
-    sourceHandle: '@grok',
-    sourceLabel: 'xAI / Grok Official',
+    sourceHandle: '@bot',
+    sourceLabel: '@bot',
     sourceTimeZone: 'America/Los_Angeles',
     sourceTimeZoneLabel: 'PST',
     accentHex: '#18181B',
@@ -743,8 +743,8 @@ export function generateSeedEvents(nowMs: number): ResetEvent[] {
         zh: '针对北美早高峰触发的提前限速，Anthropic 已为 Pro / Max 账号释放额外顺延配额。',
         ja: '早朝ピーク時の早期制限を受けた Pro・Max アカウントに対し、Anthropic が補填枠を付与しました。',
       },
-      sourceHandle: '@claudeai',
-      sourceUrl: 'https://x.com/claudeai',
+      sourceHandle: '@lydiahallie',
+      sourceUrl: 'https://x.com/lydiahallie',
       affectedPlans: ['Pro', 'Max'],
     },
     {
@@ -764,8 +764,8 @@ export function generateSeedEvents(nowMs: number): ResetEvent[] {
         zh: '太平洋时间 00:00 常规配额重置已生效，AI Studio 与 CLI 每日额度全部恢复满额。',
         ja: '太平洋時間 00:00 の定例リセットが完了し、AI Studio と CLI の日次枠が100%回復しました。',
       },
-      sourceHandle: '@GoogleAI',
-      sourceUrl: 'https://x.com/GoogleAI',
+      sourceHandle: '@_mohansolo',
+      sourceUrl: 'https://x.com/_mohansolo',
       affectedPlans: ['Free', 'AI Pro', 'AI Ultra'],
     },
     {
@@ -785,8 +785,8 @@ export function generateSeedEvents(nowMs: number): ResetEvent[] {
         zh: 'xAI 推理集群负载回落，SuperGrok 与 X Premium+ 的 2 小时对话窗口及 DeepSearch 配额已恢复标准上限。',
         ja: 'xAI 推論クラスタが安定し、SuperGrok と X Premium+ の2時間チャット枠および DeepSearch 上限が回復しました。',
       },
-      sourceHandle: '@grok',
-      sourceUrl: 'https://x.com/grok',
+      sourceHandle: '@bot',
+      sourceUrl: 'https://x.com/bot',
       affectedPlans: ['SuperGrok', 'X Premium+', 'Heavy'],
     },
   ];
@@ -813,9 +813,9 @@ export function generateSeedEvents(nowMs: number): ResetEvent[] {
   };
 
   appendHistory('chatgpt', '@thsottiaux', CHATGPT_HISTORY_OFFSETS);
-  appendHistory('claude', '@claudeai', CLAUDE_HISTORY_OFFSETS);
-  appendHistory('gemini', '@GoogleAI', GEMINI_HISTORY_OFFSETS);
-  appendHistory('grok', '@grok', GROK_HISTORY_OFFSETS);
+  appendHistory('claude', '@lydiahallie', CLAUDE_HISTORY_OFFSETS);
+  appendHistory('gemini', '@_mohansolo', GEMINI_HISTORY_OFFSETS);
+  appendHistory('grok', '@bot', GROK_HISTORY_OFFSETS);
 
   return events.sort((a, b) => Date.parse(b.timestamp) - Date.parse(a.timestamp));
 }

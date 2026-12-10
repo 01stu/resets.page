@@ -16,17 +16,17 @@
 
   <rect x="352" y="230" width="236" height="120" rx="14" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="2"/>
   <text x="374" y="268" fill="#09090B" font-family="system-ui, sans-serif" font-size="18" font-weight="600">Claude</text>
-  <text x="374" y="290" fill="#71717A" font-family="system-ui, sans-serif" font-size="13" font-weight="500">@claudeai</text>
+  <text x="374" y="290" fill="#71717A" font-family="system-ui, sans-serif" font-size="13" font-weight="500">@lydiahallie</text>
   <text x="374" y="330" fill="#09090B" font-family="system-ui, sans-serif" font-size="26" font-weight="700">1 hour ago</text>
 
   <rect x="608" y="230" width="236" height="120" rx="14" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="2"/>
   <text x="630" y="268" fill="#09090B" font-family="system-ui, sans-serif" font-size="18" font-weight="600">Gemini</text>
-  <text x="630" y="290" fill="#71717A" font-family="system-ui, sans-serif" font-size="13" font-weight="500">@GoogleAI</text>
+  <text x="630" y="290" fill="#71717A" font-family="system-ui, sans-serif" font-size="13" font-weight="500">@_mohansolo</text>
   <text x="630" y="330" fill="#09090B" font-family="system-ui, sans-serif" font-size="26" font-weight="700">11 hours ago</text>
 
   <rect x="864" y="230" width="240" height="120" rx="14" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="2"/>
   <text x="886" y="268" fill="#09090B" font-family="system-ui, sans-serif" font-size="18" font-weight="600">Grok</text>
-  <text x="886" y="290" fill="#71717A" font-family="system-ui, sans-serif" font-size="13" font-weight="500">@grok</text>
+  <text x="886" y="290" fill="#71717A" font-family="system-ui, sans-serif" font-size="13" font-weight="500">@bot</text>
   <text x="886" y="330" fill="#09090B" font-family="system-ui, sans-serif" font-size="26" font-weight="700">6 hours ago</text>
 
   <!-- Minimal Heatmap Preview Row -->

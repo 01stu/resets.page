@@ -12,19 +12,19 @@ Resets.Page (https://resets.page) is a minimalist, multilingual web dashboard (E
 - **Affected Plans**: Plus, Pro, Team
 
 ### 2. Claude (Anthropic)
-- **Primary Signal**: `@claudeai` / Anthropic Status
+- **Primary Signal**: `@lydiahallie`
 - **Reference Timezone**: `America/Los_Angeles` (PST)
 - **Reset Cadence**: 5-hour rolling usage windows paired with weekly Pro/Max quotas and banked bonus credits after overload events.
 - **Affected Plans**: Pro, Max, Team
 
 ### 3. Gemini (Google)
-- **Primary Signal**: `@GoogleAI` / Google AI Developers
+- **Primary Signal**: `@_mohansolo`
 - **Reference Timezone**: `America/Los_Angeles` (PST)
 - **Reset Cadence**: Daily resets at 00:00 Pacific Time for Gemini CLI, AI Studio, and consumer AI Pro/Ultra tiers.
 - **Affected Plans**: Free, AI Pro, AI Ultra
 
 ### 4. Grok (xAI)
-- **Primary Signal**: `@grok` / xAI Status
+- **Primary Signal**: `@bot`
 - **Reference Timezone**: `America/Los_Angeles` (PST)
 - **Reset Cadence**: 2-hour rolling chat window paired with daily DeepSearch quota resets and SuperGrok capacity updates.
 - **Affected Plans**: X Premium+, SuperGrok, Heavy, API

@@ -149,7 +149,7 @@ test('filterResetEvents matches localized i18n titles and sorts newest first', (
       type: 'banked',
       title: 'Claude Pro 5-hour window unlocked early',
       note: 'Anthropic restored capacity',
-      sourceHandle: '@claudeai',
+      sourceHandle: '@lydiahallie',
       affectedPlans: ['Pro', 'Max'],
     },
     {
@@ -159,7 +159,7 @@ test('filterResetEvents matches localized i18n titles and sorts newest first', (
       type: 'regular',
       title: 'Grok DeepSearch daily limit reset',
       note: 'SuperGrok and X Premium+ quotas refreshed',
-      sourceHandle: '@grok',
+      sourceHandle: '@bot',
       affectedPlans: ['SuperGrok', 'X Premium+'],
     },
   ];
