@@ -6,7 +6,6 @@ import type {
   AIProviderId,
   Locale,
   ResetEvent,
-  ResetType,
   TimeZoneMode,
 } from '../types/monitor';
 import {
@@ -35,7 +34,6 @@ export function EventHistoryTable({
 }: EventHistoryTableProps) {
   const t = TRANSLATIONS[locale].history;
   const [scope, setScope] = useState<'current' | 'all'>('all');
-  const [typeFilter, setTypeFilter] = useState<ResetType | 'all'>('all');
   const [query, setQuery] = useState('');
   const [showAllRows, setShowAllRows] = useState(false);
 
@@ -43,17 +41,15 @@ export function EventHistoryTable({
     () =>
       filterResetEvents(allEvents, {
         providerId: scope === 'all' ? 'all' : selectedProvider.id,
-        type: typeFilter,
         query,
       }),
-    [allEvents, scope, selectedProvider.id, typeFilter, query]
+    [allEvents, scope, selectedProvider.id, query]
   );
 
   const visibleEvents = showAllRows ? filteredEvents : filteredEvents.slice(0, 10);
 
   const handleClearFilters = () => {
     setScope('all');
-    setTypeFilter('all');
     setQuery('');
   };
 
@@ -102,34 +98,6 @@ export function EventHistoryTable({
               {t.onlyPrefix}
               {selectedProvider.name}
             </button>
-          </div>
-
-          <div
-            role="group"
-            aria-label={t.typeGroupLabel}
-            className="inline-flex items-center rounded-lg border border-zinc-200/90 bg-zinc-100/80 p-0.5 dark:border-[#242936] dark:bg-[#0D1016]"
-          >
-            {(
-              [
-                { value: 'all', label: t.allTypes },
-                { value: 'regular', label: t.regularType },
-                { value: 'banked', label: t.bankedType },
-              ] as const
-            ).map((opt) => (
-              <button
-                key={opt.value}
-                type="button"
-                onClick={() => setTypeFilter(opt.value)}
-                aria-pressed={typeFilter === opt.value}
-                className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  typeFilter === opt.value
-                    ? 'bg-white text-zinc-950 shadow-xs dark:bg-[#1A202B] dark:text-zinc-50'
-                    : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100'
-                }`}
-              >
-                {opt.label}
-              </button>
-            ))}
           </div>
 
           <div className="relative flex-1 sm:w-56 sm:flex-none">
@@ -183,11 +151,7 @@ export function EventHistoryTable({
                 <thead>
                   <tr className="border-b border-zinc-200/80 bg-zinc-50/70 text-xs font-medium text-zinc-500 dark:border-[#1E232E] dark:bg-[#0D1016]/70 dark:text-zinc-400">
                     <th className="py-2.5 pr-4 pl-5 font-medium whitespace-nowrap">{t.colPlatform}</th>
-                    <th className="px-4 py-2.5 font-medium whitespace-nowrap">{t.colType}</th>
                     <th className="px-4 py-2.5 font-medium">{t.colDetails}</th>
-                    <th className="hidden px-4 py-2.5 font-medium whitespace-nowrap md:table-cell">
-                      {t.colPlans}
-                    </th>
                     <th className="py-2.5 pr-5 pl-4 text-right font-medium whitespace-nowrap">
                       {t.colTime}
                     </th>
@@ -212,7 +176,7 @@ export function EventHistoryTable({
                         key={event.id}
                         className="transition-colors hover:bg-zinc-50/80 dark:hover:bg-[#161B24]/70"
                       >
-                        <td className="py-3 pr-4 pl-5 align-top whitespace-nowrap">
+                        <td className="py-2.5 pr-4 pl-5 align-middle whitespace-nowrap">
                           <div className="flex items-center gap-2">
                             <span className="text-zinc-900 dark:text-zinc-100">
                               <ProviderIcon providerId={event.providerId} className="h-4 w-4" />
@@ -222,29 +186,15 @@ export function EventHistoryTable({
                             </span>
                           </div>
                         </td>
-                        <td className="px-4 py-3 align-top whitespace-nowrap">
-                          <span
-                            className={`text-xs font-medium ${
-                              event.type === 'banked'
-                                ? 'text-amber-700 dark:text-amber-400'
-                                : 'text-[#C2410C] dark:text-[#FB923C]'
-                            }`}
+                        <td className="px-4 py-2.5 align-middle">
+                          <div
+                            className="font-medium text-zinc-900 dark:text-zinc-100"
+                            title={eventNote}
                           >
-                            {event.type === 'banked' ? t.bankedType : t.regularType}
-                          </span>
-                        </td>
-                        <td className="px-4 py-3 align-top">
-                          <div className="font-medium text-zinc-900 dark:text-zinc-100">
                             {eventTitle}
                           </div>
-                          <div className="mt-0.5 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
-                            {eventNote}
-                          </div>
                         </td>
-                        <td className="hidden px-4 py-3 align-top text-xs text-zinc-500 whitespace-nowrap md:table-cell dark:text-zinc-400">
-                          {event.affectedPlans.join(' / ')}
-                        </td>
-                        <td className="py-3 pr-5 pl-4 text-right align-top whitespace-nowrap">
+                        <td className="py-2.5 pr-5 pl-4 text-right align-middle whitespace-nowrap">
                           <div className="font-mono-tabular text-xs font-medium text-zinc-900 dark:text-zinc-100">
                             {relative}
                           </div>

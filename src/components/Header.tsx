@@ -2,6 +2,7 @@ import { Check, ChevronDown, Globe, Moon, Sun } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { LOCALE_OPTIONS, TRANSLATIONS } from '../i18n/translations';
 import type { Locale } from '../types/monitor';
+import { BrandLogo } from './BrandLogo';
 
 interface HeaderProps {
   locale: Locale;
@@ -79,13 +80,23 @@ export function Header({
       >
         {t.ariaSkipToContent}
       </a>
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-8 px-4 py-3.5 sm:px-6 lg:px-8">
-        {/* Zone 1: Single-element clean wordmark */}
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 sm:gap-8 px-4 py-3 sm:px-6 lg:px-8">
+        {/* Zone 1: Brand mark + wordmark + subtitle */}
         <a
           href="#overview"
-          className="text-lg font-bold tracking-tight text-zinc-950 whitespace-nowrap shrink-0 dark:text-zinc-50"
+          className="flex items-center gap-2.5 shrink-0"
         >
-          Resets.Page
+          <BrandLogo className="h-7 w-7 sm:h-8 sm:w-8 shrink-0 text-zinc-950 dark:text-zinc-50" />
+          <div className="flex flex-col">
+            <span className="text-base sm:text-lg font-bold leading-tight tracking-tight text-zinc-950 whitespace-nowrap dark:text-zinc-50">
+              Resets.Page
+            </span>
+            {TRANSLATIONS[locale].overview.subtitle && (
+              <span className="mt-0.5 text-[11px] leading-tight font-medium text-zinc-500 whitespace-nowrap dark:text-zinc-400">
+                {TRANSLATIONS[locale].overview.subtitle}
+              </span>
+            )}
+          </div>
         </a>
 
         {/* Zone 2: Clean single-line navigation links */}

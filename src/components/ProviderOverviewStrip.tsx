@@ -24,13 +24,10 @@ export function ProviderOverviewStrip({
 
   return (
     <section id="overview" aria-label={t.sectionLabel} className="scroll-mt-20">
-      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+      <div className="mb-3">
         <h1 className="text-xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
           {t.heading}
         </h1>
-        <p className="text-xs text-zinc-500 dark:text-zinc-400">
-          {t.subtitle}
-        </p>
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -41,12 +38,6 @@ export function ProviderOverviewStrip({
           const relativeTime = latest
             ? formatRelativeDuration(latest.timestamp, nowMs, locale)
             : t.noRecord;
-          const latestTypeLabel =
-            latest?.type === 'banked'
-              ? t.bankedShort
-              : latest?.type === 'regular'
-              ? t.regularShort
-              : t.waitingShort;
 
           return (
             <button
@@ -87,31 +78,9 @@ export function ProviderOverviewStrip({
                 )}
               </div>
 
-              <div className="mt-4">
+              <div className="mt-3.5">
                 <div className="tabular-nums text-2xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
                   {relativeTime}
-                </div>
-                <div className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-zinc-500 dark:text-zinc-400 tabular-nums">
-                  <span
-                    className={`whitespace-nowrap ${
-                      latest?.type === 'banked'
-                        ? 'font-medium text-amber-700 dark:text-amber-400'
-                        : 'font-medium text-zinc-700 dark:text-zinc-300'
-                    }`}
-                  >
-                    {latestTypeLabel}
-                  </span>
-                  <span aria-hidden="true">·</span>
-                  <span className="whitespace-nowrap">
-                    {t.resetsCountPrefix}
-                    {stats?.totalResets ?? 0}
-                    {t.resetsCountSuffix}
-                  </span>
-                  <span aria-hidden="true">·</span>
-                  <span className="whitespace-nowrap">
-                    {provider.onlineWatchers}
-                    {t.watchingSuffix}
-                  </span>
                 </div>
               </div>
             </button>

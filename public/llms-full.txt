@@ -38,7 +38,5 @@ Resets.Page (https://resets.page) is a minimalist, multilingual web dashboard (E
 ## Frequently Asked Questions
 1. **How often do ChatGPT Codex, Claude, Gemini, and Grok limits reset?**
    ChatGPT / Codex resets weekly or via early announcements; Claude uses a 5-hour rolling window plus weekly caps; Gemini resets daily at midnight Pacific Time; Grok uses a 2-hour rolling chat window paired with daily DeepSearch and SuperGrok resets.
-2. **What is the difference between a Regular reset and a Banked reset?**
-   Regular resets follow scheduled cycles or model launches, whereas Banked resets restore or extend quota in response to outages, throttling, or promotional events.
-3. **How do multi-channel reset alerts work?**
+2. **How do multi-channel reset alerts work?**
    Users choose Browser notifications, Telegram, Email, or Webhook endpoints and subscribe to any combination of the four monitored AI platforms.

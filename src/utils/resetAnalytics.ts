@@ -414,7 +414,7 @@ export function validateSubscriptionInput(
 
 export interface EventFilterOptions {
   providerId: AIProviderId | 'all';
-  type: ResetType | 'all';
+  type?: ResetType | 'all';
   query: string;
 }
 
@@ -429,7 +429,7 @@ export function filterResetEvents(
       if (options.providerId !== 'all' && event.providerId !== options.providerId) {
         return false;
       }
-      if (options.type !== 'all' && event.type !== options.type) {
+      if (options.type && options.type !== 'all' && event.type !== options.type) {
         return false;
       }
       if (normalizedQuery) {

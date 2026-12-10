@@ -79,21 +79,13 @@ export function LatestResetHero({
   const latestTitle = latest
     ? pickLocalized(latest.title, latest.titleI18n, locale)
     : pickLocalized(provider.description, provider.descriptionI18n, locale);
-  const latestNote = latest
-    ? pickLocalized(latest.note, latest.noteI18n, locale)
-    : pickLocalized(provider.resetCadenceHint, provider.resetCadenceHintI18n, locale);
-  const cadenceText = pickLocalized(
-    provider.resetCadenceHint,
-    provider.resetCadenceHintI18n,
-    locale
-  );
 
   const countByChannel = (channel: NotificationChannel) =>
     subscriptions.filter((sub) => sub.channel === channel && sub.enabled).length;
 
   return (
     <section aria-label={`${provider.name} ${t.sectionSuffix}`} className="space-y-4">
-      {/* Workspace Utility Toolbar: Notification channels on left; Language, Timezone, Sync, Theme on right */}
+      {/* Workspace Utility Toolbar: Notification channels on left; Timezone & Sync on right */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           {CHANNEL_BUTTONS.map(({ channel, Icon }) => {
@@ -170,21 +162,15 @@ export function LatestResetHero({
 
       {/* Main Hero Surface */}
       <article className="rounded-2xl border border-zinc-200/90 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.04)] transition-colors duration-200 dark:border-[#222733] dark:bg-[#11141A] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04),0_12px_32px_-16px_rgba(0,0,0,0.65)]">
-        <div className="p-6 sm:p-8">
+        <div className="p-6 sm:p-7">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
               <span className="inline-flex items-center gap-1.5 font-medium text-zinc-900 dark:text-zinc-100">
                 <ProviderIcon providerId={provider.id} className="h-4 w-4" />
-                {provider.name} · {t.latestResetTitleSuffix}
+                {provider.name}
               </span>
               <span aria-hidden="true">·</span>
-              <span>
-                {t.sourcePrefix} {provider.sourceHandle}
-              </span>
-              <span aria-hidden="true">·</span>
-              <span className="tabular-nums">
-                {provider.onlineWatchers} {t.watchingText}
-              </span>
+              <span>{provider.sourceHandle}</span>
             </div>
 
             {latest?.sourceUrl && (
@@ -201,7 +187,7 @@ export function LatestResetHero({
           </div>
 
           {/* Primary focal time + Thanks action */}
-          <div className="mt-5 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+          <div className="mt-4 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <div
                 data-testid="hero-relative-time"
@@ -211,26 +197,12 @@ export function LatestResetHero({
               </div>
               <div
                 data-testid="hero-exact-timestamp"
-                className="mt-2 flex flex-wrap items-center gap-2 font-mono-tabular text-sm text-zinc-500 dark:text-zinc-400"
+                className="mt-2 font-mono-tabular text-sm text-zinc-500 dark:text-zinc-400"
               >
                 {latest ? (
                   <time dateTime={latest.timestamp}>{exactTimestamp}</time>
                 ) : (
                   <span>{exactTimestamp}</span>
-                )}
-                {latest && (
-                  <>
-                    <span aria-hidden="true">·</span>
-                    <span
-                      className={
-                        latest.type === 'banked'
-                          ? 'font-sans font-medium text-amber-700 dark:text-amber-400'
-                          : 'font-sans font-medium text-[#C2410C] dark:text-[#FB923C]'
-                      }
-                    >
-                      {latest.type === 'banked' ? t.bankedLabel : t.regularLabel}
-                    </span>
-                  </>
                 )}
               </div>
             </div>
@@ -259,24 +231,10 @@ export function LatestResetHero({
             </button>
           </div>
 
-          <div className="mt-6 border-t border-zinc-100 pt-4 dark:border-[#1E232E]">
+          <div className="mt-5 border-t border-zinc-100 pt-3.5 dark:border-[#1E232E]">
             <h2 className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
               {latestTitle}
             </h2>
-            <p className="mt-1 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
-              {latestNote}
-            </p>
-            {latest && latest.affectedPlans.length > 0 && (
-              <div className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-zinc-500 dark:text-zinc-400">
-                <span>
-                  {t.plansPrefix} {latest.affectedPlans.join(' / ')}
-                </span>
-                <span aria-hidden="true">·</span>
-                <span>
-                  {t.cadencePrefix} {cadenceText}
-                </span>
-              </div>
-            )}
           </div>
         </div>
 
@@ -292,10 +250,6 @@ export function LatestResetHero({
                 className="font-mono-tabular text-2xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50"
               >
                 {stats.totalResets}
-              </span>
-              <span className="text-xs text-zinc-500 dark:text-zinc-400 tabular-nums">
-                {t.kpiRegularPrefix} {stats.regularCount} · {t.kpiBankedPrefix}{' '}
-                {stats.bankedCount}
               </span>
             </dd>
           </div>

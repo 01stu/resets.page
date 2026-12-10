@@ -11,30 +11,20 @@ interface ResetGuideFaqProps {
 
 export function ResetGuideFaq({ locale, providers }: ResetGuideFaqProps) {
   const t = TRANSLATIONS[locale].faq;
-  const [openIndex, setOpenIndex] = useState<number | null>(0);
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   return (
     <section
       id="faq"
       aria-label={t.sectionLabel}
-      className="scroll-mt-20 space-y-6"
+      className="scroll-mt-20 space-y-4"
     >
-      <div>
-        <h2 className="text-base font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
-          {t.heading}
-        </h2>
-        <p className="mt-1 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
-          {t.subtitle}
-        </p>
-      </div>
+      <h2 className="text-base font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
+        {t.heading}
+      </h2>
 
       {/* GEO-friendly structured specification table */}
       <div className="overflow-hidden rounded-2xl border border-zinc-200/90 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.04)] transition-colors duration-200 dark:border-[#222733] dark:bg-[#11141A] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]">
-        <div className="border-b border-zinc-100 px-5 py-3 dark:border-[#1E232E]">
-          <h3 className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-            {t.cadenceTableTitle}
-          </h3>
-        </div>
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-xs">
             <thead>

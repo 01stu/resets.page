@@ -85,40 +85,30 @@ export function ResetHeatmap({
     if (cell.isFuture) {
       return `bg-zinc-50/80 dark:bg-[#0D1016] border-transparent cursor-default ${ring}`;
     }
-    if (cell.primaryType === 'regular') {
+    if (cell.count > 0) {
       return `bg-[#EA580C] border-[#C2410C]/40 hover:opacity-90 dark:bg-[#F97316] dark:border-[#FB923C]/50 cursor-pointer ${ring}`;
-    }
-    if (cell.primaryType === 'banked') {
-      return `bg-[#FDBA74] border-[#EA580C]/30 hover:opacity-90 dark:bg-[#FBBF24] dark:border-[#FDE68A]/50 cursor-pointer ${ring}`;
     }
     return `bg-zinc-100 border-zinc-200/80 hover:border-zinc-400 dark:bg-[#181D27] dark:border-[#242B39] dark:hover:border-zinc-500 cursor-pointer ${ring}`;
   };
 
   return (
-    <section id="heatmap" aria-label={t.sectionLabel} className="scroll-mt-20 space-y-3">
+    <section id="heatmap" aria-label={t.sectionLabel} className="scroll-mt-20 space-y-2.5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
           <h2 className="text-base font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
             {scope === 'all' ? t.headingAll : `${selectedProvider.name} ${t.headingSuffix}`}
           </h2>
-          <div className="flex items-center gap-4 text-xs text-zinc-600 dark:text-zinc-400">
+          <div className="flex items-center gap-3.5 text-xs text-zinc-600 dark:text-zinc-400">
             <span className="inline-flex items-center gap-1.5">
               <span
-                className="h-3 w-3 rounded-[3px] bg-[#EA580C] dark:bg-[#F97316]"
+                className="h-2.5 w-2.5 rounded-[3px] bg-[#EA580C] dark:bg-[#F97316]"
                 aria-hidden="true"
               />
-              {t.legendRegular}
+              {t.legendReset}
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span
-                className="h-3 w-3 rounded-[3px] bg-[#FDBA74] dark:bg-[#FBBF24]"
-                aria-hidden="true"
-              />
-              {t.legendBanked}
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span
-                className="h-3 w-3 rounded-[3px] border border-zinc-200 bg-zinc-100 dark:border-[#242B39] dark:bg-[#181D27]"
+                className="h-2.5 w-2.5 rounded-[3px] border border-zinc-200 bg-zinc-100 dark:border-[#242B39] dark:bg-[#181D27]"
                 aria-hidden="true"
               />
               {t.legendNone}
@@ -159,143 +149,133 @@ export function ResetHeatmap({
       </div>
 
       <div className="rounded-2xl border border-zinc-200/90 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.04)] transition-colors duration-200 dark:border-[#222733] dark:bg-[#11141A] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]">
-        <div className="overflow-x-auto p-5 sm:p-6">
-          <div className="min-w-[660px]">
-            <div className="mb-2 flex items-center pl-10">
-              <div className="grid flex-1 grid-cols-[repeat(26,minmax(0,1fr))] gap-1.5">
-                {grid.weeks.map((_, weekIdx) => (
-                  <div
-                    key={weekIdx}
-                    className="h-4 text-[11px] font-medium text-zinc-500 dark:text-zinc-400 whitespace-nowrap"
-                  >
-                    {monthLabelByWeek.get(weekIdx) ?? ''}
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="flex items-stretch gap-2.5">
-              <div className="grid w-8 shrink-0 grid-rows-7 gap-1.5 text-right text-[11px] text-zinc-400 dark:text-zinc-500">
-                {[0, 1, 2, 3, 4, 5, 6].map((dayIdx) => (
-                  <div key={dayIdx} className="flex items-center justify-end leading-none">
-                    {t.weekdays[dayIdx] ?? ''}
-                  </div>
-                ))}
+        <div className="flex flex-col lg:flex-row lg:items-stretch">
+          <div className="overflow-x-auto px-4 py-3.5 sm:px-5 sm:py-4 lg:shrink-0">
+            <div className="w-max">
+              <div className="mb-1.5 flex items-center pl-9">
+                <div className="grid grid-cols-[repeat(26,14px)] gap-1">
+                  {grid.weeks.map((_, weekIdx) => (
+                    <div
+                      key={weekIdx}
+                      className="h-3.5 text-[10px] leading-none font-medium text-zinc-500 dark:text-zinc-400 whitespace-nowrap"
+                    >
+                      {monthLabelByWeek.get(weekIdx) ?? ''}
+                    </div>
+                  ))}
+                </div>
               </div>
 
-              <div
-                data-testid="heatmap-grid"
-                className="grid flex-1 grid-cols-[repeat(26,minmax(0,1fr))] gap-1.5"
-              >
-                {grid.weeks.map((week, weekIdx) => (
-                  <div key={weekIdx} className="grid grid-rows-7 gap-1.5">
-                    {week.map((cell) => {
-                      const isSelected = selectedCellKey === cell.dateKey;
-                      const typeLabel =
-                        cell.primaryType === 'regular'
-                          ? t.legendRegular
-                          : cell.primaryType === 'banked'
-                          ? t.legendBanked
-                          : t.legendNone;
-                      const dateLabel = formatFullDateLabel(cell.date, locale);
-                      const ariaLabel = cell.isFuture
-                        ? `${dateLabel} (${t.futureLabel})`
-                        : `${dateLabel}, ${typeLabel}${
-                            cell.count > 0 ? ` (${cell.count} ${t.recordsUnit})` : ''
-                          }`;
+              <div className="flex items-start gap-2">
+                <div className="grid w-7 shrink-0 grid-rows-[repeat(7,14px)] gap-1 text-right text-[10px] text-zinc-400 dark:text-zinc-500">
+                  {[0, 1, 2, 3, 4, 5, 6].map((dayIdx) => (
+                    <div key={dayIdx} className="flex items-center justify-end leading-none">
+                      {t.weekdays[dayIdx] ?? ''}
+                    </div>
+                  ))}
+                </div>
 
-                      return (
-                        <button
-                          key={cell.dateKey}
-                          type="button"
-                          disabled={cell.isFuture}
-                          aria-label={ariaLabel}
-                          aria-pressed={isSelected}
-                          onMouseEnter={() => !cell.isFuture && setHoveredCellKey(cell.dateKey)}
-                          onMouseLeave={() => setHoveredCellKey(null)}
-                          onFocus={() => !cell.isFuture && setHoveredCellKey(cell.dateKey)}
-                          onBlur={() => setHoveredCellKey(null)}
-                          onClick={() =>
-                            !cell.isFuture &&
-                            setSelectedCellKey((prev) =>
-                              prev === cell.dateKey ? null : cell.dateKey
-                            )
-                          }
-                          className={`aspect-square w-full min-h-[16px] rounded-[4px] border transition-transform duration-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-zinc-900 dark:focus-visible:outline-zinc-100 ${cellStyleClass(
-                            cell,
-                            isSelected
-                          )}`}
-                        />
-                      );
-                    })}
-                  </div>
-                ))}
+                <div
+                  data-testid="heatmap-grid"
+                  className="grid grid-cols-[repeat(26,14px)] gap-1"
+                >
+                  {grid.weeks.map((week, weekIdx) => (
+                    <div key={weekIdx} className="grid grid-rows-[repeat(7,14px)] gap-1">
+                      {week.map((cell) => {
+                        const isSelected = selectedCellKey === cell.dateKey;
+                        const statusLabel = cell.count > 0 ? t.legendReset : t.legendNone;
+                        const dateLabel = formatFullDateLabel(cell.date, locale);
+                        const ariaLabel = cell.isFuture
+                          ? `${dateLabel} (${t.futureLabel})`
+                          : `${dateLabel}, ${statusLabel}${
+                              cell.count > 0 ? ` (${cell.count} ${t.recordsUnit})` : ''
+                            }`;
+
+                        return (
+                          <button
+                            key={cell.dateKey}
+                            type="button"
+                            disabled={cell.isFuture}
+                            aria-label={ariaLabel}
+                            aria-pressed={isSelected}
+                            onMouseEnter={() => !cell.isFuture && setHoveredCellKey(cell.dateKey)}
+                            onMouseLeave={() => setHoveredCellKey(null)}
+                            onFocus={() => !cell.isFuture && setHoveredCellKey(cell.dateKey)}
+                            onBlur={() => setHoveredCellKey(null)}
+                            onClick={() =>
+                              !cell.isFuture &&
+                              setSelectedCellKey((prev) =>
+                                prev === cell.dateKey ? null : cell.dateKey
+                              )
+                            }
+                            className={`h-3.5 w-3.5 rounded-[3px] border transition-transform duration-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-zinc-900 dark:focus-visible:outline-zinc-100 ${cellStyleClass(
+                              cell,
+                              isSelected
+                            )}`}
+                          />
+                        );
+                      })}
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
           </div>
-        </div>
 
-        <div
-          data-testid="heatmap-detail"
-          className="flex flex-col gap-2 rounded-b-2xl border-t border-zinc-100 bg-zinc-50/40 px-5 py-3.5 text-xs sm:flex-row sm:items-center sm:justify-between sm:px-6 dark:border-[#1E232E] dark:bg-[#0D1016]/50"
-        >
-          {activeCell ? (
-            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-zinc-700 dark:text-zinc-300">
-              <span className="font-mono-tabular font-semibold text-zinc-950 dark:text-zinc-50">
-                {formatFullDateLabel(activeCell.date, locale)}
-              </span>
-              <span aria-hidden="true" className="text-zinc-300 dark:text-zinc-700">
-                ·
-              </span>
-              {activeCell.events.length === 0 ? (
-                <span className="text-zinc-500 dark:text-zinc-400">{t.noResetDay}</span>
-              ) : (
-                <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                  {activeCell.events.map((ev, idx) => {
-                    const p = providersById[ev.providerId];
-                    const formattedTime = formatTimestampForZone(
-                      ev.timestamp,
-                      timeZoneMode,
-                      p?.sourceTimeZone ?? 'UTC',
-                      p?.sourceTimeZoneLabel ?? 'UTC',
-                      locale
-                    );
-                    const evTitle = pickLocalized(ev.title, ev.titleI18n, locale);
-                    return (
-                      <span key={ev.id} className="inline-flex flex-wrap items-center gap-1.5">
-                        {idx > 0 && (
-                          <span aria-hidden="true" className="text-zinc-300 dark:text-zinc-700">
-                            /
-                          </span>
-                        )}
-                        <span className="font-medium text-zinc-900 dark:text-zinc-100">
-                          {p?.name ?? ev.providerId}
-                        </span>
-                        <span
-                          className={
-                            ev.type === 'banked'
-                              ? 'text-amber-700 dark:text-amber-400'
-                              : 'text-[#C2410C] dark:text-[#FB923C]'
-                          }
-                        >
-                          {ev.type === 'banked' ? t.legendBanked : t.legendRegular}
-                        </span>
-                        <span className="text-zinc-600 dark:text-zinc-400">{evTitle}</span>
-                        <span className="font-mono-tabular text-zinc-400 dark:text-zinc-500">
-                          {formattedTime}
-                        </span>
-                      </span>
-                    );
-                  })}
+          <div
+            data-testid="heatmap-detail"
+            className="flex flex-1 flex-col justify-between gap-2.5 rounded-b-2xl border-t border-zinc-100 bg-zinc-50/40 px-4 py-3 text-xs sm:px-5 lg:rounded-r-2xl lg:rounded-bl-none lg:border-t-0 lg:border-l lg:py-4 dark:border-[#1E232E] dark:bg-[#0D1016]/50"
+          >
+            {activeCell ? (
+              <div className="space-y-1.5 text-zinc-700 dark:text-zinc-300">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono-tabular font-semibold text-zinc-950 dark:text-zinc-50">
+                    {formatFullDateLabel(activeCell.date, locale)}
+                  </span>
+                  <span className="font-mono-tabular text-[11px] text-zinc-500 dark:text-zinc-400">
+                    {t.rangeSummaryPrefix} {grid.totalEventsInRange} {t.rangeSummarySuffix}
+                  </span>
+                </div>
+                {activeCell.events.length === 0 ? (
+                  <p className="text-zinc-500 dark:text-zinc-400">{t.noResetDay}</p>
+                ) : (
+                  <div className="space-y-1.5 lg:max-h-[120px] lg:overflow-y-auto lg:pr-1">
+                    {activeCell.events.map((ev) => {
+                      const p = providersById[ev.providerId];
+                      const formattedTime = formatTimestampForZone(
+                        ev.timestamp,
+                        timeZoneMode,
+                        p?.sourceTimeZone ?? 'UTC',
+                        p?.sourceTimeZoneLabel ?? 'UTC',
+                        locale
+                      );
+                      const evTitle = pickLocalized(ev.title, ev.titleI18n, locale);
+                      return (
+                        <div key={ev.id} className="leading-snug">
+                          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                            <span className="font-medium text-zinc-900 dark:text-zinc-100">
+                              {p?.name ?? ev.providerId}
+                            </span>
+                            <span className="font-mono-tabular text-[11px] text-zinc-400 dark:text-zinc-500">
+                              {formattedTime}
+                            </span>
+                          </div>
+                          <div className="truncate text-zinc-600 dark:text-zinc-400" title={evTitle}>
+                            {evTitle}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="flex flex-col justify-between gap-2 h-full">
+                <span className="text-zinc-500 dark:text-zinc-400">{t.hoverPrompt}</span>
+                <span className="font-mono-tabular text-[11px] text-zinc-500 dark:text-zinc-400">
+                  {t.rangeSummaryPrefix} {grid.totalEventsInRange} {t.rangeSummarySuffix}
                 </span>
-              )}
-            </div>
-          ) : (
-            <span className="text-zinc-500 dark:text-zinc-400">{t.hoverPrompt}</span>
-          )}
-
-          <div className="shrink-0 font-mono-tabular text-zinc-500 dark:text-zinc-400">
-            {t.rangeSummaryPrefix} {grid.totalEventsInRange} {t.rangeSummarySuffix}
+              </div>
+            )}
           </div>
         </div>
       </div>
