@@ -8,6 +8,7 @@ import { ResetHeatmap } from './components/ResetHeatmap';
 import { SeoHead } from './components/SeoHead';
 import { SubscriptionModal } from './components/SubscriptionModal';
 import { CodexStatusPanel } from './components/CodexStatusPanel';
+import { ResetMonitorPanel } from './components/ResetMonitorPanel';
 import { DEFAULT_LOCALE, TRANSLATIONS, resolveLocale } from './i18n/translations';
 import { monitorApi } from './services/monitorApi';
 import { requestBrowserPushPermission, subscribeBrowserPush, updateBrowserPushWorker } from './services/browserPush';
@@ -61,6 +62,8 @@ export default function App() {
   const [demoMode, setDemoMode] = useState(true);
   const [isLocalMode, setIsLocalMode] = useState(true);
   const [codexSync, setCodexSync] = useState<MonitorSnapshot['codexSync']>();
+  const [monitorSync, setMonitorSync] = useState<MonitorSnapshot['monitorSync']>();
+  const [announcements, setAnnouncements] = useState<NonNullable<MonitorSnapshot['announcements']>>([]);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
   const [notice, setNotice] = useState<string | null>(null);
@@ -123,6 +126,8 @@ export default function App() {
     setDemoMode(snapshot.demoMode);
     setIsLocalMode(snapshot.dataSource === 'local-adapter');
     setCodexSync(snapshot.codexSync);
+    setMonitorSync(snapshot.monitorSync);
+    setAnnouncements(snapshot.announcements ?? []);
     setNowMs(Date.now());
   }, []);
 
@@ -347,7 +352,11 @@ export default function App() {
 
             {selectedProvider && (
               <>
-                {selectedProvider.id === 'chatgpt' && codexSync && (
+                {monitorSync && (
+                  <ResetMonitorPanel status={monitorSync} announcements={announcements}
+                    providerId={selectedProvider.id} locale={locale} nowMs={nowMs} />
+                )}
+                {!monitorSync && selectedProvider.id === 'chatgpt' && codexSync && (
                   <CodexStatusPanel status={codexSync} locale={locale} nowMs={nowMs} />
                 )}
                 <LatestResetHero

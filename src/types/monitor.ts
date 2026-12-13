@@ -32,6 +32,8 @@ export interface ResetEvent {
   sourceUrl?: string;
   sourceType?: 'x_post' | 'observed';
   affectedPlans: string[];
+  classification?: 'llm';
+  notificationEligible?: boolean;
 }
 
 export interface AIProvider {
@@ -116,6 +118,33 @@ export interface MonitorSnapshot {
   dataSource: 'remote-api' | 'local-adapter';
   demoMode: boolean;
   codexSync?: CodexSyncStatus;
+  announcements?: ResetAnnouncement[];
+  monitorSync?: ResetMonitorSync;
+}
+
+export interface ResetAnnouncement {
+  id: string;
+  providerId: AIProviderId;
+  product: string;
+  status: 'scheduled' | 'in_progress';
+  announcedAt: string;
+  text: string;
+  summary: string;
+  sourceUrl: string;
+  sourceHandle: string;
+}
+export interface ResetMonitorSync {
+  source: 'x-llm';
+  captureEnabled: boolean;
+  analysisEnabled: boolean;
+  analysisReason: string | null;
+  analysisBacklog: number;
+  analysisFailed: boolean;
+  lastAnalysisAt: string | null;
+  accounts: {
+    providerId: AIProviderId; username: string; lastSuccessAt: string | null;
+    stale: boolean; error: string | null; nextRetryAt: string | null;
+  }[];
 }
 
 export type UpstreamSource =

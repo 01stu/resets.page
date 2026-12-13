@@ -35,8 +35,8 @@
 
 | 平台 / 渠道 | 当前行为 |
 | --- | --- |
-| OpenAI Codex | 展示后端归档的真实记录，由第三方 Codex Resets 服务同步 |
-| Claude、Gemini、Grok | 展示带有演示标识的示例数据 |
+| OpenAI Codex | 展示 X + LLM 识别的已完成重置公告，并保留旧真实历史 |
+| Claude、Gemini、Grok | 展示 X + LLM 识别的已完成公告，没有确认记录时显示等待公告 |
 | 浏览器通知 | 通过 Web Push 发送新的真实记录；需要后端配置 VAPID 并获得通知权限 |
 | Telegram、飞书、钉钉、Slack | 目前仅保存订阅偏好，尚未实现通知发送 |
 

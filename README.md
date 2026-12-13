@@ -51,8 +51,8 @@ not sync across devices.
 
 | Platform / channel | Current behavior |
 | --- | --- |
-| OpenAI Codex | Real records from our backend archive, synchronized from the third-party Codex Resets service |
-| Claude, Gemini, Grok | Labeled demo data |
+| OpenAI Codex | Completed X announcements classified by an LLM, plus retained historical records |
+| Claude, Gemini, Grok | Completed X announcements classified by an LLM; awaiting announcements when none are confirmed |
 | Browser notifications | Web Push for new real records; requires backend VAPID configuration and notification permission |
 | Telegram, Feishu, DingTalk, Slack | Subscription preferences are saved; notification delivery is not implemented |
 
