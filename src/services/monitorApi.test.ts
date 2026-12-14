@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createLocalMonitor } from './localMonitor';
 import { createMonitorApi } from './monitorApi';
+import { startSnapshotPolling } from './snapshotPolling';
 
 function storage() {
   const values = new Map<string, string>();
@@ -104,6 +105,43 @@ test('sync reconnects to backend without uploading local demo interactions', asy
   assert.deepEqual(snapshot.thankedProviderIds, []);
   assert.equal(api.isLocalMode(), false);
   assert.equal(requests, 2);
+});
+
+test('poll every minute while visible, refresh on return and stop on cleanup', (t) => {
+  t.mock.timers.enable({ apis: ['setInterval'] });
+  const page = Object.assign(new EventTarget(), { hidden: false });
+  let calls = 0;
+  const stop = startSnapshotPolling(() => { calls++; }, page);
+  t.mock.timers.tick(59_999);
+  assert.equal(calls, 0);
+  t.mock.timers.tick(1);
+  assert.equal(calls, 1);
+  page.hidden = true;
+  page.dispatchEvent(new Event('visibilitychange'));
+  t.mock.timers.tick(240_000);
+  assert.equal(calls, 1);
+  page.hidden = false;
+  page.dispatchEvent(new Event('visibilitychange'));
+  assert.equal(calls, 2);
+  stop();
+  page.dispatchEvent(new Event('visibilitychange'));
+  t.mock.timers.tick(60_000);
+  assert.equal(calls, 2);
+});
+
+test('a failed automatic refresh keeps remote mode and allows recovery', async () => {
+  const demo = createLocalMonitor(() => storage());
+  let online = true;
+  const api = createMonitorApi({
+    local: demo,
+    fetcher: async () => online ? Response.json(demo.getSnapshot()) : new Response('', { status: 503 }),
+  });
+  await api.getSnapshot();
+  online = false;
+  await assert.rejects(api.getSnapshot({ allowDemoFallback: false }), /503/);
+  assert.equal(api.isLocalMode(), false);
+  online = true;
+  assert.equal((await api.getSnapshot({ allowDemoFallback: false })).dataSource, 'remote-api');
 });
 
 test('archived Codex data and stale sync metadata remain remote data when the source is unavailable', async () => {

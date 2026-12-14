@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { EventHistoryTable } from './components/EventHistoryTable';
 import { Header } from './components/Header';
 import { LatestResetHero } from './components/LatestResetHero';
@@ -11,6 +11,7 @@ import { CodexStatusPanel } from './components/CodexStatusPanel';
 import { ResetMonitorPanel } from './components/ResetMonitorPanel';
 import { DEFAULT_LOCALE, TRANSLATIONS, resolveLocale } from './i18n/translations';
 import { monitorApi } from './services/monitorApi';
+import { startSnapshotPolling } from './services/snapshotPolling';
 import { requestBrowserPushPermission, subscribeBrowserPush, updateBrowserPushWorker } from './services/browserPush';
 import { BROWSER_PUSH_TEXT } from './i18n/browserPush';
 import type {
@@ -67,6 +68,9 @@ export default function App() {
   const [monitorSync, setMonitorSync] = useState<MonitorSnapshot['monitorSync']>();
   const [announcements, setAnnouncements] = useState<NonNullable<MonitorSnapshot['announcements']>>([]);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [refreshFailed, setRefreshFailed] = useState(false);
+  const snapshotPending = useRef(false);
+  const interactionVersion = useRef(0);
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -121,6 +125,7 @@ export default function App() {
   }, []);
 
   const applySnapshot = useCallback((snapshot: MonitorSnapshot) => {
+    setRefreshFailed(false);
     setProviders(snapshot.providers);
     setEvents(snapshot.events);
     setSubscriptions(snapshot.subscriptions);
@@ -141,21 +146,29 @@ export default function App() {
   }, [notice]);
 
   const loadSnapshot = useCallback(
-    async (silent: boolean = false) => {
-      if (!silent) {
+    async (mode: 'sync' | 'retry' | 'auto' = 'sync') => {
+      if (snapshotPending.current) return false;
+      snapshotPending.current = true;
+      const version = interactionVersion.current;
+      if (mode === 'retry') {
         setIsLoading(true);
       } else {
         setIsSyncing(true);
       }
-      setLoadError(null);
+      if (mode !== 'auto') setLoadError(null);
       try {
-        const snapshot = await monitorApi.getSnapshot();
+        const snapshot = await monitorApi.getSnapshot({ allowDemoFallback: mode !== 'auto' });
+        // A completed interaction may be newer than the response we just received.
+        if (mode === 'auto' && version !== interactionVersion.current) return false;
+        setLoadError(null);
         applySnapshot(snapshot);
         return snapshot.dataSource === 'remote-api';
       } catch (err) {
-        setLoadError(err instanceof Error ? err.message : t.notices.loadErrorFallback);
+        if (mode === 'auto') setRefreshFailed(true);
+        else setLoadError(err instanceof Error ? err.message : t.notices.loadErrorFallback);
         return false;
       } finally {
+        snapshotPending.current = false;
         setIsLoading(false);
         setIsSyncing(false);
       }
@@ -164,7 +177,8 @@ export default function App() {
   );
 
   useEffect(() => {
-    void loadSnapshot(true);
+    void loadSnapshot();
+    return startSnapshotPolling(() => void loadSnapshot('auto'));
   }, [loadSnapshot]);
 
   useEffect(() => {
@@ -224,6 +238,7 @@ export default function App() {
         applySnapshot(monitorApi.getDemoSnapshot());
         return;
       }
+      interactionVersion.current++;
       const counts = 'thanked' in result ? { thanksCount: result.thanksCount } : { begCount: result.begCount };
       const active = 'thanked' in result ? result.thanked : result.begged;
       const setIds = action === 'thanks' ? setThankedIds : setBeggedIds;
@@ -253,6 +268,7 @@ export default function App() {
     if (monitorApi.isLocalMode()) {
       applySnapshot(monitorApi.getDemoSnapshot());
     } else {
+      interactionVersion.current++;
       setSubscriptions((prev) => [created, ...prev.filter((sub) => sub.id !== created.id && !(created.channel === 'browser' && sub.channel === 'browser'))]);
     }
     if (created.channel === 'browser') {
@@ -270,6 +286,7 @@ export default function App() {
     if (monitorApi.isLocalMode()) {
       applySnapshot(monitorApi.getDemoSnapshot());
     } else {
+      interactionVersion.current++;
       setSubscriptions((prev) => prev.filter((sub) => sub.id !== id));
     }
     showNotice(t.notices.unsubscribed);
@@ -281,7 +298,7 @@ export default function App() {
   };
 
   const handleRefreshSync = async () => {
-    const remote = await loadSnapshot(true);
+    const remote = await loadSnapshot();
     showNotice(remote ? t.notices.synced : t.notices.localDemoNotice);
   };
 
@@ -302,6 +319,9 @@ export default function App() {
           <p role="note" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-200">
             {isLocalMode ? t.notices.localDemoNotice : t.notices.demoNotice}
           </p>
+        )}
+        {refreshFailed && !isLocalMode && (
+          <p role="status" className="text-xs text-amber-700 dark:text-amber-300">{t.notices.loadErrorFallback}</p>
         )}
         {notice && (
           <div
@@ -338,7 +358,7 @@ export default function App() {
             <p className="text-sm font-medium text-red-700 dark:text-red-400">{loadError}</p>
             <button
               type="button"
-              onClick={() => void loadSnapshot(false)}
+              onClick={() => void loadSnapshot('retry')}
               className="mt-4 rounded-lg bg-zinc-900 px-4 py-2 text-xs font-medium text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 cursor-pointer"
             >
               {t.notices.retry}

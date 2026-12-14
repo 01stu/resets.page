@@ -93,7 +93,7 @@ export function createMonitorApi({
       return fetchJson('/api/push/test', { method: 'POST', signal: AbortSignal.timeout(15_000) });
     },
 
-    async getSnapshot(): Promise<MonitorSnapshot> {
+    async getSnapshot({ allowDemoFallback = true } = {}): Promise<MonitorSnapshot> {
       try {
         const snapshot = await fetchJson<MonitorSnapshot>(BACKEND_API_ENDPOINTS.snapshot);
         if (
@@ -105,7 +105,8 @@ export function createMonitorApi({
         for (const provider of snapshot.providers) provider.begCount ??= 0;
         localMode = false;
         return { ...snapshot, dataSource: 'remote-api' };
-      } catch {
+      } catch (cause) {
+        if (!allowDemoFallback) throw cause;
         localMode = true;
         return local.getSnapshot();
       }

@@ -45,7 +45,8 @@ export function ResetMonitorPanel({ status, announcements, providerId, locale, n
   const labels = DATA_LABELS[locale];
   const account = status.accounts.find((item) => item.providerId === providerId);
   const pending = announcements.filter((item) => item.providerId === providerId);
-  const stale = !account?.lastSuccessAt || nowMs - Date.parse(account.lastSuccessAt) > 180_000;
+  // Only the server knows whether a newer capture has succeeded since this snapshot.
+  const stale = status.captureEnabled && account?.stale;
   const timestamp = (value: string) => new Date(value).toLocaleString(INTL_LOCALES[locale],
     { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
   return (

@@ -42,6 +42,20 @@ test('heatmap renders a mixed day, accessible counts and both type badges', () =
   assert.match(html, /两种都有/);
 });
 
+test('capture delay follows the server, independent of time spent on the page or clock skew', () => {
+  const render = (stale: boolean, elapsed: number, captureEnabled = true) =>
+    renderToStaticMarkup(createElement(ResetMonitorPanel, {
+      locale: 'zh', providerId: 'gemini', nowMs: nowMs + elapsed, announcements: [],
+      status: { source: 'x-llm', captureEnabled, analysisEnabled: true, analysisBacklog: 0,
+        analysisReason: null, analysisFailed: false, lastAnalysisAt: null,
+        accounts: [{ providerId: 'gemini', username: 'test', lastSuccessAt: new Date(nowMs).toISOString(),
+          stale, error: null, nextRetryAt: null }] },
+    }));
+  assert.doesNotMatch(render(false, 240_000), /同步延迟/);
+  assert.match(render(true, 0), /同步延迟/);
+  assert.doesNotMatch(render(true, 240_000, false), /同步延迟/);
+});
+
 test('translated tweet body follows page language in history and planned announcements', () => {
   const translated = { ...events[1], noteI18n: { en: events[1].note, zh: '已发放手动重置机会。',
     ja: '手動リセット枠を付与しました。', fr: 'Un droit de réinitialisation manuelle a été attribué.' } };

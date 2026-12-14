@@ -59,6 +59,7 @@ export function SubscriptionModal({
   const [testing, setTesting] = useState(false);
   const [testNotice, setTestNotice] = useState<string | null>(null);
 
+  // Refreshing the provider list must not reset a draft while the dialog is open.
   useEffect(() => {
     if (isOpen) {
       setChannel(initialChannel);
@@ -68,7 +69,7 @@ export function SubscriptionModal({
       const existing = subscriptions.find((sub) => sub.channel === 'browser');
       setSelectedProviderIds(initialChannel === 'browser' && existing ? existing.providerIds : providers.map((p) => p.id));
     }
-  }, [isOpen, initialChannel, providers]);
+  }, [isOpen, initialChannel]);
 
   useEffect(() => {
     if (!isOpen) return;
