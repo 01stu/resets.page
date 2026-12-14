@@ -8,7 +8,7 @@ import type {
 
 // Reuse the original demo storage key so existing local preferences survive.
 const STORAGE_KEY = 'ai_resets_monitor_state_v3';
-type LocalState = Pick<MonitorSnapshot, 'providers' | 'events' | 'subscriptions' | 'thankedProviderIds'>;
+type LocalState = Pick<MonitorSnapshot, 'providers' | 'events' | 'subscriptions' | 'thankedProviderIds' | 'beggedProviderIds'>;
 type StorageAdapter = Pick<Storage, 'getItem' | 'setItem'>;
 
 export function createLocalMonitor(getStorage: () => StorageAdapter = () => window.localStorage) {
@@ -32,7 +32,15 @@ export function createLocalMonitor(getStorage: () => StorageAdapter = () => wind
         parsed && Array.isArray(parsed.providers) && parsed.providers.length > 0 &&
         Array.isArray(parsed.events) && Array.isArray(parsed.subscriptions) &&
         Array.isArray(parsed.thankedProviderIds)
-      ) return (memory = parsed);
+      ) {
+        // Old demo totals included synthetic likes. Only this browser's votes are real here.
+        parsed.beggedProviderIds ??= [];
+        for (const provider of parsed.providers) {
+          provider.thanksCount = Number(parsed.thankedProviderIds.includes(provider.id));
+          provider.begCount = Number(parsed.beggedProviderIds.includes(provider.id));
+        }
+        return (memory = parsed);
+      }
     } catch {
       // Corrupt or unavailable storage falls back to a new demo.
     }
@@ -42,9 +50,27 @@ export function createLocalMonitor(getStorage: () => StorageAdapter = () => wind
       events: generateSeedEvents(Date.now()),
       subscriptions: [],
       thankedProviderIds: [],
+      beggedProviderIds: [],
     };
     save(state);
     return state;
+  }
+
+  function toggleReaction(providerId: AIProviderId, action: 'thanks' | 'beg') {
+    const state = read();
+    const provider = state.providers.find((item) => item.id === providerId);
+    if (!provider) throw new Error('Provider not found.');
+    const idsKey = action === 'thanks' ? 'thankedProviderIds' : 'beggedProviderIds';
+    const countKey = action === 'thanks' ? 'thanksCount' : 'begCount';
+    const ids = state[idsKey];
+    const active = !ids.includes(providerId);
+    const count = Math.max(0, provider[countKey] + (active ? 1 : -1));
+    save({
+      ...state,
+      providers: state.providers.map((item) => item.id === providerId ? { ...item, [countKey]: count } : item),
+      [idsKey]: active ? [...ids, providerId] : ids.filter((id) => id !== providerId),
+    });
+    return { active, count };
   }
 
   return {
@@ -58,19 +84,13 @@ export function createLocalMonitor(getStorage: () => StorageAdapter = () => wind
     },
 
     toggleThanks(providerId: AIProviderId) {
-      const state = read();
-      const provider = state.providers.find((item) => item.id === providerId);
-      if (!provider) throw new Error('Provider not found.');
-      const alreadyThanked = state.thankedProviderIds.includes(providerId);
-      const thanksCount = Math.max(0, provider.thanksCount + (alreadyThanked ? -1 : 1));
-      save({
-        ...state,
-        providers: state.providers.map((item) => item.id === providerId ? { ...item, thanksCount } : item),
-        thankedProviderIds: alreadyThanked
-          ? state.thankedProviderIds.filter((id) => id !== providerId)
-          : [...state.thankedProviderIds, providerId],
-      });
-      return { providerId, thanksCount, thanked: !alreadyThanked };
+      const { active, count } = toggleReaction(providerId, 'thanks');
+      return { providerId, thanksCount: count, thanked: active };
+    },
+
+    toggleBeg(providerId: AIProviderId) {
+      const { active, count } = toggleReaction(providerId, 'beg');
+      return { providerId, begCount: count, begged: active };
     },
 
     createSubscription(payload: CreateSubscriptionPayload): AlertSubscription {

@@ -1,6 +1,7 @@
 import {
   Bell,
   ExternalLink,
+  HandHeart,
   Heart,
   Hash,
   MessageSquare,
@@ -33,6 +34,9 @@ interface LatestResetHeroProps {
   thanked: boolean;
   isThanking: boolean;
   onToggleThanks: () => void;
+  begged: boolean;
+  isBegging: boolean;
+  onToggleBeg: () => void;
   subscriptions: AlertSubscription[];
   onOpenSubscribeChannel: (channel: NotificationChannel) => void;
   isSyncing: boolean;
@@ -60,6 +64,9 @@ export function LatestResetHero({
   thanked,
   isThanking,
   onToggleThanks,
+  begged,
+  isBegging,
+  onToggleBeg,
   subscriptions,
   onOpenSubscribeChannel,
   isSyncing,
@@ -193,8 +200,8 @@ export function LatestResetHero({
             )}
           </div>
 
-          {/* Primary focal time + Thanks action */}
-          <div className="mt-4 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+          {/* Primary focal time and community reactions */}
+          <div className="mt-4 flex flex-wrap items-end justify-between gap-5">
             <div>
               <div
                 data-testid="hero-relative-time"
@@ -214,29 +221,38 @@ export function LatestResetHero({
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={onToggleThanks}
-              disabled={isThanking}
-              aria-pressed={thanked}
-              className={`inline-flex items-center justify-center gap-2 self-start rounded-xl border px-4 py-2.5 text-sm font-medium transition-all duration-150 sm:self-auto whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:focus-visible:outline-zinc-100 ${
-                thanked
-                  ? 'border-zinc-900 bg-zinc-900 text-white shadow-xs dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950'
-                  : 'border-zinc-200/90 bg-zinc-50 text-zinc-800 hover:border-zinc-400 hover:bg-zinc-100 dark:border-[#2A303E] dark:bg-[#171C25] dark:text-zinc-100 dark:hover:border-zinc-500 dark:hover:bg-[#1D232F]'
-              }`}
-            >
-              <Heart
-                className={`h-4 w-4 ${thanked ? 'fill-current' : ''}`}
-                aria-hidden="true"
-              />
-              <span>{thanked ? t.thankedLabel : t.thanksLabel}</span>
-              <span
-                data-testid="thanks-count"
-                className="font-mono-tabular font-semibold"
-              >
-                {provider.thanksCount.toLocaleString(INTL_LOCALES[locale])}
-              </span>
-            </button>
+            <div className="flex flex-wrap gap-2">
+              {[
+                { id: 'thanks', Icon: Heart, active: thanked, pending: isThanking, toggle: onToggleThanks,
+                  label: t.thanksLabel, activeLabel: t.thankedLabel, count: provider.thanksCount },
+                { id: 'beg', Icon: HandHeart, active: begged, pending: isBegging, toggle: onToggleBeg,
+                  label: t.begLabel, activeLabel: t.beggedLabel, count: provider.begCount },
+              ].map(({ id, Icon, active, pending, toggle, label, activeLabel, count }) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={toggle}
+                  disabled={pending}
+                  aria-pressed={active}
+                  className={`inline-flex items-center justify-center gap-1.5 rounded-xl border px-2.5 py-2.5 text-sm font-medium transition-colors duration-150 sm:gap-2 sm:px-4 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:focus-visible:outline-zinc-100 ${
+                    active
+                      ? 'border-zinc-900 bg-zinc-900 text-white shadow-xs dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950'
+                      : 'border-zinc-200/90 bg-zinc-50 text-zinc-800 hover:border-zinc-400 hover:bg-zinc-100 dark:border-[#2A303E] dark:bg-[#171C25] dark:text-zinc-100 dark:hover:border-zinc-500 dark:hover:bg-[#1D232F]'
+                  }`}
+                >
+                  <Icon className={`h-4 w-4 ${active && id === 'thanks' ? 'fill-current' : ''}`} aria-hidden="true" />
+                  <span className="grid">
+                    <span className="invisible col-start-1 row-start-1" aria-hidden="true">
+                      {active ? label : activeLabel}
+                    </span>
+                    <span className="col-start-1 row-start-1">{active ? activeLabel : label}</span>
+                  </span>
+                  <span data-testid={`${id}-count`} className="font-mono-tabular font-semibold">
+                    {count.toLocaleString(INTL_LOCALES[locale])}
+                  </span>
+                </button>
+              ))}
+            </div>
           </div>
 
           <div className="mt-5 border-t border-zinc-100 pt-3.5 dark:border-[#1E232E]">

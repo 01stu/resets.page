@@ -9,6 +9,7 @@ import { createLocalMonitor } from './localMonitor';
 export const BACKEND_API_ENDPOINTS = {
   snapshot: '/api/monitor/snapshot',
   thanks: (providerId: AIProviderId) => `/api/providers/${providerId}/thanks`,
+  beg: (providerId: AIProviderId) => `/api/providers/${providerId}/beg`,
   subscriptions: '/api/subscriptions',
   deleteSubscription: (id: string) => `/api/subscriptions/${encodeURIComponent(id)}`,
 } as const;
@@ -100,6 +101,8 @@ export function createMonitorApi({
           !Array.isArray(snapshot.events) || !Array.isArray(snapshot.subscriptions) ||
           !Array.isArray(snapshot.thankedProviderIds)
         ) throw new Error('Invalid monitor snapshot.');
+        snapshot.beggedProviderIds ??= [];
+        for (const provider of snapshot.providers) provider.begCount ??= 0;
         localMode = false;
         return { ...snapshot, dataSource: 'remote-api' };
       } catch {
@@ -114,6 +117,15 @@ export function createMonitorApi({
       return mutate(
         () => fetchJson(BACKEND_API_ENDPOINTS.thanks(providerId), { method: 'POST' }),
         () => local.toggleThanks(providerId),
+      );
+    },
+
+    async toggleBeg(
+      providerId: AIProviderId,
+    ): Promise<{ providerId: AIProviderId; begCount: number; begged: boolean }> {
+      return mutate(
+        () => fetchJson(BACKEND_API_ENDPOINTS.beg(providerId), { method: 'POST' }),
+        () => local.toggleBeg(providerId),
       );
     },
 

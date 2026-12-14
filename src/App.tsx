@@ -54,11 +54,13 @@ export default function App() {
   const [events, setEvents] = useState<ResetEvent[]>(initialSnapshot.events);
   const [subscriptions, setSubscriptions] = useState<AlertSubscription[]>(initialSnapshot.subscriptions);
   const [thankedIds, setThankedIds] = useState<AIProviderId[]>(initialSnapshot.thankedProviderIds);
+  const [beggedIds, setBeggedIds] = useState<AIProviderId[]>(initialSnapshot.beggedProviderIds);
   const [selectedProviderId, setSelectedProviderId] = useState<AIProviderId>('chatgpt');
   const [timeZoneMode, setTimeZoneMode] = useState<TimeZoneMode>('local');
   const [isLoading, setIsLoading] = useState(false);
   const [isSyncing, setIsSyncing] = useState(false);
   const [isThanking, setIsThanking] = useState(false);
+  const [isBegging, setIsBegging] = useState(false);
   const [demoMode, setDemoMode] = useState(true);
   const [isLocalMode, setIsLocalMode] = useState(true);
   const [codexSync, setCodexSync] = useState<MonitorSnapshot['codexSync']>();
@@ -123,6 +125,7 @@ export default function App() {
     setEvents(snapshot.events);
     setSubscriptions(snapshot.subscriptions);
     setThankedIds(snapshot.thankedProviderIds);
+    setBeggedIds(snapshot.beggedProviderIds);
     setDemoMode(snapshot.demoMode);
     setIsLocalMode(snapshot.dataSource === 'local-adapter');
     setCodexSync(snapshot.codexSync);
@@ -209,29 +212,31 @@ export default function App() {
         latestEvent: null,
       };
 
-  const handleToggleThanks = async () => {
-    if (!selectedProvider || isThanking) return;
-    setIsThanking(true);
+  const handleToggleReaction = async (action: 'thanks' | 'beg') => {
+    if (!selectedProvider || (action === 'thanks' ? isThanking : isBegging)) return;
+    const setPending = action === 'thanks' ? setIsThanking : setIsBegging;
+    setPending(true);
     try {
-      const result = await monitorApi.toggleThanks(selectedProvider.id);
+      const result = action === 'thanks'
+        ? await monitorApi.toggleThanks(selectedProvider.id)
+        : await monitorApi.toggleBeg(selectedProvider.id);
       if (monitorApi.isLocalMode()) {
         applySnapshot(monitorApi.getDemoSnapshot());
         return;
       }
-      setProviders((prev) =>
-        prev.map((p) =>
-          p.id === result.providerId ? { ...p, thanksCount: result.thanksCount } : p
-        )
-      );
-      setThankedIds((prev) =>
-        result.thanked
+      const counts = 'thanked' in result ? { thanksCount: result.thanksCount } : { begCount: result.begCount };
+      const active = 'thanked' in result ? result.thanked : result.begged;
+      const setIds = action === 'thanks' ? setThankedIds : setBeggedIds;
+      setProviders((prev) => prev.map((p) => p.id === result.providerId ? { ...p, ...counts } : p));
+      setIds((prev) =>
+        active
           ? Array.from(new Set([...prev, result.providerId]))
           : prev.filter((id) => id !== result.providerId)
       );
     } catch (err) {
       showNotice(err instanceof Error ? err.message : t.notices.loadErrorFallback);
     } finally {
-      setIsThanking(false);
+      setPending(false);
     }
   };
 
@@ -367,7 +372,10 @@ export default function App() {
                   onChangeTimeZoneMode={setTimeZoneMode}
                   thanked={thankedIds.includes(selectedProvider.id)}
                   isThanking={isThanking}
-                  onToggleThanks={handleToggleThanks}
+                  onToggleThanks={() => void handleToggleReaction('thanks')}
+                  begged={beggedIds.includes(selectedProvider.id)}
+                  isBegging={isBegging}
+                  onToggleBeg={() => void handleToggleReaction('beg')}
                   subscriptions={subscriptions}
                   onOpenSubscribeChannel={handleOpenSubscribeChannel}
                   isSyncing={isSyncing}

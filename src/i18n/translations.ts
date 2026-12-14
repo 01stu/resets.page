@@ -93,6 +93,8 @@ export interface TranslationDictionary {
     noRecordYet: string;
     thankedLabel: string;
     thanksLabel: string;
+    begLabel: string;
+    beggedLabel: string;
     plansPrefix: string;
     cadencePrefix: string;
     kpiTotalResets: string;
@@ -229,6 +231,8 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       noRecordYet: 'No reset recorded yet',
       thankedLabel: 'Thanked',
       thanksLabel: 'Thanks',
+      begLabel: 'Beg',
+      beggedLabel: 'Begged',
       plansPrefix: '',
       cadencePrefix: '',
       kpiTotalResets: 'Total Resets',
@@ -404,6 +408,8 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       noRecordYet: '暂无重置记录',
       thankedLabel: '已感谢',
       thanksLabel: '感谢',
+      begLabel: '求重置',
+      beggedLabel: '已求重置',
       plansPrefix: '',
       cadencePrefix: '',
       kpiTotalResets: '累计重置',
@@ -579,6 +585,8 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       noRecordYet: '記録なし',
       thankedLabel: '感謝済み',
       thanksLabel: 'ありがとう',
+      begLabel: 'リセット希望',
+      beggedLabel: '希望済み',
       plansPrefix: '',
       cadencePrefix: '',
       kpiTotalResets: '累計リセット',

@@ -50,6 +50,7 @@ export interface AIProvider {
   sourceTimeZoneLabel: string;
   accentHex: string;
   thanksCount: number;
+  begCount: number;
   onlineWatchers: number;
   resetCadenceHint: string;
   resetCadenceHintI18n?: LocalizedString;
@@ -117,6 +118,7 @@ export interface MonitorSnapshot {
   events: ResetEvent[];
   subscriptions: AlertSubscription[];
   thankedProviderIds: AIProviderId[];
+  beggedProviderIds: AIProviderId[];
   lastSyncedAt: string;
   dataSource: 'remote-api' | 'local-adapter';
   demoMode: boolean;

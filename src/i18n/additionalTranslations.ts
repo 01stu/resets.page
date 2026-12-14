@@ -24,6 +24,7 @@ export const NEW_TRANSLATIONS = {
       languageLabel: '介面語言', latestResetTitleSuffix: '最新重設', sourcePrefix: '來源',
       watchingText: '關注', viewOfficialSource: '官方來源', noRecordYet: '暫無重設紀錄',
       thankedLabel: '已感謝', thanksLabel: '感謝', plansPrefix: '', cadencePrefix: '',
+      begLabel: '求重置', beggedLabel: '已求重置',
       kpiTotalResets: '累計重設', kpiAvgInterval: '平均間隔', kpiLongestWait: '最長等待', daysUnit: '天',
     },
     heatmap: {
@@ -96,6 +97,7 @@ export const NEW_TRANSLATIONS = {
       languageLabel: '표시 언어', latestResetTitleSuffix: '최근 초기화', sourcePrefix: '출처',
       watchingText: '관심 사용자', viewOfficialSource: '출처', noRecordYet: '초기화 기록이 없습니다',
       thankedLabel: '감사 완료', thanksLabel: '감사', plansPrefix: '', cadencePrefix: '',
+      begLabel: '초기화 요청', beggedLabel: '요청 완료',
       kpiTotalResets: '총 초기화', kpiAvgInterval: '평균 간격', kpiLongestWait: '최장 대기', daysUnit: '일',
     },
     heatmap: {
@@ -168,6 +170,7 @@ export const NEW_TRANSLATIONS = {
       languageLabel: 'Langue de l’interface', latestResetTitleSuffix: 'Dernière réinitialisation', sourcePrefix: 'Source',
       watchingText: 'suivent', viewOfficialSource: 'Source', noRecordYet: 'Aucune réinitialisation enregistrée',
       thankedLabel: 'Remercié', thanksLabel: 'Merci', plansPrefix: '', cadencePrefix: '',
+      begLabel: 'Réclamer', beggedLabel: 'Réclamé',
       kpiTotalResets: 'Total', kpiAvgInterval: 'Intervalle moyen', kpiLongestWait: 'Attente maximale', daysUnit: 'jours',
     },
     heatmap: {
@@ -240,6 +243,7 @@ export const NEW_TRANSLATIONS = {
       languageLabel: 'Idioma de la interfaz', latestResetTitleSuffix: 'Último reinicio', sourcePrefix: 'Fuente',
       watchingText: 'siguiendo', viewOfficialSource: 'Fuente', noRecordYet: 'Aún no hay reinicios registrados',
       thankedLabel: 'Agradecido', thanksLabel: 'Gracias', plansPrefix: '', cadencePrefix: '',
+      begLabel: 'Pedir reinicio', beggedLabel: 'Solicitado',
       kpiTotalResets: 'Reinicios totales', kpiAvgInterval: 'Intervalo medio', kpiLongestWait: 'Espera máxima', daysUnit: 'días',
     },
     heatmap: {
@@ -312,6 +316,7 @@ export const NEW_TRANSLATIONS = {
       languageLabel: 'Idioma da interface', latestResetTitleSuffix: 'Última reposição', sourcePrefix: 'Fonte',
       watchingText: 'a acompanhar', viewOfficialSource: 'Fonte', noRecordYet: 'Ainda não há reposições registadas',
       thankedLabel: 'Agradecido', thanksLabel: 'Agradecer', plansPrefix: '', cadencePrefix: '',
+      begLabel: 'Pedir reset', beggedLabel: 'Solicitado',
       kpiTotalResets: 'Total de reposições', kpiAvgInterval: 'Intervalo médio', kpiLongestWait: 'Espera máxima', daysUnit: 'dias',
     },
     heatmap: {

@@ -24,6 +24,7 @@ test('network failure shows demo data and persists local interactions across rel
   assert.equal(snapshot.providers.length, 4);
   assert.equal(snapshot.events.length, 62);
   const originalCount = snapshot.providers[0].thanksCount;
+  assert.ok(snapshot.providers.every((p) => p.thanksCount === 0 && p.begCount === 0));
   await api.toggleThanks('chatgpt');
   const sub = await api.createSubscription({ channel: 'feishu', target: 'https://open.feishu.cn/open-apis/bot/v2/hook/demo', providerIds: ['claude'] });
   assert.equal(calls, 1, 'local interactions should not keep contacting a stopped backend');
@@ -35,6 +36,35 @@ test('network failure shows demo data and persists local interactions across rel
   await api.deleteSubscription(sub.id);
   assert.equal(createLocalMonitor(() => saved).getSnapshot().subscriptions.length, 0);
   assert.equal((await api.toggleThanks('chatgpt')).thanksCount, originalCount);
+});
+
+test('beg toggles persist independently when upgrading a thanks-only demo', async () => {
+  const saved = storage();
+  const demo = createLocalMonitor(() => saved);
+  const liked = demo.toggleThanks('chatgpt');
+  const key = 'ai_resets_monitor_state_v3';
+  const previous = JSON.parse(saved.getItem(key)!);
+  delete previous.beggedProviderIds;
+  for (const provider of previous.providers) {
+    provider.thanksCount += 10000;
+    delete provider.begCount;
+  }
+  saved.setItem(key, JSON.stringify(previous));
+
+  const api = createMonitorApi({ local: createLocalMonitor(() => saved) });
+  assert.equal(api.getDemoSnapshot().providers[0].begCount, 0);
+  assert.deepEqual(await api.toggleBeg('chatgpt'), { providerId: 'chatgpt', begCount: 1, begged: true });
+  const reload = createLocalMonitor(() => saved);
+  const snapshot = reload.getSnapshot();
+  assert.deepEqual(snapshot.beggedProviderIds, ['chatgpt']);
+  assert.deepEqual(snapshot.thankedProviderIds, ['chatgpt']);
+  assert.equal(snapshot.providers[0].thanksCount, liked.thanksCount);
+  assert.equal(snapshot.providers[0].thanksCount, 1);
+  assert.equal(snapshot.providers[1].thanksCount, 0);
+  assert.equal(snapshot.providers[0].begCount, 1);
+  assert.equal(snapshot.providers[1].begCount, 0);
+  assert.deepEqual(reload.toggleBeg('chatgpt'), { providerId: 'chatgpt', begCount: 0, begged: false });
+  assert.deepEqual(reload.getSnapshot().beggedProviderIds, []);
 });
 
 test('server errors, missing API routes, HTML and malformed snapshots fall back to demo', async () => {

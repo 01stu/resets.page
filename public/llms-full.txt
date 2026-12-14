@@ -32,6 +32,7 @@ Resets.Page (https://resets.page) is a minimalist, multilingual web dashboard (E
 ## Reserved Backend REST & WebSocket Contract
 - `GET /api/monitor/snapshot` — Full snapshot of providers, reset events, and active subscriptions
 - `POST /api/providers/:id/thanks` — Toggle community thanks counter for a provider
+- `POST /api/providers/:id/beg` — Toggle a visitor's request for a reset and return the provider's request count
 - `GET /api/subscriptions` / `POST /api/subscriptions` / `DELETE /api/subscriptions/:id` — Manage multi-channel alert subscriptions
 - `WS /api/ws/resets` — Live push stream for reset events
 

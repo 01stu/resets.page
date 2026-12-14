@@ -41,7 +41,8 @@ export const INITIAL_PROVIDERS: AIProvider[] = [
     sourceTimeZone: 'America/Los_Angeles',
     sourceTimeZoneLabel: 'PST',
     accentHex: '#EA580C',
-    thanksCount: 20517,
+    thanksCount: 0,
+    begCount: 0,
     onlineWatchers: 341,
     resetCadenceHint: 'Weekly cycle / Early resets during peak capacity events',
     resetCadenceHintI18n: {
@@ -77,7 +78,8 @@ export const INITIAL_PROVIDERS: AIProvider[] = [
     sourceTimeZone: 'America/Los_Angeles',
     sourceTimeZoneLabel: 'PST',
     accentHex: '#C2410C',
-    thanksCount: 12840,
+    thanksCount: 0,
+    begCount: 0,
     onlineWatchers: 268,
     resetCadenceHint: '5-hour rolling window + Weekly quota rollover',
     resetCadenceHintI18n: {
@@ -113,7 +115,8 @@ export const INITIAL_PROVIDERS: AIProvider[] = [
     sourceTimeZone: 'America/Los_Angeles',
     sourceTimeZoneLabel: 'PST',
     accentHex: '#2563EB',
-    thanksCount: 9412,
+    thanksCount: 0,
+    begCount: 0,
     onlineWatchers: 194,
     resetCadenceHint: 'Midnight Pacific Time / Model launch refreshes',
     resetCadenceHintI18n: {
@@ -149,7 +152,8 @@ export const INITIAL_PROVIDERS: AIProvider[] = [
     sourceTimeZone: 'America/Los_Angeles',
     sourceTimeZoneLabel: 'PST',
     accentHex: '#18181B',
-    thanksCount: 7845,
+    thanksCount: 0,
+    begCount: 0,
     onlineWatchers: 186,
     resetCadenceHint: '2-hour rolling window + Daily DeepSearch reset',
     resetCadenceHintI18n: {
