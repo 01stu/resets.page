@@ -1,5 +1,5 @@
 import { DATA_LABELS } from '../i18n/dataLabels';
-import { INTL_LOCALES } from '../i18n/translations';
+import { INTL_LOCALES, pickLocalized } from '../i18n/translations';
 import type { AIProviderId, Locale, ResetAnnouncement, ResetMonitorSync } from '../types/monitor';
 import { ResetTypeBadge } from './ResetTypeBadge';
 
@@ -66,7 +66,9 @@ export function ResetMonitorPanel({ status, announcements, providerId, locale, n
             <span>{item.product} · {item.status === 'scheduled' ? t.scheduled : t.progress}</span>
             {item.resetType && <ResetTypeBadge type={item.resetType} locale={locale} />}
           </p>
-          <p className="whitespace-pre-wrap break-words">{locale === 'zh' ? item.summary : item.text}</p>
+          <p className="whitespace-pre-wrap break-words">
+            {pickLocalized(locale === 'zh' ? item.summary : item.text, item.textI18n, locale)}
+          </p>
           <p><time dateTime={item.announcedAt}>{timestamp(item.announcedAt)}</time> · {item.sourceHandle}</p>
           <p>{nowMs - Date.parse(item.announcedAt) > 86_400_000 ? t.old : t.pending}</p>
           <a href={item.sourceUrl} target="_blank" rel="noreferrer" className="inline-block underline">{labels.sourcePost}</a>

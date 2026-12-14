@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { INITIAL_PROVIDERS } from '../data/seedProviders';
 import { EventHistoryTable } from './EventHistoryTable';
 import { ResetHeatmap } from './ResetHeatmap';
+import { ResetMonitorPanel } from './ResetMonitorPanel';
 import type { AIProvider, AIProviderId, ResetEvent } from '../types/monitor';
 
 const nowMs = Date.parse('2026-12-14T06:00:00Z');
@@ -39,4 +40,23 @@ test('heatmap renders a mixed day, accessible counts and both type badges', () =
   assert.match(html, /data-reset-type="regular"/);
   assert.match(html, /data-reset-type="banked"/);
   assert.match(html, /两种都有/);
+});
+
+test('translated tweet body follows page language in history and planned announcements', () => {
+  const translated = { ...events[1], noteI18n: { en: events[1].note, zh: '已发放手动重置机会。',
+    ja: '手動リセット枠を付与しました。', fr: 'Un droit de réinitialisation manuelle a été attribué.' } };
+  const history = renderToStaticMarkup(createElement(EventHistoryTable,
+    { ...props, locale: 'fr', allEvents: [translated] }));
+  assert.match(history, /Un droit de réinitialisation manuelle a été attribué/);
+  const panel = renderToStaticMarkup(createElement(ResetMonitorPanel, {
+    locale: 'ja', providerId: 'gemini', nowMs,
+    status: { source: 'x-llm', captureEnabled: true, analysisEnabled: true, analysisBacklog: 0,
+      analysisReason: null, analysisFailed: false, lastAnalysisAt: null, accounts: [] },
+    announcements: [{ id: 'future', providerId: 'gemini', product: 'Gemini', resetType: 'banked',
+      status: 'scheduled', announcedAt: new Date(nowMs).toISOString(), text: 'English source',
+      textI18n: { en: 'English source', zh: '明天发放机会。', ja: '明日リセット枠を付与します。' },
+      summary: '计划发放', sourceHandle: '@test', sourceUrl: 'https://x.com/test/status/1' }],
+  }));
+  assert.match(panel, /明日リセット枠を付与します。/);
+  assert.doesNotMatch(panel, /English source/);
 });

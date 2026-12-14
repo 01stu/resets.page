@@ -133,6 +133,7 @@ export interface ResetAnnouncement {
   status: 'scheduled' | 'in_progress';
   announcedAt: string;
   text: string;
+  textI18n?: LocalizedString;
   summary: string;
   sourceUrl: string;
   sourceHandle: string;
