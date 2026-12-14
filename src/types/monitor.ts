@@ -70,7 +70,9 @@ export interface HeatmapDayCell {
   date: Date;
   dayOfWeek: number; // 0 = Sun .. 6 = Sat
   events: ResetEvent[];
-  primaryType: ResetType | 'none';
+  primaryType: ResetType | 'mixed' | 'none';
+  regularCount: number;
+  bankedCount: number;
   count: number;
   isFuture: boolean;
 }
@@ -127,6 +129,7 @@ export interface ResetAnnouncement {
   id: string;
   providerId: AIProviderId;
   product: string;
+  resetType?: ResetType;
   status: 'scheduled' | 'in_progress';
   announcedAt: string;
   text: string;

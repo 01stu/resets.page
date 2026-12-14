@@ -18,9 +18,9 @@ React + TypeScript frontend.
 
 - **Platform overview:** switch between Codex, Claude, Gemini, and Grok to explore
   the latest event, reset counts, average intervals, and longest waits.
-- **26-week heatmap:** browse reset activity for one platform or all platforms,
-  and select a day to inspect its records.
-- **Searchable history:** filter records by platform and search event details.
+- **26-week heatmap:** immediate resets appear in orange, Banked Resets in purple,
+  and mixed days in both colors. Select a day to inspect records and their type labels.
+- **Searchable history:** filter records by platform and reset type and search event details.
 - **Time zones:** display event timestamps in your local time or the source's
   time zone.
 - **Browser alerts:** subscribe to new real reset records through Web Push when

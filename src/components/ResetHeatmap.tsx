@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react';
 import { TRANSLATIONS, pickLocalized } from '../i18n/translations';
+import { RESET_TYPE_LABELS } from '../i18n/resetTypes';
+import { ResetTypeBadge } from './ResetTypeBadge';
 import type {
   AIProvider,
   AIProviderId,
@@ -32,6 +34,7 @@ export function ResetHeatmap({
   nowMs,
 }: ResetHeatmapProps) {
   const t = TRANSLATIONS[locale].heatmap;
+  const typeLabels = RESET_TYPE_LABELS[locale];
   const [scope, setScope] = useState<'current' | 'all'>('current');
   const [selectedCellKey, setSelectedCellKey] = useState<string | null>(null);
   const [hoveredCellKey, setHoveredCellKey] = useState<string | null>(null);
@@ -86,6 +89,12 @@ export function ResetHeatmap({
       return `bg-zinc-50/80 dark:bg-[#0D1016] border-transparent cursor-default ${ring}`;
     }
     if (cell.count > 0) {
+      if (cell.primaryType === 'mixed') {
+        return `bg-[linear-gradient(135deg,#EA580C_50%,#8B5CF6_50%)] border-violet-500/40 hover:opacity-90 cursor-pointer ${ring}`;
+      }
+      if (cell.primaryType === 'banked') {
+        return `bg-violet-500 border-violet-600/40 hover:opacity-90 dark:bg-violet-400 dark:border-violet-300/50 cursor-pointer ${ring}`;
+      }
       return `bg-[#EA580C] border-[#C2410C]/40 hover:opacity-90 dark:bg-[#F97316] dark:border-[#FB923C]/50 cursor-pointer ${ring}`;
     }
     return `bg-zinc-100 border-zinc-200/80 hover:border-zinc-400 dark:bg-[#181D27] dark:border-[#242B39] dark:hover:border-zinc-500 cursor-pointer ${ring}`;
@@ -98,13 +107,21 @@ export function ResetHeatmap({
           <h2 className="text-base font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
             {scope === 'all' ? t.headingAll : `${selectedProvider.name} ${t.headingSuffix}`}
           </h2>
-          <div className="flex items-center gap-3.5 text-xs text-zinc-600 dark:text-zinc-400">
+          <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-xs text-zinc-600 dark:text-zinc-400">
             <span className="inline-flex items-center gap-1.5">
               <span
                 className="h-2.5 w-2.5 rounded-[3px] bg-[#EA580C] dark:bg-[#F97316]"
                 aria-hidden="true"
               />
-              {t.legendReset}
+              {typeLabels.regular}
+            </span>
+            <span className="inline-flex items-center gap-1.5" title={typeLabels.bankedHint}>
+              <span className="h-2.5 w-2.5 rounded-[3px] bg-violet-500 dark:bg-violet-400" aria-hidden="true" />
+              {typeLabels.banked}
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-[3px] bg-[linear-gradient(135deg,#EA580C_50%,#8B5CF6_50%)]" aria-hidden="true" />
+              {typeLabels.mixed}
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span
@@ -182,7 +199,9 @@ export function ResetHeatmap({
                     <div key={weekIdx} className="grid grid-rows-[repeat(7,14px)] gap-1">
                       {week.map((cell) => {
                         const isSelected = selectedCellKey === cell.dateKey;
-                        const statusLabel = cell.count > 0 ? t.legendReset : t.legendNone;
+                        const statusLabel = cell.count > 0
+                          ? `${typeLabels.regular}: ${cell.regularCount}, ${typeLabels.banked}: ${cell.bankedCount}`
+                          : t.legendNone;
                         const dateLabel = formatFullDateLabel(cell.date, locale);
                         const ariaLabel = cell.isFuture
                           ? `${dateLabel} (${t.futureLabel})`
@@ -196,6 +215,8 @@ export function ResetHeatmap({
                             type="button"
                             disabled={cell.isFuture}
                             aria-label={ariaLabel}
+                            title={ariaLabel}
+                            data-reset-type={cell.primaryType}
                             aria-pressed={isSelected}
                             onMouseEnter={() => !cell.isFuture && setHoveredCellKey(cell.dateKey)}
                             onMouseLeave={() => setHoveredCellKey(null)}
@@ -255,6 +276,7 @@ export function ResetHeatmap({
                             <span className="font-medium text-zinc-900 dark:text-zinc-100">
                               {p?.name ?? ev.providerId}
                             </span>
+                            <ResetTypeBadge type={ev.type} locale={locale} />
                             <span className="font-mono-tabular text-[11px] text-zinc-400 dark:text-zinc-500">
                               {formattedTime}
                             </span>

@@ -13,6 +13,7 @@ import { DEFAULT_LOCALE, INTL_LOCALES, LOCALE_OPTIONS, TRANSLATIONS, pickLocaliz
 import { BROWSER_PUSH_TEXT } from '../i18n/browserPush';
 import { DATA_LABELS } from '../i18n/dataLabels';
 import { FORMATTING_TEXT } from '../i18n/formatting';
+import { RESET_TYPE_LABELS } from '../i18n/resetTypes';
 import { INITIAL_PROVIDERS, generateSeedEvents } from '../data/seedProviders';
 import type { ResetEvent } from '../types/monitor';
 
@@ -213,6 +214,28 @@ test('buildHeatmapGrid produces 26 weeks x 7 days with English month labels by d
 
   const zhGrid = buildHeatmapGrid(SAMPLE_EVENTS, NOW, 26, 'zh');
   assert.ok(zhGrid.monthLabels.some((m) => m.label === '12月'));
+});
+
+test('heatmap preserves immediate, banked and mixed days and counts both types in totals', () => {
+  const mixed: ResetEvent[] = [...SAMPLE_EVENTS, {
+    ...SAMPLE_EVENTS[2], id: 'banked-same-day', type: 'banked',
+  }];
+  const grid = buildHeatmapGrid(mixed, NOW, 26);
+  const cells = grid.weeks.flat();
+  const both = cells.find((cell) => cell.events.some((event) => event.id === 'banked-same-day'))!;
+  assert.equal(both.primaryType, 'mixed');
+  assert.equal(both.regularCount, 1);
+  assert.equal(both.bankedCount, 1);
+  assert.equal(both.count, 2);
+  assert.equal(cells.find((cell) => cell.events.some((event) => event.id === 'e1'))?.primaryType, 'regular');
+  assert.equal(cells.find((cell) => cell.events.some((event) => event.id === 'e2'))?.primaryType, 'banked');
+  assert.equal(grid.totalEventsInRange, 4);
+  assert.equal(computeProviderStats(mixed, NOW).totalResets, 4);
+  assert.deepEqual(filterResetEvents(mixed, { providerId: 'all', type: 'banked', query: '' })
+    .map((event) => event.id), ['banked-same-day', 'e2']);
+  for (const { id: locale } of LOCALE_OPTIONS) {
+    for (const text of Object.values(RESET_TYPE_LABELS[locale])) assert.ok(text.length > 0);
+  }
 });
 
 test('validateSubscriptionInput enforces channel-specific formats in English and Chinese', () => {

@@ -1,6 +1,7 @@
 import { DATA_LABELS } from '../i18n/dataLabels';
 import { INTL_LOCALES } from '../i18n/translations';
 import type { AIProviderId, Locale, ResetAnnouncement, ResetMonitorSync } from '../types/monitor';
+import { ResetTypeBadge } from './ResetTypeBadge';
 
 const COPY = {
   en: { title: 'X announcements', method: 'Posts checked by AI; follow the source for scope and details.',
@@ -61,7 +62,10 @@ export function ResetMonitorPanel({ status, announcements, providerId, locale, n
       {status.analysisBacklog > 0 && <p role="status">{t.queue}: {status.analysisBacklog}</p>}
       {pending.map((item) => (
         <div key={item.id} className="space-y-1 border-t border-zinc-100 pt-3 dark:border-zinc-800">
-          <p className="font-medium text-zinc-900 dark:text-zinc-100">{item.product} · {item.status === 'scheduled' ? t.scheduled : t.progress}</p>
+          <p className="flex flex-wrap items-center gap-2 font-medium text-zinc-900 dark:text-zinc-100">
+            <span>{item.product} · {item.status === 'scheduled' ? t.scheduled : t.progress}</span>
+            {item.resetType && <ResetTypeBadge type={item.resetType} locale={locale} />}
+          </p>
           <p className="whitespace-pre-wrap break-words">{locale === 'zh' ? item.summary : item.text}</p>
           <p><time dateTime={item.announcedAt}>{timestamp(item.announcedAt)}</time> · {item.sourceHandle}</p>
           <p>{nowMs - Date.parse(item.announcedAt) > 86_400_000 ? t.old : t.pending}</p>

@@ -1,0 +1,42 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { INITIAL_PROVIDERS } from '../data/seedProviders';
+import { EventHistoryTable } from './EventHistoryTable';
+import { ResetHeatmap } from './ResetHeatmap';
+import type { AIProvider, AIProviderId, ResetEvent } from '../types/monitor';
+
+const nowMs = Date.parse('2026-12-14T06:00:00Z');
+const providersById = Object.fromEntries(
+  INITIAL_PROVIDERS.map((provider) => [provider.id, provider]),
+) as Record<AIProviderId, AIProvider>;
+const events: ResetEvent[] = [
+  { id: 'immediate', providerId: 'gemini', timestamp: '2026-12-06T04:00:00Z', type: 'regular',
+    title: 'Quota reset', note: 'Usage cleared', sourceHandle: '@_mohansolo', affectedPlans: [] },
+  { id: 'banked', providerId: 'gemini', timestamp: '2026-12-06T05:00:00Z', type: 'banked',
+    title: 'Manual reset opportunity issued', note: 'Choose when to use it', sourceHandle: '@_mohansolo', affectedPlans: [] },
+];
+const props = { locale: 'zh' as const, selectedProvider: providersById.gemini, providersById,
+  allEvents: events, timeZoneMode: 'local' as const, nowMs };
+
+test('history renders both reset type badges and a type filter with manual credit meaning', () => {
+  const html = renderToStaticMarkup(createElement(EventHistoryTable, props));
+  assert.match(html, /data-reset-type="regular"/);
+  assert.match(html, /data-reset-type="banked"/);
+  assert.match(html, /aria-label="重置类型"/);
+  assert.match(html, /立即重置/);
+  assert.match(html, /Banked Reset/);
+  assert.match(html, /发放时即计入 reset/);
+  assert.match(html, /Manual reset opportunity issued/);
+});
+
+test('heatmap renders a mixed day, accessible counts and both type badges', () => {
+  const html = renderToStaticMarkup(createElement(ResetHeatmap, props));
+  assert.match(html, /data-reset-type="mixed"/);
+  assert.match(html, /linear-gradient/);
+  assert.match(html, /立即重置: 1, Banked Reset: 1/);
+  assert.match(html, /data-reset-type="regular"/);
+  assert.match(html, /data-reset-type="banked"/);
+  assert.match(html, /两种都有/);
+});

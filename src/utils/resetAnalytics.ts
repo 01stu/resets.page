@@ -232,12 +232,10 @@ export function buildHeatmapGrid(
 
       totalEventsInRange += dayEvents.length;
 
-      let primaryType: ResetType | 'none' = 'none';
-      if (dayEvents.some((ev) => ev.type === 'regular')) {
-        primaryType = 'regular';
-      } else if (dayEvents.length > 0) {
-        primaryType = 'banked';
-      }
+      const regularCount = dayEvents.filter((event) => event.type === 'regular').length;
+      const bankedCount = dayEvents.filter((event) => event.type === 'banked').length;
+      const primaryType = regularCount && bankedCount ? 'mixed'
+        : regularCount ? 'regular' : bankedCount ? 'banked' : 'none';
 
       weekDays.push({
         dateKey,
@@ -245,6 +243,8 @@ export function buildHeatmapGrid(
         dayOfWeek: d,
         events: dayEvents,
         primaryType,
+        regularCount,
+        bankedCount,
         count: dayEvents.length,
         isFuture,
       });

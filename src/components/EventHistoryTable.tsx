@@ -6,6 +6,7 @@ import type {
   AIProviderId,
   Locale,
   ResetEvent,
+  ResetType,
   TimeZoneMode,
 } from '../types/monitor';
 import {
@@ -16,6 +17,8 @@ import {
 import { ProviderIcon } from './ProviderIcons';
 import { ProviderDataBadge } from './ProviderDataBadge';
 import { DATA_LABELS } from '../i18n/dataLabels';
+import { RESET_TYPE_LABELS } from '../i18n/resetTypes';
+import { ResetTypeBadge } from './ResetTypeBadge';
 
 interface EventHistoryTableProps {
   locale: Locale;
@@ -37,15 +40,18 @@ export function EventHistoryTable({
   const t = TRANSLATIONS[locale].history;
   const [scope, setScope] = useState<'current' | 'all'>('all');
   const [query, setQuery] = useState('');
+  const [resetType, setResetType] = useState<ResetType | 'all'>('all');
+  const typeLabels = RESET_TYPE_LABELS[locale];
   const [showAllRows, setShowAllRows] = useState(false);
 
   const filteredEvents = useMemo(
     () =>
       filterResetEvents(allEvents, {
         providerId: scope === 'all' ? 'all' : selectedProvider.id,
+        type: resetType,
         query,
       }),
-    [allEvents, scope, selectedProvider.id, query]
+    [allEvents, scope, selectedProvider.id, query, resetType]
   );
 
   const visibleEvents = showAllRows ? filteredEvents : filteredEvents.slice(0, 10);
@@ -53,6 +59,7 @@ export function EventHistoryTable({
   const handleClearFilters = () => {
     setScope('all');
     setQuery('');
+    setResetType('all');
   };
 
   return (
@@ -101,6 +108,20 @@ export function EventHistoryTable({
               {selectedProvider.name}
             </button>
           </div>
+
+          <select
+            aria-label={typeLabels.filter}
+            value={resetType}
+            onChange={(event) => {
+              setResetType(event.target.value as ResetType | 'all');
+              setShowAllRows(false);
+            }}
+            className="max-w-full rounded-lg border border-zinc-200/90 bg-white px-2 py-1.5 text-xs text-zinc-700 dark:border-[#242936] dark:bg-[#11141A] dark:text-zinc-300"
+          >
+            <option value="all">{typeLabels.all}</option>
+            <option value="regular">{typeLabels.regular}</option>
+            <option value="banked">{typeLabels.banked}</option>
+          </select>
 
           <div className="relative flex-1 sm:w-56 sm:flex-none">
             <Search
@@ -191,10 +212,11 @@ export function EventHistoryTable({
                         </td>
                         <td className="px-4 py-2.5 align-middle">
                           <div
-                            className="font-medium text-zinc-900 dark:text-zinc-100"
+                            className="flex flex-wrap items-center gap-2 font-medium text-zinc-900 dark:text-zinc-100"
                             title={eventNote}
                           >
-                            {eventTitle}
+                            <span>{eventTitle}</span>
+                            <ResetTypeBadge type={event.type} locale={locale} />
                           </div>
                           {event.sourceType && (
                             <>
