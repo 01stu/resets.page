@@ -19,7 +19,7 @@ export const DATA_LABELS = {
     sourcePost: 'View announcement', observed: 'Community observation',
   },
   zh: {
-    demo: '演示', pending: '暂无完成公告',
+    demo: '演示', pending: '暂无重置公告',
     syncStatus: '同步状态',
     stale: '同步延迟，仍展示已保存的记录。',
     importing: '历史记录导入中，当前展示已保存的部分。',
@@ -30,7 +30,7 @@ export const DATA_LABELS = {
     sourcePost: '查看原文', observed: '社区观察',
   },
   ja: {
-    demo: 'デモ', pending: '完了発表待ち',
+    demo: 'デモ', pending: 'リセット発表待ち',
     syncStatus: '同期状況',
     stale: '同期が遅れています。保存済みの記録を表示しています。',
     importing: '履歴を取込中です。保存できた記録を表示しています。',
@@ -41,14 +41,14 @@ export const DATA_LABELS = {
     sourcePost: '原文を見る', observed: 'コミュニティの観測',
   },
   'zh-TW': {
-    demo: '示範', pending: '暫無完成公告', syncStatus: '同步狀態',
+    demo: '示範', pending: '暫無重設公告', syncStatus: '同步狀態',
     stale: '同步延遲，仍顯示已儲存的紀錄。', importing: '正在匯入歷史紀錄，目前顯示已儲存的部分。',
     failed: '同步失敗，仍顯示已儲存的紀錄。', retry: '下次重試',
     scheduled: '已公告 · 等待執行確認', scheduledFor: '公告預定時間', scheduledNote: '超過預定時間不代表重設已完成。',
     watch: '預測資訊 · 非 OpenAI 官方承諾', expires: '有效期限', sourcePost: '查看原文', observed: '社群觀察',
   },
   ko: {
-    demo: '데모', pending: '완료 발표 대기', syncStatus: '동기화 상태',
+    demo: '데모', pending: '초기화 발표 대기', syncStatus: '동기화 상태',
     stale: '동기화가 지연되어 저장된 기록을 표시합니다.', importing: '기록을 가져오는 중입니다. 저장된 기록을 표시합니다.',
     failed: '동기화에 실패하여 저장된 기록을 표시합니다.', retry: '다음 재시도',
     scheduled: '발표됨 · 실행 확인 대기', scheduledFor: '발표된 예정 시간', scheduledNote: '예정 시간이 지나도 완료된 것은 아닙니다.',

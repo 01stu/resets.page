@@ -33,6 +33,7 @@ export interface ResetEvent {
   sourceType?: 'x_post' | 'observed';
   affectedPlans: string[];
   classification?: 'llm';
+  executionStatus?: 'completed' | 'in_progress';
   notificationEligible?: boolean;
 }
 
