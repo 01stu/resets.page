@@ -18,15 +18,15 @@ export const RESET_TYPE_LABELS: Record<Locale, ResetTypeLabels> = {
     mixed: 'Both types', filter: 'Reset type', all: 'All reset types',
   },
   zh: {
-    regular: '立即重置', banked: 'Banked Reset',
+    regular: '立即重置', banked: '手动重置',
     regularHint: '平台直接重置用量，无需用户主动使用重置机会。',
-    bankedHint: '手动重置机会：发放时即计入 reset，由用户选择何时使用。',
+    bankedHint: '获得一次可自行选择时间使用的额度重置机会。',
     mixed: '两种都有', filter: '重置类型', all: '全部重置类型',
   },
   'zh-TW': {
-    regular: '立即重設', banked: 'Banked Reset',
+    regular: '立即重設', banked: '手動重設',
     regularHint: '平台直接重設用量，無需使用者主動使用重設機會。',
-    bankedHint: '手動重設機會：發放時即計入 reset，由使用者選擇何時使用。',
+    bankedHint: '獲得一次可自行選擇時間使用的額度重設機會。',
     mixed: '兩種皆有', filter: '重設類型', all: '全部重設類型',
   },
   ja: {

@@ -27,8 +27,9 @@ test('history renders both reset type badges and a type filter with manual credi
   assert.match(html, /data-reset-type="banked"/);
   assert.match(html, /aria-label="重置类型"/);
   assert.match(html, /立即重置/);
-  assert.match(html, /Banked Reset/);
-  assert.match(html, /发放时即计入 reset/);
+  assert.match(html, /<option value="banked">手动重置<\/option>/);
+  assert.match(html, /title="获得一次可自行选择时间使用的额度重置机会。"/);
+  assert.doesNotMatch(html, /Banked Reset/);
   assert.match(html, /Manual reset opportunity issued/);
 });
 
@@ -36,7 +37,7 @@ test('heatmap renders a mixed day, accessible counts and both type badges', () =
   const html = renderToStaticMarkup(createElement(ResetHeatmap, props));
   assert.match(html, /data-reset-type="mixed"/);
   assert.match(html, /linear-gradient/);
-  assert.match(html, /立即重置: 1, Banked Reset: 1/);
+  assert.match(html, /立即重置: 1, 手动重置: 1/);
   assert.match(html, /data-reset-type="regular"/);
   assert.match(html, /data-reset-type="banked"/);
   assert.match(html, /两种都有/);
@@ -51,7 +52,7 @@ test('capture delay follows the server, independent of time spent on the page or
         accounts: [{ providerId: 'gemini', username: 'test', lastSuccessAt: new Date(nowMs).toISOString(),
           stale, error: null, nextRetryAt: null }] },
     }));
-  assert.doesNotMatch(render(false, 240_000), /同步延迟/);
+  assert.equal(render(false, 240_000), '', 'hide the panel when there are no announcements or warnings');
   assert.match(render(true, 0), /同步延迟/);
   assert.doesNotMatch(render(true, 240_000, false), /同步延迟/);
 });
