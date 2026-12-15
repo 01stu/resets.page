@@ -7,6 +7,7 @@ export type ResetType = 'regular' | 'banked';
 export type TimeZoneMode = 'local' | 'source';
 
 export type NotificationChannel = 'browser' | 'telegram' | 'feishu' | 'dingtalk' | 'slack';
+export type SubscriptionOption = NotificationChannel | 'qq';
 
 export interface LocalizedString {
   en: string;

@@ -21,9 +21,9 @@ import type {
   CreateSubscriptionPayload,
   Locale,
   MonitorSnapshot,
-  NotificationChannel,
   ProviderStats,
   ResetEvent,
+  SubscriptionOption,
   TimeZoneMode,
 } from './types/monitor';
 import { computeProviderStats } from './utils/resetAnalytics';
@@ -74,8 +74,7 @@ export default function App() {
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
   const [notice, setNotice] = useState<string | null>(null);
 
-  const [subModalOpen, setSubModalOpen] = useState(false);
-  const [subModalChannel, setSubModalChannel] = useState<NotificationChannel>('browser');
+  const [subModalChannel, setSubModalChannel] = useState<SubscriptionOption | null>(null);
 
   const [isDark, setIsDark] = useState<boolean>(() => {
     try {
@@ -292,11 +291,6 @@ export default function App() {
     showNotice(t.notices.unsubscribed);
   };
 
-  const handleOpenSubscribeChannel = (channel: NotificationChannel) => {
-    setSubModalChannel(channel);
-    setSubModalOpen(true);
-  };
-
   const handleRefreshSync = async () => {
     const remote = await loadSnapshot();
     showNotice(remote ? t.notices.synced : t.notices.localDemoNotice);
@@ -311,7 +305,7 @@ export default function App() {
         onChangeLocale={handleChangeLocale}
         isDark={isDark}
         onSetTheme={setIsDark}
-        onOpenSubscriptions={() => handleOpenSubscribeChannel('browser')}
+        onOpenSubscriptions={() => setSubModalChannel('browser')}
       />
 
       <main id="main-content" className="mx-auto max-w-6xl space-y-10 px-4 py-8 sm:px-6 lg:px-8">
@@ -397,7 +391,7 @@ export default function App() {
                   isBegging={isBegging}
                   onToggleBeg={() => void handleToggleReaction('beg')}
                   subscriptions={subscriptions}
-                  onOpenSubscribeChannel={handleOpenSubscribeChannel}
+                  onOpenSubscribeChannel={setSubModalChannel}
                   isSyncing={isSyncing}
                   onRefreshSync={() => void handleRefreshSync()}
                   nowMs={nowMs}
@@ -444,7 +438,8 @@ export default function App() {
               <button
                 key={channel}
                 type="button"
-                onClick={() => handleOpenSubscribeChannel(channel)}
+                aria-haspopup="dialog"
+                onClick={() => setSubModalChannel(channel)}
                 className="transition-colors hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer"
               >
                 {t.hero.channels[channel]}
@@ -454,17 +449,19 @@ export default function App() {
         </div>
       </footer>
 
-      <SubscriptionModal
-        locale={locale}
-        isOpen={subModalOpen}
-        initialChannel={subModalChannel}
-        providers={providers}
-        subscriptions={subscriptions}
-        onClose={() => setSubModalOpen(false)}
-        onCreateSubscription={handleCreateSubscription}
-        onDeleteSubscription={handleDeleteSubscription}
-        onTestBrowserPush={() => monitorApi.sendTestPush().then(() => {})}
-      />
+      {subModalChannel && (
+        <SubscriptionModal
+          locale={locale}
+          channel={subModalChannel}
+          onChangeChannel={setSubModalChannel}
+          providers={providers}
+          subscriptions={subscriptions}
+          onClose={() => setSubModalChannel(null)}
+          onCreateSubscription={handleCreateSubscription}
+          onDeleteSubscription={handleDeleteSubscription}
+          onTestBrowserPush={() => monitorApi.sendTestPush().then(() => {})}
+        />
+      )}
     </div>
   );
 }

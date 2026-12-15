@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Bell, Hash, MessageSquare, Send, Trash2, X } from 'lucide-react';
+import { Trash2, X } from 'lucide-react';
+import { CHANNEL_BUTTONS } from './subscriptionChannels';
 import { TRANSLATIONS } from '../i18n/translations';
 import type {
   AIProvider,
@@ -7,7 +8,7 @@ import type {
   AlertSubscription,
   CreateSubscriptionPayload,
   Locale,
-  NotificationChannel,
+  SubscriptionOption,
 } from '../types/monitor';
 import { validateSubscriptionInput } from '../utils/resetAnalytics';
 import { BROWSER_PUSH_TEXT } from '../i18n/browserPush';
@@ -15,8 +16,8 @@ import { browserPushPermission } from '../services/browserPush';
 
 interface SubscriptionModalProps {
   locale: Locale;
-  isOpen: boolean;
-  initialChannel: NotificationChannel;
+  channel: SubscriptionOption;
+  onChangeChannel: (channel: SubscriptionOption) => void;
   providers: AIProvider[];
   subscriptions: AlertSubscription[];
   onClose: () => void;
@@ -25,62 +26,87 @@ interface SubscriptionModalProps {
   onTestBrowserPush: () => Promise<void>;
 }
 
-const CHANNEL_ICONS: Record<NotificationChannel, typeof Bell> = {
-  browser: Bell,
-  telegram: Send,
-  feishu: Send,
-  dingtalk: MessageSquare,
-  slack: Hash,
-};
+export function SubscriptionModal(props: SubscriptionModalProps) {
+  const { locale, channel, onClose } = props;
+  const { hero, subModal: t } = TRANSLATIONS[locale];
+  const hasForm = channel === 'browser' || channel === 'telegram';
 
-const CHANNEL_ORDER: NotificationChannel[] = ['browser', 'telegram', 'feishu', 'dingtalk', 'slack'];
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [onClose]);
 
-export function SubscriptionModal({
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/50 p-4 backdrop-blur-xs dark:bg-black/70"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="subscription-modal-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className={`max-h-[calc(100dvh-2rem)] w-full ${hasForm ? 'max-w-xl' : 'max-w-xs'} overflow-y-auto rounded-2xl border border-zinc-200 bg-white shadow-xl dark:border-[#242936] dark:bg-[#11141A] dark:shadow-[0_24px_60px_-16px_rgba(0,0,0,0.85)]`}>
+        <div className="flex items-center justify-between border-b border-zinc-100 px-6 py-4 dark:border-[#1E232E]">
+          <div>
+            <h2
+              id="subscription-modal-title"
+              className="text-base font-semibold text-zinc-950 dark:text-zinc-50"
+            >
+              {hasForm ? t.title : hero.channels[channel]}
+            </h2>
+            {hasForm && <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">{t.subtitle}</p>}
+          </div>
+          <button
+            type="button"
+            autoFocus
+            onClick={onClose}
+            aria-label={t.closeLabel}
+            className="rounded-lg p-1.5 text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-[#1A202B] dark:hover:text-zinc-200 cursor-pointer"
+          >
+            <X className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
+        {hasForm ? (
+          <SubscriptionForm key={channel} {...props} channel={channel} />
+        ) : (
+          <p className="px-6 py-6 text-center text-sm text-zinc-700 dark:text-zinc-300">
+            {channel === 'qq' ? (
+              <>{t.groupNumber} <strong className="select-all font-mono-tabular text-lg text-zinc-950 dark:text-zinc-50">76342621</strong></>
+            ) : t.comingSoon}
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function SubscriptionForm({
   locale,
-  isOpen,
-  initialChannel,
+  channel,
+  onChangeChannel,
   providers,
   subscriptions,
   onClose,
   onCreateSubscription,
   onDeleteSubscription,
   onTestBrowserPush,
-}: SubscriptionModalProps) {
+}: SubscriptionModalProps & { channel: 'browser' | 'telegram' }) {
   const t = TRANSLATIONS[locale].subModal;
   const pushText = BROWSER_PUSH_TEXT[locale];
-  const [channel, setChannel] = useState<NotificationChannel>(initialChannel);
   const [target, setTarget] = useState('');
-  const [selectedProviderIds, setSelectedProviderIds] = useState<AIProviderId[]>(
-    providers.map((p) => p.id)
-  );
+  const [selectedProviderIds, setSelectedProviderIds] = useState<AIProviderId[]>(() => {
+    const existing = subscriptions.find((sub) => sub.channel === 'browser');
+    return channel === 'browser' && existing ? existing.providerIds : providers.map((p) => p.id);
+  });
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [testing, setTesting] = useState(false);
   const [testNotice, setTestNotice] = useState<string | null>(null);
-
-  // Refreshing the provider list must not reset a draft while the dialog is open.
-  useEffect(() => {
-    if (isOpen) {
-      setChannel(initialChannel);
-      setTarget('');
-      setError(null);
-      setTestNotice(null);
-      const existing = subscriptions.find((sub) => sub.channel === 'browser');
-      setSelectedProviderIds(initialChannel === 'browser' && existing ? existing.providerIds : providers.map((p) => p.id));
-    }
-  }, [isOpen, initialChannel]);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
-
-  if (!isOpen) return null;
 
   const activeChannelMeta = t.channels[channel];
   const permission = browserPushPermission();
@@ -133,60 +159,19 @@ export function SubscriptionModal({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/50 p-4 backdrop-blur-xs dark:bg-black/70"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="subscription-modal-title"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-    >
-      <div className="max-h-[calc(100dvh-2rem)] w-full max-w-xl overflow-y-auto rounded-2xl border border-zinc-200 bg-white shadow-xl dark:border-[#242936] dark:bg-[#11141A] dark:shadow-[0_24px_60px_-16px_rgba(0,0,0,0.85)]">
-        <div className="flex items-center justify-between border-b border-zinc-100 px-6 py-4 dark:border-[#1E232E]">
-          <div>
-            <h2
-              id="subscription-modal-title"
-              className="text-base font-semibold text-zinc-950 dark:text-zinc-50"
-            >
-              {t.title}
-            </h2>
-            <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
-              {t.subtitle}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={t.closeLabel}
-            className="rounded-lg p-1.5 text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-[#1A202B] dark:hover:text-zinc-200 cursor-pointer"
-          >
-            <X className="h-4 w-4" aria-hidden="true" />
-          </button>
-        </div>
-
+    <>
         <form onSubmit={handleSubmit} className="space-y-5 px-6 py-5" noValidate>
           <div>
             <span className="block text-xs font-medium text-zinc-700 dark:text-zinc-300">
               {t.channelLabel}
             </span>
-            <div className="mt-2 grid grid-cols-2 gap-1.5 rounded-lg border border-zinc-200/90 bg-zinc-100/70 p-1 sm:grid-cols-5 dark:border-[#242936] dark:bg-[#0D1016]">
-              {CHANNEL_ORDER.map((id) => {
-                const Icon = CHANNEL_ICONS[id];
+            <div className="mt-2 grid grid-cols-2 gap-1.5 rounded-lg border border-zinc-200/90 bg-zinc-100/70 p-1 sm:grid-cols-3 dark:border-[#242936] dark:bg-[#0D1016]">
+              {CHANNEL_BUTTONS.map(({ channel: id, Icon }) => {
                 return (
                   <button
                     key={id}
                     type="button"
-                    onClick={() => {
-                      setChannel(id);
-                      setTarget('');
-                      setError(null);
-                      setTestNotice(null);
-                      if (id === 'browser') {
-                        const existing = subscriptions.find((sub) => sub.channel === 'browser');
-                        if (existing) setSelectedProviderIds(existing.providerIds);
-                      }
-                    }}
+                    onClick={() => onChangeChannel(id)}
                     aria-pressed={channel === id}
                     className={`inline-flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
                       channel === id
@@ -195,7 +180,7 @@ export function SubscriptionModal({
                     }`}
                   >
                     <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>{t.channels[id].label}</span>
+                    <span>{TRANSLATIONS[locale].hero.channels[id]}</span>
                   </button>
                 );
               })}
@@ -246,7 +231,7 @@ export function SubscriptionModal({
               </label>
               <input
                 id="subscription-target-input"
-                type={channel === 'telegram' ? 'text' : 'url'}
+                type="text"
                 value={target}
                 onChange={(e) => {
                   setTarget(e.target.value);
@@ -364,7 +349,6 @@ export function SubscriptionModal({
             </ul>
           </div>
         )}
-      </div>
-    </div>
+    </>
   );
 }

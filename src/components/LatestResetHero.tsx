@@ -1,20 +1,17 @@
 import {
-  Bell,
   ExternalLink,
   HandHeart,
   Heart,
-  Hash,
-  MessageSquare,
   RefreshCw,
-  Send,
 } from 'lucide-react';
+import { CHANNEL_BUTTONS } from './subscriptionChannels';
 import { INTL_LOCALES, TRANSLATIONS, pickLocalized } from '../i18n/translations';
 import type {
   AIProvider,
   AlertSubscription,
   Locale,
-  NotificationChannel,
   ProviderStats,
+  SubscriptionOption,
   TimeZoneMode,
 } from '../types/monitor';
 import {
@@ -38,22 +35,11 @@ interface LatestResetHeroProps {
   isBegging: boolean;
   onToggleBeg: () => void;
   subscriptions: AlertSubscription[];
-  onOpenSubscribeChannel: (channel: NotificationChannel) => void;
+  onOpenSubscribeChannel: (channel: SubscriptionOption) => void;
   isSyncing: boolean;
   onRefreshSync: () => void;
   nowMs: number;
 }
-
-const CHANNEL_BUTTONS: {
-  channel: NotificationChannel;
-  Icon: typeof Bell;
-}[] = [
-  { channel: 'browser', Icon: Bell },
-  { channel: 'telegram', Icon: Send },
-  { channel: 'feishu', Icon: Send },
-  { channel: 'dingtalk', Icon: MessageSquare },
-  { channel: 'slack', Icon: Hash },
-];
 
 export function LatestResetHero({
   locale,
@@ -92,9 +78,8 @@ export function LatestResetHero({
     ? pickLocalized(latest.title, latest.titleI18n, locale)
     : pickLocalized(provider.description, provider.descriptionI18n, locale);
 
-  const countByChannel = (channel: NotificationChannel) =>
-    subscriptions.filter((sub) => sub.channel === channel && sub.enabled &&
-      (channel !== 'browser' || sub.deliveryStatus === 'active')).length;
+  const activeBrowserCount = subscriptions.filter((sub) =>
+    sub.channel === 'browser' && sub.enabled && sub.deliveryStatus === 'active').length;
 
   return (
     <section aria-label={`${provider.name} ${t.sectionSuffix}`} className="space-y-4">
@@ -102,7 +87,7 @@ export function LatestResetHero({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           {CHANNEL_BUTTONS.map(({ channel, Icon }) => {
-            const activeCount = channel === 'telegram' ? 0 : countByChannel(channel);
+            const activeCount = channel === 'browser' ? activeBrowserCount : 0;
             const className = `inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:focus-visible:outline-zinc-100 ${
               activeCount > 0
                 ? 'border-zinc-900 bg-zinc-900 text-white shadow-xs hover:bg-zinc-800 dark:border-zinc-200 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200'
@@ -131,6 +116,7 @@ export function LatestResetHero({
               <button
                 key={channel}
                 type="button"
+                aria-haspopup="dialog"
                 onClick={() => onOpenSubscribeChannel(channel)}
                 className={className}
               >

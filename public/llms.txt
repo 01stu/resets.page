@@ -12,6 +12,6 @@
 
 ## Key Features & Reserved API Endpoints
 
-- Simultaneous 4-platform live overview, 26-week interactive calendar heatmap, filterable event feed, and multi-channel alerts (Browser, Telegram, Feishu, DingTalk, Slack).
+- Simultaneous 4-platform live overview, 26-week interactive calendar heatmap, filterable event feed, and alerts via browser notifications, Telegram, and QQ.
 - Browser Web Push can deliver new real reset alerts with the page closed, after notification permission and server VAPID configuration. Currently only Codex has real records; other channels save preferences only.
 - Detailed reference: [llms-full.txt](https://resets.page/llms-full.txt)

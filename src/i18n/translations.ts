@@ -1,4 +1,4 @@
-import type { Locale, LocalizedString, NotificationChannel } from '../types/monitor';
+import type { Locale, LocalizedString, NotificationChannel, SubscriptionOption } from '../types/monitor';
 import { NEW_TRANSLATIONS } from './additionalTranslations';
 
 export const DEFAULT_LOCALE: Locale = 'en';
@@ -78,7 +78,7 @@ export interface TranslationDictionary {
   };
   hero: {
     sectionSuffix: string;
-    channels: Record<NotificationChannel, string>;
+    channels: Record<SubscriptionOption, string>;
     timezoneGroupLabel: string;
     sourceZonePrefix: string;
     localTimeLabel: string;
@@ -150,6 +150,8 @@ export interface TranslationDictionary {
     subtitle: string;
     closeLabel: string;
     channelLabel: string;
+    groupNumber: string;
+    comingSoon: string;
     channels: Record<NotificationChannel, { label: string; helper: string; placeholder: string }>;
     targetLabels: Record<Exclude<NotificationChannel, 'browser'>, string>;
     providersLabel: string;
@@ -213,6 +215,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       channels: {
         browser: 'Browser',
         telegram: 'Telegram',
+        qq: 'QQ Group',
         feishu: 'Feishu',
         dingtalk: 'DingTalk',
         slack: 'Slack',
@@ -290,13 +293,15 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
         {
           question: 'How do multi-channel reset alerts work?',
           answer:
-            'Subscribe via Browser, Telegram, Feishu, DingTalk, or Slack and pick the AI platforms you want to track.',
+            'Choose the AI platforms you want to track in Browser alerts, or join the Telegram channel or QQ group for all updates.',
         },
       ],
     },
     subModal: {
       title: 'Reset Alert Subscriptions',
-      subtitle: 'Browser alerts use Web Push. Other channels currently save preferences only.',
+      subtitle: 'Browser alerts use Web Push.',
+      groupNumber: 'Group ID',
+      comingSoon: 'Coming soon',
       closeLabel: 'Close subscription dialog',
       channelLabel: 'Delivery Channel',
       channels: {
@@ -390,6 +395,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       channels: {
         browser: '浏览器',
         telegram: 'Telegram',
+        qq: 'QQ群',
         feishu: '飞书',
         dingtalk: '钉钉',
         slack: 'Slack',
@@ -467,13 +473,15 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
         {
           question: '如何开启重置通知提醒？',
           answer:
-            '点击上方浏览器、Telegram、飞书、钉钉或 Slack 按钮，勾选关注平台即可订阅。',
+            '点击「浏览器」选择要关注的 AI 平台，或加入 Telegram 频道、QQ群接收所有平台的重置提醒。',
         },
       ],
     },
     subModal: {
       title: '重置提醒订阅',
-      subtitle: '浏览器提醒通过 Web Push 发送，其他渠道目前仅保存配置。',
+      subtitle: '浏览器提醒通过 Web Push 发送。',
+      groupNumber: '群号：',
+      comingSoon: '即将支持',
       closeLabel: '关闭订阅弹窗',
       channelLabel: '通知渠道',
       channels: {
@@ -567,6 +575,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       channels: {
         browser: 'ブラウザ',
         telegram: 'Telegram',
+        qq: 'QQグループ',
         feishu: 'Feishu',
         dingtalk: 'DingTalk',
         slack: 'Slack',
@@ -644,13 +653,15 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
         {
           question: '通知アラートはどのように機能しますか？',
           answer:
-            'ブラウザ、Telegram、Feishu、DingTalk、Slack から通知先を選び、監視したいAIを指定して保存できます。',
+            'ブラウザ通知で対象の AI を選ぶか、Telegram チャンネルまたは QQ グループに参加して全プラットフォームの通知を受け取れます。',
         },
       ],
     },
     subModal: {
       title: 'リセット通知の購読設定',
-      subtitle: 'ブラウザ通知は Web Push で配信します。他のチャンネルは現在設定の保存のみです。',
+      subtitle: 'ブラウザ通知は Web Push で配信します。',
+      groupNumber: 'グループ番号',
+      comingSoon: '近日対応予定',
       closeLabel: 'ダイアログを閉じる',
       channelLabel: '通知チャンネル',
       channels: {

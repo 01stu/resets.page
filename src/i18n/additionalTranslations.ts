@@ -18,7 +18,7 @@ export const NEW_TRANSLATIONS = {
     },
     hero: {
       sectionSuffix: '最新重設狀態',
-      channels: { browser: '瀏覽器', telegram: 'Telegram', feishu: '飛書', dingtalk: '釘釘', slack: 'Slack' },
+      channels: { browser: '瀏覽器', telegram: 'Telegram', qq: 'QQ群', feishu: '飛書', dingtalk: '釘釘', slack: 'Slack' },
       timezoneGroupLabel: '時區顯示切換', sourceZonePrefix: '來源時區', localTimeLabel: '本地',
       syncButtonLabel: '同步最新資料', themeToDarkLabel: '切換至深色模式', themeToLightLabel: '切換至淺色模式',
       languageLabel: '介面語言', latestResetTitleSuffix: '最新重設', sourcePrefix: '來源',
@@ -48,11 +48,12 @@ export const NEW_TRANSLATIONS = {
           question: 'ChatGPT Codex、Claude、Gemini 和 Grok 多久重設一次額度？',
           answer: 'ChatGPT / Codex 每週更新，或由 @thsottiaux 提前重設；Claude 採用 5 小時滾動視窗加每週配額；Gemini 於太平洋時間午夜更新；Grok 採用 2 小時滾動對話視窗及每日 DeepSearch 更新。',
         },
-        { question: '如何開啟重設通知？', answer: '選擇瀏覽器、Telegram、飛書、釘釘或 Slack，勾選想追蹤的 AI 平台後儲存訂閱。' },
+        { question: '如何開啟重設通知？', answer: '點選「瀏覽器」選擇想追蹤的 AI 平台，或加入 Telegram 頻道、QQ群接收所有平台的重設通知。' },
       ],
     },
     subModal: {
-      title: '重設提醒訂閱', subtitle: '瀏覽器提醒透過 Web Push 傳送，其他管道目前僅儲存設定。',
+      title: '重設提醒訂閱', subtitle: '瀏覽器提醒透過 Web Push 傳送。',
+      groupNumber: '群號：', comingSoon: '即將支援',
       closeLabel: '關閉訂閱視窗', channelLabel: '通知管道',
       channels: {
         browser: { label: '瀏覽器通知', helper: '所選平台出現新的真實重設紀錄時，透過系統通知提醒。', placeholder: '' },
@@ -91,7 +92,7 @@ export const NEW_TRANSLATIONS = {
     },
     hero: {
       sectionSuffix: '최신 초기화 상태',
-      channels: { browser: '브라우저', telegram: 'Telegram', feishu: 'Feishu', dingtalk: 'DingTalk', slack: 'Slack' },
+      channels: { browser: '브라우저', telegram: 'Telegram', qq: 'QQ 그룹', feishu: 'Feishu', dingtalk: 'DingTalk', slack: 'Slack' },
       timezoneGroupLabel: '시간대 전환', sourceZonePrefix: '원본', localTimeLabel: '현지',
       syncButtonLabel: '최신 데이터 동기화', themeToDarkLabel: '다크 모드로 전환', themeToLightLabel: '라이트 모드로 전환',
       languageLabel: '표시 언어', latestResetTitleSuffix: '최근 초기화', sourcePrefix: '출처',
@@ -121,11 +122,12 @@ export const NEW_TRANSLATIONS = {
           question: 'ChatGPT Codex, Claude, Gemini, Grok의 한도는 얼마나 자주 초기화되나요?',
           answer: 'ChatGPT / Codex는 매주 또는 @thsottiaux의 조기 초기화로 갱신됩니다. Claude는 5시간 이동 구간과 주간 Pro/Max 한도를 사용합니다. Gemini는 태평양 시간 자정에 매일 초기화되며, Grok는 2시간 이동 대화 구간과 일일 DeepSearch 초기화를 사용합니다.',
         },
-        { question: '여러 채널의 초기화 알림은 어떻게 설정하나요?', answer: '브라우저, Telegram, Feishu, DingTalk 또는 Slack을 선택하고 추적할 AI 플랫폼을 지정한 후 구독을 저장하세요.' },
+        { question: '여러 채널의 초기화 알림은 어떻게 설정하나요?', answer: '브라우저 알림에서 원하는 AI 플랫폼을 선택하거나 Telegram 채널 또는 QQ 그룹에 가입해 모든 플랫폼의 알림을 받으세요.' },
       ],
     },
     subModal: {
-      title: '초기화 알림 구독', subtitle: '브라우저 알림은 Web Push로 전송됩니다. 다른 채널은 현재 설정만 저장합니다.',
+      title: '초기화 알림 구독', subtitle: '브라우저 알림은 Web Push로 전송됩니다.',
+      groupNumber: '그룹 번호', comingSoon: '지원 예정',
       closeLabel: '구독 창 닫기', channelLabel: '알림 채널',
       channels: {
         browser: { label: '브라우저', helper: '선택한 플랫폼에 실제 초기화 기록이 새로 추가되면 시스템 알림을 받습니다.', placeholder: '' },
@@ -164,7 +166,7 @@ export const NEW_TRANSLATIONS = {
     },
     hero: {
       sectionSuffix: 'état de la dernière réinitialisation',
-      channels: { browser: 'Navigateur', telegram: 'Telegram', feishu: 'Feishu', dingtalk: 'DingTalk', slack: 'Slack' },
+      channels: { browser: 'Navigateur', telegram: 'Telegram', qq: 'Groupe QQ', feishu: 'Feishu', dingtalk: 'DingTalk', slack: 'Slack' },
       timezoneGroupLabel: 'Choix du fuseau horaire', sourceZonePrefix: 'Source', localTimeLabel: 'Local',
       syncButtonLabel: 'Synchroniser les dernières données', themeToDarkLabel: 'Passer au mode sombre', themeToLightLabel: 'Passer au mode clair',
       languageLabel: 'Langue de l’interface', latestResetTitleSuffix: 'Dernière réinitialisation', sourcePrefix: 'Source',
@@ -194,11 +196,12 @@ export const NEW_TRANSLATIONS = {
           question: 'À quelle fréquence les limites de ChatGPT Codex, Claude, Gemini et Grok sont-elles réinitialisées ?',
           answer: 'ChatGPT / Codex se renouvelle chaque semaine ou lors de réinitialisations anticipées (@thsottiaux). Claude utilise une fenêtre glissante de 5 heures et des quotas hebdomadaires Pro/Max. Gemini se réinitialise chaque jour à minuit, heure du Pacifique. Grok utilise une fenêtre de discussion de 2 heures et un renouvellement quotidien de DeepSearch.',
         },
-        { question: 'Comment configurer les alertes sur plusieurs canaux ?', answer: 'Choisissez le navigateur, Telegram, Feishu, DingTalk ou Slack, puis les plateformes IA à suivre et enregistrez votre abonnement.' },
+        { question: 'Comment configurer les alertes sur plusieurs canaux ?', answer: 'Sélectionnez les plateformes à suivre dans les alertes du navigateur ou rejoignez le canal Telegram ou le groupe QQ pour recevoir toutes les alertes.' },
       ],
     },
     subModal: {
-      title: 'Abonnements aux alertes', subtitle: 'Les alertes du navigateur utilisent Web Push. Les autres canaux enregistrent uniquement vos préférences pour le moment.',
+      title: 'Abonnements aux alertes', subtitle: 'Les alertes du navigateur utilisent Web Push.',
+      groupNumber: 'Numéro du groupe', comingSoon: 'Bientôt disponible',
       closeLabel: 'Fermer la fenêtre d’abonnement', channelLabel: 'Canal de notification',
       channels: {
         browser: { label: 'Navigateur', helper: 'Recevez des notifications système pour les nouveaux événements réels des plateformes choisies.', placeholder: '' },
@@ -237,7 +240,7 @@ export const NEW_TRANSLATIONS = {
     },
     hero: {
       sectionSuffix: 'estado del último reinicio',
-      channels: { browser: 'Navegador', telegram: 'Telegram', feishu: 'Feishu', dingtalk: 'DingTalk', slack: 'Slack' },
+      channels: { browser: 'Navegador', telegram: 'Telegram', qq: 'Grupo de QQ', feishu: 'Feishu', dingtalk: 'DingTalk', slack: 'Slack' },
       timezoneGroupLabel: 'Cambiar zona horaria', sourceZonePrefix: 'Origen', localTimeLabel: 'Local',
       syncButtonLabel: 'Sincronizar los últimos datos', themeToDarkLabel: 'Cambiar al modo oscuro', themeToLightLabel: 'Cambiar al modo claro',
       languageLabel: 'Idioma de la interfaz', latestResetTitleSuffix: 'Último reinicio', sourcePrefix: 'Fuente',
@@ -267,11 +270,12 @@ export const NEW_TRANSLATIONS = {
           question: '¿Cada cuánto se reinician los límites de ChatGPT Codex, Claude, Gemini y Grok?',
           answer: 'ChatGPT / Codex se renueva cada semana o mediante reinicios anticipados (@thsottiaux). Claude utiliza una ventana móvil de 5 horas y cuotas semanales Pro/Max. Gemini se reinicia cada día a medianoche del Pacífico. Grok utiliza una ventana de chat de 2 horas y reinicios diarios de DeepSearch.',
         },
-        { question: '¿Cómo se configuran las alertas en varios canales?', answer: 'Elige el navegador, Telegram, Feishu, DingTalk o Slack, selecciona las plataformas de IA que deseas seguir y guarda la suscripción.' },
+        { question: '¿Cómo se configuran las alertas en varios canales?', answer: 'Elige las plataformas que quieres seguir en las alertas del navegador o únete al canal de Telegram o al grupo de QQ para recibir todas las alertas.' },
       ],
     },
     subModal: {
-      title: 'Suscripciones a alertas', subtitle: 'Las alertas del navegador utilizan Web Push. Los demás canales solo guardan las preferencias por ahora.',
+      title: 'Suscripciones a alertas', subtitle: 'Las alertas del navegador utilizan Web Push.',
+      groupNumber: 'Número de grupo', comingSoon: 'Próximamente',
       closeLabel: 'Cerrar ventana de suscripción', channelLabel: 'Canal de notificación',
       channels: {
         browser: { label: 'Navegador', helper: 'Recibe notificaciones del sistema cuando se registren nuevos reinicios reales en las plataformas elegidas.', placeholder: '' },
@@ -310,7 +314,7 @@ export const NEW_TRANSLATIONS = {
     },
     hero: {
       sectionSuffix: 'estado da última reposição',
-      channels: { browser: 'Navegador', telegram: 'Telegram', feishu: 'Feishu', dingtalk: 'DingTalk', slack: 'Slack' },
+      channels: { browser: 'Navegador', telegram: 'Telegram', qq: 'Grupo QQ', feishu: 'Feishu', dingtalk: 'DingTalk', slack: 'Slack' },
       timezoneGroupLabel: 'Alterar fuso horário', sourceZonePrefix: 'Origem', localTimeLabel: 'Local',
       syncButtonLabel: 'Sincronizar os dados mais recentes', themeToDarkLabel: 'Mudar para o modo escuro', themeToLightLabel: 'Mudar para o modo claro',
       languageLabel: 'Idioma da interface', latestResetTitleSuffix: 'Última reposição', sourcePrefix: 'Fonte',
@@ -340,11 +344,12 @@ export const NEW_TRANSLATIONS = {
           question: 'Com que frequência são repostos os limites do ChatGPT Codex, Claude, Gemini e Grok?',
           answer: 'O ChatGPT / Codex renova-se semanalmente ou através de reposições antecipadas (@thsottiaux). O Claude usa uma janela móvel de 5 horas e quotas semanais Pro/Max. O Gemini repõe os limites diariamente à meia-noite do Pacífico. O Grok usa uma janela de conversa de 2 horas e reposições diárias do DeepSearch.',
         },
-        { question: 'Como configurar alertas em vários canais?', answer: 'Escolha o navegador, Telegram, Feishu, DingTalk ou Slack, selecione as plataformas de IA que pretende acompanhar e guarde a subscrição.' },
+        { question: 'Como configurar alertas em vários canais?', answer: 'Escolha as plataformas a acompanhar nos alertas do navegador ou adira ao canal do Telegram ou ao grupo QQ para receber todos os alertas.' },
       ],
     },
     subModal: {
-      title: 'Subscrições de alertas', subtitle: 'Os alertas do navegador usam Web Push. Os outros canais apenas guardam as preferências por enquanto.',
+      title: 'Subscrições de alertas', subtitle: 'Os alertas do navegador usam Web Push.',
+      groupNumber: 'Número do grupo', comingSoon: 'Brevemente',
       closeLabel: 'Fechar janela de subscrição', channelLabel: 'Canal de notificação',
       channels: {
         browser: { label: 'Navegador', helper: 'Receba notificações do sistema sobre novos registos reais nas plataformas selecionadas.', placeholder: '' },
