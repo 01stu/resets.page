@@ -78,6 +78,7 @@ export interface TranslationDictionary {
   };
   hero: {
     sectionSuffix: string;
+    resetAlerts: string;
     channels: Record<SubscriptionOption, string>;
     timezoneGroupLabel: string;
     sourceZonePrefix: string;
@@ -212,6 +213,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
     },
     hero: {
       sectionSuffix: 'latest reset status',
+      resetAlerts: 'Reset Alerts',
       channels: {
         browser: 'Browser',
         telegram: 'Telegram',
@@ -392,6 +394,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
     },
     hero: {
       sectionSuffix: '最新重置状态',
+      resetAlerts: '重置提醒',
       channels: {
         browser: '浏览器',
         telegram: 'Telegram',
@@ -572,6 +575,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
     },
     hero: {
       sectionSuffix: '最新のリセット状況',
+      resetAlerts: 'リセット通知',
       channels: {
         browser: 'ブラウザ',
         telegram: 'Telegram',

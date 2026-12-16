@@ -4,14 +4,14 @@ import {
   Heart,
   RefreshCw,
 } from 'lucide-react';
-import { CHANNEL_BUTTONS } from './subscriptionChannels';
+import { SubscriptionChannels } from './SubscriptionChannels';
 import { INTL_LOCALES, TRANSLATIONS, pickLocalized } from '../i18n/translations';
 import type {
   AIProvider,
   AlertSubscription,
   Locale,
   ProviderStats,
-  SubscriptionOption,
+  SubscriptionDialogChannel,
   TimeZoneMode,
 } from '../types/monitor';
 import {
@@ -35,7 +35,7 @@ interface LatestResetHeroProps {
   isBegging: boolean;
   onToggleBeg: () => void;
   subscriptions: AlertSubscription[];
-  onOpenSubscribeChannel: (channel: SubscriptionOption) => void;
+  onOpenSubscribeChannel: (channel: SubscriptionDialogChannel) => void;
   isSyncing: boolean;
   onRefreshSync: () => void;
   nowMs: number;
@@ -85,48 +85,16 @@ export function LatestResetHero({
     <section aria-label={`${provider.name} ${t.sectionSuffix}`} className="space-y-4">
       {/* Workspace Utility Toolbar: Notification channels on left; Timezone & Sync on right */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          {CHANNEL_BUTTONS.map(({ channel, Icon }) => {
-            const activeCount = channel === 'browser' ? activeBrowserCount : 0;
-            const className = `inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:focus-visible:outline-zinc-100 ${
-              activeCount > 0
-                ? 'border-zinc-900 bg-zinc-900 text-white shadow-xs hover:bg-zinc-800 dark:border-zinc-200 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200'
-                : 'border-zinc-200/90 bg-white text-zinc-700 shadow-[0_1px_2px_rgba(15,23,42,0.03)] hover:border-zinc-400 hover:text-zinc-950 dark:border-[#242936] dark:bg-[#11141A] dark:text-zinc-300 dark:hover:border-zinc-600 dark:hover:text-zinc-50'
-            }`;
-            const label = (
-              <>
-                <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{t.channels[channel]}</span>
-              </>
-            );
-            if (channel === 'telegram') {
-              return (
-                <a
-                  key={channel}
-                  href="https://t.me/+OLc0kUFNOe4wNWQ1"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={className}
-                >
-                  {label}
-                </a>
-              );
-            }
-            return (
-              <button
-                key={channel}
-                type="button"
-                aria-haspopup="dialog"
-                onClick={() => onOpenSubscribeChannel(channel)}
-                className={className}
-              >
-                {label}
-                {activeCount > 0 && (
-                  <span className="font-mono-tabular opacity-80">({activeCount})</span>
-                )}
-              </button>
-            );
-          })}
+        <div role="group" aria-labelledby="subscription-channels-label" className="flex flex-wrap items-center gap-2">
+          <span id="subscription-channels-label" className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+            {t.resetAlerts}
+          </span>
+          <SubscriptionChannels
+            variant="toolbar"
+            locale={locale}
+            activeBrowserCount={activeBrowserCount}
+            onOpen={onOpenSubscribeChannel}
+          />
         </div>
 
         <div className="flex flex-wrap items-center gap-2">

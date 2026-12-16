@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Trash2, X } from 'lucide-react';
-import { CHANNEL_BUTTONS } from './subscriptionChannels';
+import { SubscriptionChannels } from './SubscriptionChannels';
 import { TRANSLATIONS } from '../i18n/translations';
 import type {
   AIProvider,
@@ -8,7 +8,7 @@ import type {
   AlertSubscription,
   CreateSubscriptionPayload,
   Locale,
-  SubscriptionOption,
+  SubscriptionDialogChannel,
 } from '../types/monitor';
 import { validateSubscriptionInput } from '../utils/resetAnalytics';
 import { BROWSER_PUSH_TEXT } from '../i18n/browserPush';
@@ -16,8 +16,8 @@ import { browserPushPermission } from '../services/browserPush';
 
 interface SubscriptionModalProps {
   locale: Locale;
-  channel: SubscriptionOption;
-  onChangeChannel: (channel: SubscriptionOption) => void;
+  channel: SubscriptionDialogChannel;
+  onChangeChannel: (channel: SubscriptionDialogChannel) => void;
   providers: AIProvider[];
   subscriptions: AlertSubscription[];
   onClose: () => void;
@@ -29,7 +29,7 @@ interface SubscriptionModalProps {
 export function SubscriptionModal(props: SubscriptionModalProps) {
   const { locale, channel, onClose } = props;
   const { hero, subModal: t } = TRANSLATIONS[locale];
-  const hasForm = channel === 'browser' || channel === 'telegram';
+  const hasForm = channel === 'browser';
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -71,7 +71,7 @@ export function SubscriptionModal(props: SubscriptionModalProps) {
           </button>
         </div>
         {hasForm ? (
-          <SubscriptionForm key={channel} {...props} channel={channel} />
+          <BrowserSubscriptionForm {...props} />
         ) : (
           <p className="px-6 py-6 text-center text-sm text-zinc-700 dark:text-zinc-300">
             {channel === 'qq' ? (
@@ -84,9 +84,8 @@ export function SubscriptionModal(props: SubscriptionModalProps) {
   );
 }
 
-function SubscriptionForm({
+function BrowserSubscriptionForm({
   locale,
-  channel,
   onChangeChannel,
   providers,
   subscriptions,
@@ -94,13 +93,12 @@ function SubscriptionForm({
   onCreateSubscription,
   onDeleteSubscription,
   onTestBrowserPush,
-}: SubscriptionModalProps & { channel: 'browser' | 'telegram' }) {
+}: SubscriptionModalProps) {
   const t = TRANSLATIONS[locale].subModal;
   const pushText = BROWSER_PUSH_TEXT[locale];
-  const [target, setTarget] = useState('');
   const [selectedProviderIds, setSelectedProviderIds] = useState<AIProviderId[]>(() => {
     const existing = subscriptions.find((sub) => sub.channel === 'browser');
-    return channel === 'browser' && existing ? existing.providerIds : providers.map((p) => p.id);
+    return existing?.providerIds ?? providers.map((p) => p.id);
   });
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -108,7 +106,6 @@ function SubscriptionForm({
   const [testing, setTesting] = useState(false);
   const [testNotice, setTestNotice] = useState<string | null>(null);
 
-  const activeChannelMeta = t.channels[channel];
   const permission = browserPushPermission();
   const browserSaved = subscriptions.some((sub) =>
     sub.channel === 'browser' && sub.enabled && sub.deliveryStatus === 'active');
@@ -122,7 +119,7 @@ function SubscriptionForm({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const validation = validateSubscriptionInput(channel, target, selectedProviderIds, locale);
+    const validation = validateSubscriptionInput('browser', t.browserTargetName, selectedProviderIds, locale);
     if (!validation.valid) {
       setError(validation.error ?? 'Invalid input.');
       return;
@@ -132,11 +129,10 @@ function SubscriptionForm({
     setError(null);
     try {
       await onCreateSubscription({
-        channel,
-        target: channel === 'browser' ? t.browserTargetName : target.trim(),
+        channel: 'browser',
+        target: t.browserTargetName,
         providerIds: selectedProviderIds,
       });
-      setTarget('');
       onClose();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to save subscription.');
@@ -165,33 +161,14 @@ function SubscriptionForm({
             <span className="block text-xs font-medium text-zinc-700 dark:text-zinc-300">
               {t.channelLabel}
             </span>
-            <div className="mt-2 grid grid-cols-2 gap-1.5 rounded-lg border border-zinc-200/90 bg-zinc-100/70 p-1 sm:grid-cols-3 dark:border-[#242936] dark:bg-[#0D1016]">
-              {CHANNEL_BUTTONS.map(({ channel: id, Icon }) => {
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => onChangeChannel(id)}
-                    aria-pressed={channel === id}
-                    className={`inline-flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
-                      channel === id
-                        ? 'bg-white text-zinc-950 shadow-xs dark:bg-[#1A202B] dark:text-zinc-50'
-                        : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100'
-                    }`}
-                  >
-                    <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>{TRANSLATIONS[locale].hero.channels[id]}</span>
-                  </button>
-                );
-              })}
+            <div role="group" aria-label={t.channelLabel} className="mt-2 grid grid-cols-2 gap-1.5 rounded-lg border border-zinc-200/90 bg-zinc-100/70 p-1 sm:grid-cols-3 dark:border-[#242936] dark:bg-[#0D1016]">
+              <SubscriptionChannels variant="dialog" locale={locale} onOpen={onChangeChannel} />
             </div>
             <p className="mt-2 text-xs text-zinc-500 dark:text-zinc-400">
-              {activeChannelMeta.helper}
+              {t.channels.browser.helper}
             </p>
-            {channel === 'browser' && (
-              <div className="mt-3 space-y-2 rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2.5 text-xs dark:border-zinc-800 dark:bg-zinc-950/60">
+            <div className="mt-3 space-y-2 rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2.5 text-xs dark:border-zinc-800 dark:bg-zinc-950/60">
                 <p className="text-zinc-600 dark:text-zinc-300">{pushText.help}</p>
-                <p className="text-zinc-500 dark:text-zinc-400">{pushText.providerNote}</p>
                 {permission === 'unsupported' && <p role="alert" className="text-amber-700 dark:text-amber-400">{pushText.unsupported}</p>}
                 {permission === 'denied' && <p role="alert" className="text-amber-700 dark:text-amber-400">{pushText.denied}</p>}
                 {browserSaved && (
@@ -217,31 +194,8 @@ function SubscriptionForm({
                   </button>
                 )}
                 {testNotice && <p role="status" className="text-emerald-700 dark:text-emerald-400">{testNotice}</p>}
-              </div>
-            )}
-          </div>
-
-          {channel !== 'browser' && (
-            <div>
-              <label
-                htmlFor="subscription-target-input"
-                className="block text-xs font-medium text-zinc-700 dark:text-zinc-300"
-              >
-                {t.targetLabels[channel]}
-              </label>
-              <input
-                id="subscription-target-input"
-                type="text"
-                value={target}
-                onChange={(e) => {
-                  setTarget(e.target.value);
-                  setError(null);
-                }}
-                placeholder={activeChannelMeta.placeholder}
-                className="mt-1.5 w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-950 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-zinc-300"
-              />
             </div>
-          )}
+          </div>
 
           <div>
             <span className="block text-xs font-medium text-zinc-700 dark:text-zinc-300">

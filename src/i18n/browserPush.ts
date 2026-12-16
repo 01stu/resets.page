@@ -4,7 +4,7 @@ interface BrowserPushText {
   help: string; unsupported: string; insecure: string; denied: string; dismissed: string;
   unavailable: string; unconfigured: string; failed: string; test: string; testing: string;
   testSent: string; testFailed: string; needsSetup: string; active: string; inactive: string;
-  saved: string; providerNote: string;
+  saved: string;
 }
 
 export const BROWSER_PUSH_TEXT = {
@@ -22,7 +22,6 @@ export const BROWSER_PUSH_TEXT = {
     needsSetup: 'Save again to enable browser notifications.',
     active: 'Web Push enabled', inactive: 'Notifications need to be enabled',
     saved: 'Browser notifications enabled for the selected platforms. Only new real records trigger alerts.',
-    providerNote: 'Currently only Codex has a real data source. Demo records from other platforms do not trigger alerts.',
   },
   zh: {
     help: '允许通知后保存订阅。出现新的真实重置记录时，关闭此网页后也能收到提醒；浏览器和系统需允许后台通知。',
@@ -38,7 +37,6 @@ export const BROWSER_PUSH_TEXT = {
     needsSetup: '请重新保存，以启用浏览器通知。',
     active: 'Web Push 已开启', inactive: '尚需开启通知权限',
     saved: '已开启所选平台的浏览器提醒，仅新的真实记录会触发通知。',
-    providerNote: '目前仅 Codex 已接入真实数据源，其他平台的演示记录不会触发提醒。',
   },
   ja: {
     help: '通知を許可して購読を保存すると、このページを閉じた後も新しい実際のリセット記録を通知します。ブラウザとシステムのバックグラウンド通知を有効にしてください。',
@@ -54,7 +52,6 @@ export const BROWSER_PUSH_TEXT = {
     needsSetup: 'ブラウザ通知を有効にするには保存し直してください。',
     active: 'Web Push 有効', inactive: '通知の許可が必要です',
     saved: '選択したプラットフォームの通知を有効にしました。新しい実際の記録のみ通知します。',
-    providerNote: '現在は Codex のみ実際のデータを取得しています。他のプラットフォームのデモ記録は通知しません。',
   },
   'zh-TW': {
     help: '允許通知後儲存訂閱。出現新的真實重設紀錄時，關閉網頁後也能收到提醒；瀏覽器與系統需允許背景通知。',
@@ -70,7 +67,6 @@ export const BROWSER_PUSH_TEXT = {
     needsSetup: '請重新儲存以啟用瀏覽器通知。',
     active: 'Web Push 已啟用', inactive: '尚需啟用通知權限',
     saved: '已啟用所選平台的瀏覽器提醒，僅新的真實紀錄會觸發通知。',
-    providerNote: '目前僅 Codex 已接入真實資料來源，其他平台的示範紀錄不會觸發提醒。',
   },
   ko: {
     help: '알림을 허용한 후 구독을 저장하세요. 페이지를 닫아도 새 실제 초기화 기록의 알림을 받을 수 있습니다. 브라우저와 시스템에서 백그라운드 알림을 허용해야 합니다.',
@@ -86,7 +82,6 @@ export const BROWSER_PUSH_TEXT = {
     needsSetup: '브라우저 알림을 활성화하려면 다시 저장하세요.',
     active: 'Web Push 활성화됨', inactive: '알림 권한이 필요합니다',
     saved: '선택한 플랫폼의 브라우저 알림이 활성화되었습니다. 새로운 실제 기록만 알림을 발생시킵니다.',
-    providerNote: '현재 Codex만 실제 데이터 소스에 연결되어 있습니다. 다른 플랫폼의 데모 기록은 알림을 발생시키지 않습니다.',
   },
   fr: {
     help: 'Autorisez les notifications, puis enregistrez l’abonnement. Les nouveaux événements réels sont signalés même si cette page est fermée. Le navigateur et le système doivent autoriser les notifications en arrière-plan.',
@@ -102,7 +97,6 @@ export const BROWSER_PUSH_TEXT = {
     needsSetup: 'Enregistrez à nouveau pour activer les notifications.',
     active: 'Web Push activé', inactive: 'Autorisation de notification requise',
     saved: 'Notifications activées pour les plateformes choisies. Seuls les nouveaux événements réels déclenchent une alerte.',
-    providerNote: 'Seul Codex dispose actuellement d’une source réelle. Les données de démonstration ne déclenchent aucune alerte.',
   },
   es: {
     help: 'Permite las notificaciones y guarda la suscripción. Recibirás avisos de nuevos reinicios reales incluso con esta página cerrada. El navegador y el sistema deben permitir notificaciones en segundo plano.',
@@ -118,7 +112,6 @@ export const BROWSER_PUSH_TEXT = {
     needsSetup: 'Guarda de nuevo para activar las notificaciones.',
     active: 'Web Push activado', inactive: 'Se requiere permiso de notificaciones',
     saved: 'Notificaciones activadas para las plataformas seleccionadas. Solo los nuevos registros reales generan alertas.',
-    providerNote: 'Actualmente solo Codex tiene una fuente de datos real. Los registros de demostración no generan alertas.',
   },
   pt: {
     help: 'Permita as notificações e guarde a subscrição. Receberá avisos de novos registos reais mesmo com esta página fechada. O navegador e o sistema devem permitir notificações em segundo plano.',
@@ -134,6 +127,5 @@ export const BROWSER_PUSH_TEXT = {
     needsSetup: 'Guarde novamente para ativar as notificações.',
     active: 'Web Push ativo', inactive: 'É necessária permissão para notificações',
     saved: 'Notificações ativadas para as plataformas selecionadas. Apenas novos registos reais geram alertas.',
-    providerNote: 'Atualmente só o Codex tem uma fonte de dados real. Os registos de demonstração não geram alertas.',
   },
 } satisfies Record<Locale, BrowserPushText>;

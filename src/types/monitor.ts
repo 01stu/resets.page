@@ -8,6 +8,7 @@ export type TimeZoneMode = 'local' | 'source';
 
 export type NotificationChannel = 'browser' | 'telegram' | 'feishu' | 'dingtalk' | 'slack';
 export type SubscriptionOption = NotificationChannel | 'qq';
+export type SubscriptionDialogChannel = Exclude<SubscriptionOption, 'telegram'>;
 
 export interface LocalizedString {
   en: string;

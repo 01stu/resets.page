@@ -23,7 +23,7 @@ import type {
   MonitorSnapshot,
   ProviderStats,
   ResetEvent,
-  SubscriptionOption,
+  SubscriptionDialogChannel,
   TimeZoneMode,
 } from './types/monitor';
 import { computeProviderStats } from './utils/resetAnalytics';
@@ -74,7 +74,7 @@ export default function App() {
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
   const [notice, setNotice] = useState<string | null>(null);
 
-  const [subModalChannel, setSubModalChannel] = useState<SubscriptionOption | null>(null);
+  const [subModalChannel, setSubModalChannel] = useState<SubscriptionDialogChannel | null>(null);
 
   const [isDark, setIsDark] = useState<boolean>(() => {
     try {
