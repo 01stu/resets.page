@@ -84,9 +84,9 @@ VITE_API_BASE_URL=https://your-api.example.com
 | --- | --- |
 | `npm run dev` | 启动开发服务器，端口为 3000 |
 | `npm run lint` | 执行 TypeScript 类型检查 |
-| `npm test` | 测试重置统计、API 行为和浏览器推送 |
+| `npm test` | 测试重置统计、API 行为、浏览器推送、搜索元数据及 Worker |
 | `npm run build` | 构建生产资源到 `dist/` |
-| `npm run preview` | 在本地预览生产构建 |
+| `npm run preview` | 用 Wrangler 在 3000 端口预览生产构建和 Worker |
 | `npm run deploy` | 构建并部署到 Cloudflare Workers |
 
 检查并预览生产构建：
@@ -100,12 +100,20 @@ npm run preview
 
 生产构建默认使用 [`.env.production`](./.env.production) 中的公开 API 地址 `https://api.resets.page`。自行部署时，请在构建前用自己的后端 origin 覆盖 `VITE_API_BASE_URL`。该变量在构建时写入前端，修改后需要重新构建。设为空值时会请求同源的 `/api` 路径；没有兼容 API 时，界面会使用演示数据。
 
+## 产品页与搜索收录
+
+`npm run build` 生成首页和 `/codex-reset`、`/claude-reset`、`/gemini-reset`、`/grok-reset` 的八种语言版本。英文使用无参数的路径，其他语言沿用 `?lang=zh` 等参数。构建会同时生成 `dist/sitemap.xml`、`dist/llms.txt` 和 `dist/llms-full.txt`。构建后运行 `npm run preview`，即可在关闭 JavaScript 的情况下检查页面。
+
+配置公开的 HTTPS API 地址后，Worker 会在对应语言的 HTML 中加入近期公告，仅缓存公开的时间、标题、平台标识和原帖链接，缓存有效期为 60 秒。接口不可用时仍可阅读用量指南。浏览器单独请求当前访客的数据。
+
+关键词样本及上线后的验证方法见[搜索需求与效果核对](./docs/search.zh-CN.md)。
+
 ## 部署到 Cloudflare Workers
 
-前端使用 **Workers Static Assets**。[`wrangler.jsonc`](./wrangler.jsonc) 指定 `dist/` 为静态资源目录，并启用单页应用回退。
+使用 [`wrangler.jsonc`](./wrangler.jsonc) 一起部署 [`src/worker.ts`](./src/worker.ts) 和 `dist/`。未知路径返回 404。新增平台时，记得将产品路径加入 `assets.run_worker_first`。
 
 1. 按上文配置自己的 API 地址。
-2. 修改 `wrangler.jsonc` 中的 `name`，设置自己的 Worker 名称。将 `routes` 中的 `resets.page`、`www.resets.page` 替换为自己的自定义域名；也可以删除 `routes`，使用 `workers.dev` 地址。
+2. 修改 `wrangler.jsonc` 中的 `name` 和 `routes`，设置自己的 Worker 名称与域名。也可以删除 `routes`，使用 `workers.dev` 地址。更换公开域名时，同步更新 `src/seo/routes.ts` 里的 `SITE_ORIGIN`、`public/robots.txt` 和 `index.html` 的社交分享图片地址。
 3. 登录并部署：
 
 ```sh
@@ -132,11 +140,14 @@ npm run deploy
 src/
   components/    总览、热力图、历史记录、SEO 元数据和提醒组件
   data/          内置演示平台和事件数据
-  i18n/          英文、中文和日文翻译
+  i18n/          八种语言的翻译
+  seo/           产品路径、多语言指南、元数据及相关测试
   services/      API 客户端、本地演示适配器和浏览器推送
   types/         共用 TypeScript 数据类型
   utils/         重置统计、筛选和日期工具
-public/          Service Worker、图标、sitemap、robots.txt 和 llms.txt
+  worker.ts      语言路由和公开公告
+scripts/         生成页面 HTML、站点地图和供 AI 阅读的资料
+public/          Service Worker、图标及 robots.txt
 ```
 
 ## 配置与凭据

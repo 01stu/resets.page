@@ -3,7 +3,7 @@ import { EventHistoryTable } from './components/EventHistoryTable';
 import { Header } from './components/Header';
 import { LatestResetHero } from './components/LatestResetHero';
 import { ProviderOverviewStrip } from './components/ProviderOverviewStrip';
-import { ResetGuideFaq } from './components/ResetGuideFaq';
+import { PageHeading, ResetGuideFaq } from './components/ResetGuideFaq';
 import { ResetHeatmap } from './components/ResetHeatmap';
 import { SeoHead } from './components/SeoHead';
 import { SubscriptionModal } from './components/SubscriptionModal';
@@ -27,6 +27,7 @@ import type {
   TimeZoneMode,
 } from './types/monitor';
 import { computeProviderStats } from './utils/resetAnalytics';
+import { pagePath, providerFromPath, type PageId } from './seo/routes';
 
 const THEME_STORAGE_KEY = 'ai_resets_theme_mode';
 const LOCALE_STORAGE_KEY = 'ai_resets_locale_v1';
@@ -35,7 +36,7 @@ function getInitialLocale(): Locale {
   try {
     const params = new URLSearchParams(window.location.search);
     const fromQuery = params.get('lang');
-    if (fromQuery) {
+    if (fromQuery !== null) {
       return resolveLocale(fromQuery);
     }
     const saved = window.localStorage.getItem(LOCALE_STORAGE_KEY);
@@ -56,9 +57,10 @@ export default function App() {
   const [subscriptions, setSubscriptions] = useState<AlertSubscription[]>(initialSnapshot.subscriptions);
   const [thankedIds, setThankedIds] = useState<AIProviderId[]>(initialSnapshot.thankedProviderIds);
   const [beggedIds, setBeggedIds] = useState<AIProviderId[]>(initialSnapshot.beggedProviderIds);
-  const [selectedProviderId, setSelectedProviderId] = useState<AIProviderId>('chatgpt');
+  const [page, setPage] = useState<PageId>(() => providerFromPath(window.location.pathname));
+  const selectedProviderId = page ?? 'chatgpt';
   const [timeZoneMode, setTimeZoneMode] = useState<TimeZoneMode>('local');
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [isSyncing, setIsSyncing] = useState(false);
   const [isThanking, setIsThanking] = useState(false);
   const [isBegging, setIsBegging] = useState(false);
@@ -89,19 +91,42 @@ export default function App() {
 
   const t = TRANSLATIONS[locale];
 
+  useEffect(() => {
+    // Reflect a saved language in the shareable URL, including on the first visit.
+    const url = new URL(window.location.href);
+    if (locale === DEFAULT_LOCALE) url.searchParams.delete('lang');
+    else url.searchParams.set('lang', locale);
+    if (url.href !== window.location.href) window.history.replaceState(window.history.state, '', url);
+  }, [locale]);
+
+  useEffect(() => {
+    if (isLoading || loadError) return;
+    // The dashboard replaces the initial document after the snapshot arrives.
+    const target = window.location.hash.slice(1);
+    if (target) document.getElementById(target)?.scrollIntoView();
+  }, [isLoading, loadError]);
+
+  function selectProvider(id: AIProviderId) {
+    if (id === page) return;
+    window.history.pushState({}, '', pagePath(id, locale));
+    setPage(id);
+  }
+
+  useEffect(() => {
+    const restorePage = () => {
+      setPage(providerFromPath(window.location.pathname));
+      setLocale(resolveLocale(new URLSearchParams(window.location.search).get('lang')));
+    };
+    window.addEventListener('popstate', restorePage);
+    return () => window.removeEventListener('popstate', restorePage);
+  }, []);
+
   const handleChangeLocale = useCallback((nextLocale: Locale) => {
     setLocale(nextLocale);
     try {
       window.localStorage.setItem(LOCALE_STORAGE_KEY, nextLocale);
-      const url = new URL(window.location.href);
-      if (nextLocale === DEFAULT_LOCALE) {
-        url.searchParams.delete('lang');
-      } else {
-        url.searchParams.set('lang', nextLocale);
-      }
-      window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
     } catch {
-      // Ignore history/storage write failures
+      // The URL remains usable even when storage is unavailable.
     }
   }, []);
 
@@ -298,7 +323,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen text-zinc-950 dark:text-zinc-100">
-      <SeoHead locale={locale} />
+      <SeoHead locale={locale} page={page} />
 
       <Header
         locale={locale}
@@ -309,7 +334,7 @@ export default function App() {
       />
 
       <main id="main-content" className="mx-auto max-w-6xl space-y-10 px-4 py-8 sm:px-6 lg:px-8">
-        {demoMode && (isLocalMode || !codexSync) && (
+        {!isLoading && demoMode && (isLocalMode || !codexSync) && (
           <p role="note" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-200">
             {isLocalMode ? t.notices.localDemoNotice : t.notices.demoNotice}
           </p>
@@ -336,6 +361,7 @@ export default function App() {
 
         {isLoading ? (
           <div className="space-y-6" aria-busy="true" aria-label={t.notices.loadingLabel}>
+            <PageHeading page={page} locale={locale} />
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {[0, 1, 2, 3].map((idx) => (
                 <div
@@ -349,6 +375,7 @@ export default function App() {
           </div>
         ) : loadError ? (
           <div className="rounded-2xl border border-red-200 bg-white p-8 text-center dark:border-red-900/50 dark:bg-zinc-900">
+            <PageHeading page={page} locale={locale} />
             <p className="text-sm font-medium text-red-700 dark:text-red-400">{loadError}</p>
             <button
               type="button"
@@ -365,12 +392,14 @@ export default function App() {
               providers={providers}
               statsByProvider={statsByProvider}
               selectedProviderId={selectedProvider?.id ?? 'chatgpt'}
-              onSelectProvider={setSelectedProviderId}
+              page={page}
+              demoMode={demoMode}
+              onSelectProvider={selectProvider}
               nowMs={nowMs}
             />
 
             {selectedProvider && (
-              <>
+              <div className="space-y-10" data-nosnippet={demoMode ? '' : undefined}>
                 {monitorSync && (
                   <ResetMonitorPanel status={monitorSync} announcements={announcements}
                     providerId={selectedProvider.id} locale={locale} nowMs={nowMs} />
@@ -398,6 +427,7 @@ export default function App() {
                 />
 
                 <ResetHeatmap
+                  key={`heatmap-${page}`}
                   locale={locale}
                   selectedProvider={selectedProvider}
                   providersById={providersById}
@@ -407,6 +437,8 @@ export default function App() {
                 />
 
                 <EventHistoryTable
+                  key={`history-${page}`}
+                  initialScope={page ? 'current' : 'all'}
                   locale={locale}
                   selectedProvider={selectedProvider}
                   providersById={providersById}
@@ -415,11 +447,11 @@ export default function App() {
                   nowMs={nowMs}
                 />
 
-                <ResetGuideFaq locale={locale} />
-              </>
+              </div>
             )}
           </>
         )}
+        <ResetGuideFaq page={page} locale={locale} />
       </main>
 
       <footer className="mt-12 border-t border-zinc-200/80 dark:border-[#1E232E]">

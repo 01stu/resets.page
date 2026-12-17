@@ -5,10 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
-    "build": "vite build",
-    "preview": "vite preview",
+    "build": "vite build && tsx scripts/prerender.tsx",
+    "preview": "wrangler dev --local --port 3000",
     "deploy": "npm run build && wrangler deploy",
-    "test": "node --import tsx --test src/utils/resetAnalytics.test.ts src/services/monitorApi.test.ts src/services/browserPush.test.ts src/components/resetTypes.test.ts src/components/subscriptionChannels.test.ts",
+    "test": "node --import tsx --test src/utils/resetAnalytics.test.ts src/services/monitorApi.test.ts src/services/browserPush.test.ts src/components/resetTypes.test.ts src/components/subscriptionChannels.test.ts src/seo/seo.test.ts",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit"
   },

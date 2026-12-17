@@ -51,8 +51,8 @@ not sync across devices.
 
 | Platform / channel | Current behavior |
 | --- | --- |
-| OpenAI Codex | Completed X announcements classified by an LLM, plus retained historical records |
-| Claude, Gemini, Grok | Completed X announcements classified by an LLM; awaiting announcements when none are confirmed |
+| OpenAI Codex | Announcements of resets underway or completed, plus retained historical records |
+| Claude, Gemini, Grok | Announcements of resets underway or completed, with a waiting state when none are confirmed |
 | Browser notifications | Web Push for new real records; requires backend VAPID configuration and notification permission |
 | Telegram, Feishu, DingTalk, Slack | Subscription preferences are saved; notification delivery is not implemented |
 
@@ -110,9 +110,9 @@ and [`src/types/monitor.ts`](./src/types/monitor.ts) for payload types.
 | --- | --- |
 | `npm run dev` | Start the development server on port 3000 |
 | `npm run lint` | Run TypeScript checks |
-| `npm test` | Test reset analytics, API behavior, and browser push |
+| `npm test` | Test reset analytics, the API client, browser push, search metadata and the Worker |
 | `npm run build` | Build production assets into `dist/` |
-| `npm run preview` | Preview the production build locally |
+| `npm run preview` | Preview the built site and Worker on port 3000 with Wrangler |
 | `npm run deploy` | Build and deploy to Cloudflare Workers |
 
 To check a production build:
@@ -130,15 +130,31 @@ with your backend origin before building. This value is embedded at build time,
 so changing it requires a rebuild. An empty value uses same-origin `/api` paths;
 without a compatible API, the UI uses demo data.
 
+## Product pages and indexing
+
+`npm run build` generates the homepage and `/codex-reset`, `/claude-reset`,
+`/gemini-reset` and `/grok-reset` in eight languages. English uses the bare
+path. Other languages keep the existing query format, e.g. `/gemini-reset?lang=zh`.
+The same build writes `sitemap.xml`, `llms.txt` and `llms-full.txt` to `dist/`.
+Use `npm run preview` after building to check the HTML with JavaScript disabled.
+
+The Worker serves the matching language and adds recent public posts when a
+public HTTPS API origin is configured. It caches only the dated titles, provider
+IDs and source links for 60 seconds. If the API is unavailable, the guide still
+loads. The client dashboard fetches the visitor's own snapshot separately.
+
 ## Deploy to Cloudflare Workers
 
-The frontend uses **Workers Static Assets**. [`wrangler.jsonc`](./wrangler.jsonc)
-serves `dist/` with single-page application fallback.
+Deploy [`src/worker.ts`](./src/worker.ts) together with `dist/` using
+[`wrangler.jsonc`](./wrangler.jsonc). Unknown paths return 404. When adding a
+product, include its path in `assets.run_worker_first`.
 
 1. Set your API origin as described above.
 2. Change `name` in `wrangler.jsonc` for your Worker. Replace the existing
    `resets.page` and `www.resets.page` entries in `routes` with your own custom
-   domains, or remove `routes` to use a `workers.dev` address.
+   domains, or remove `routes` to use a `workers.dev` address. For a different
+   public domain, update `SITE_ORIGIN` in `src/seo/routes.ts`, `public/robots.txt`
+   and the social image URLs in `index.html`.
 3. Sign in and deploy:
 
 ```sh
@@ -166,10 +182,13 @@ src/
   components/    Dashboard, heatmap, history, SEO metadata, and alert controls
   data/          Built-in demo providers and events
   i18n/          Translations for all eight supported languages
+  seo/           Routes, localized guides, metadata and search tests
   services/      API client, local demo adapter, and browser push
   types/         Shared TypeScript data types
   utils/         Reset statistics, filtering, and date helpers
-public/          Service worker, icons, sitemap, robots.txt, and llms.txt
+  worker.ts      Language routing and public announcements
+scripts/         Pre-rendered HTML, sitemap and LLM references
+public/          Service worker, icons and robots.txt
 ```
 
 ## Configuration and credentials

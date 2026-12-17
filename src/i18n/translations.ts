@@ -53,7 +53,6 @@ export interface TranslationDictionary {
   seo: {
     title: string;
     description: string;
-    keywords: string;
   };
   nav: {
     overview: string;
@@ -184,11 +183,9 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
   ...NEW_TRANSLATIONS,
   en: {
     seo: {
-      title: 'Resets.Page – All AI Resets, on One Page | ChatGPT, Claude, Gemini & Grok',
+      title: 'AI Reset Tracker for Codex, Claude, Gemini and Grok | Resets.Page',
       description:
-        'All AI resets, on one page. Track live usage limit resets for ChatGPT, Codex, Claude, Gemini, and Grok with 26-week heatmaps and instant alerts.',
-      keywords:
-        'ChatGPT limit reset, Codex reset tracker, Claude 5 hour limit reset, Gemini quota reset, Grok reset monitor, AI usage limits',
+        'Track public reset announcements for Codex, Claude, Gemini and Grok. Check original posts, explore 26 weeks of history and set up browser alerts.',
     },
     nav: {
       overview: 'Overview',
@@ -288,9 +285,8 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       heading: 'FAQ',
       items: [
         {
-          question: 'How often do ChatGPT Codex, Claude, Gemini, and Grok limits reset?',
-          answer:
-            'ChatGPT / Codex refreshes weekly or via early peak-load resets (@thsottiaux). Claude uses a 5-hour rolling window plus weekly Pro/Max quotas. Gemini resets daily at midnight Pacific Time, and Grok uses a 2-hour rolling chat window with daily DeepSearch resets.',
+          question: 'What does a reset time on Resets.Page mean?',
+          answer: 'Each time marks a public announcement or a labeled community observation. We use AI to classify posts and link to the original when available. History includes resets underway or completed. Plans appear separately. Check the provider for your personal quota.',
         },
         {
           question: 'How do multi-channel reset alerts work?',
@@ -365,11 +361,9 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
   },
   zh: {
     seo: {
-      title: 'Resets.Page — 所有 AI 重置，一页掌握（ChatGPT / Claude / Gemini / Grok）',
+      title: 'AI 额度重置追踪与历史记录 | Codex、Claude、Gemini、Grok',
       description:
-        '所有 AI 重置，一页掌握。实时追踪 ChatGPT、Codex、Claude、Gemini 与 Grok 的额度重置动态、26 周热力图与多渠道提醒。',
-      keywords:
-        'ChatGPT 额度重置, Codex 重置监控, Claude 5小时限流, Gemini 配额刷新, Grok 限额监控',
+        '追踪 Codex、Claude、Gemini 和 Grok 的公开额度重置公告，查看原帖和近 26 周的历史热力图，按平台订阅浏览器提醒。',
     },
     nav: {
       overview: '总览',
@@ -469,9 +463,8 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       heading: '问答',
       items: [
         {
-          question: 'ChatGPT Codex、Claude、Gemini 和 Grok 多久重置一次额度？',
-          answer:
-            'ChatGPT / Codex 按周刷新或由 @thsottiaux 提前重置；Claude 为 5 小时滑动窗口加周度限额；Gemini 在太平洋时间午夜刷新；Grok 为 2 小时滑动对话窗口及每日 DeepSearch 刷新。',
+          question: '本站记录的重置时间代表什么？',
+          answer: '这里显示公告发布时间或标明的社区观察时间。本站用 AI 识别公告，提供可查的原文链接。历史记录包括执行中和已完成的重置，计划单独展示。个人额度以产品内显示为准。',
         },
         {
           question: '如何开启重置通知提醒？',
@@ -546,11 +539,9 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
   },
   ja: {
     seo: {
-      title: 'Resets.Page – すべての AI リセットを、1ページで。（ChatGPT・Claude・Gemini・Grok）',
+      title: 'AI 利用制限のリセット履歴 | Codex・Claude・Gemini・Grok',
       description:
-        'すべての AI リセットを、1ページで。ChatGPT、Codex、Claude、Gemini、Grok の利用制限リセットをリアルタイム追跡。',
-      keywords:
-        'ChatGPT リセット, Codex 制限解除, Claude 5時間制限, Gemini クォータ, Grok 監視',
+        'Codex、Claude、Gemini、Grok の利用制限リセットの告知と原文を確認できます。過去 26 週間の履歴を調べ、ブラウザ通知を設定できます。',
     },
     nav: {
       overview: '概要',
@@ -650,9 +641,8 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       heading: 'FAQ',
       items: [
         {
-          question: 'ChatGPT Codex・Claude・Gemini・Grok の制限はどのくらいでリセットされますか？',
-          answer:
-            'ChatGPT / Codex は週次または高負荷後の早期リセット、Claude は5時間ローリング枠＋週次枠、Gemini は太平洋時間00:00の日次更新、Grok は2時間ローリング枠＋日次 DeepSearch 更新です。',
+          question: '表示されるリセット時刻は何を示していますか？',
+          answer: '時刻は告知またはコミュニティの観測時点です。投稿を AI で分類し、可能な限り原文にリンクします。実施中と完了の記録を履歴に、予定は別に表示します。個人の利用枠は各サービスで確認してください。',
         },
         {
           question: '通知アラートはどのように機能しますか？',

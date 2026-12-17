@@ -1,12 +1,14 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "resets-page",
+  "main": "src/worker.ts",
   "compatibility_date": "2026-12-10",
   "workers_dev": true,
   "preview_urls": false,
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "single-page-application"
+    "binding": "ASSETS",
+    "run_worker_first": ["/", "/codex-reset", "/claude-reset", "/gemini-reset", "/grok-reset", "/_lang/*"]
   },
   "routes": [
     { "pattern": "resets.page", "custom_domain": true },

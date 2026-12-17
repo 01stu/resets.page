@@ -27,6 +27,7 @@ interface EventHistoryTableProps {
   allEvents: ResetEvent[];
   timeZoneMode: TimeZoneMode;
   nowMs: number;
+  initialScope?: 'current' | 'all';
 }
 
 export function EventHistoryTable({
@@ -36,9 +37,10 @@ export function EventHistoryTable({
   allEvents,
   timeZoneMode,
   nowMs,
+  initialScope = 'all',
 }: EventHistoryTableProps) {
   const t = TRANSLATIONS[locale].history;
-  const [scope, setScope] = useState<'current' | 'all'>('all');
+  const [scope, setScope] = useState(initialScope);
   const [query, setQuery] = useState('');
   const [resetType, setResetType] = useState<ResetType | 'all'>('all');
   const typeLabels = RESET_TYPE_LABELS[locale];
@@ -57,7 +59,7 @@ export function EventHistoryTable({
   const visibleEvents = showAllRows ? filteredEvents : filteredEvents.slice(0, 10);
 
   const handleClearFilters = () => {
-    setScope('all');
+    setScope(initialScope);
     setQuery('');
     setResetType('all');
   };
@@ -67,7 +69,7 @@ export function EventHistoryTable({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-baseline gap-2.5">
           <h2 className="text-base font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
-            {t.heading}
+            {scope === 'current' ? `${selectedProvider.name} · ${t.heading}` : t.heading}
           </h2>
           <span className="font-mono-tabular text-xs text-zinc-500 dark:text-zinc-400">
             {t.countPrefix}

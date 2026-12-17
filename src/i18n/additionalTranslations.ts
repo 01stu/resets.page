@@ -3,9 +3,8 @@ import type { TranslationDictionary } from './translations';
 export const NEW_TRANSLATIONS = {
   'zh-TW': {
     seo: {
-      title: 'Resets.Page — 所有 AI 重設，一頁掌握（ChatGPT / Claude / Gemini / Grok）',
-      description: '所有 AI 重設，一頁掌握。即時追蹤 ChatGPT、Codex、Claude、Gemini 與 Grok 的額度重設動態、26 週熱力圖與多管道提醒。',
-      keywords: 'ChatGPT 額度重設, Codex 重設追蹤, Claude 5小時限制, Gemini 配額更新, Grok 額度監控',
+      title: 'AI 額度重設追蹤與歷史紀錄 | Codex、Claude、Gemini、Grok',
+      description: '追蹤 Codex、Claude、Gemini 和 Grok 的公開額度重設公告，查看原文與近 26 週的歷史熱圖，按平台訂閱瀏覽器通知。',
     },
     nav: {
       overview: '總覽', heatmap: '熱力圖', history: '紀錄', faq: '問答', alerts: '訂閱',
@@ -46,8 +45,8 @@ export const NEW_TRANSLATIONS = {
       sectionLabel: '常見問題', heading: '問答',
       items: [
         {
-          question: 'ChatGPT Codex、Claude、Gemini 和 Grok 多久重設一次額度？',
-          answer: 'ChatGPT / Codex 每週更新，或由 @thsottiaux 提前重設；Claude 採用 5 小時滾動視窗加每週配額；Gemini 於太平洋時間午夜更新；Grok 採用 2 小時滾動對話視窗及每日 DeepSearch 更新。',
+          question: '這裡的重設時間代表什麼？',
+          answer: '時間表示公告發布或標示的社群觀測時間。本站用 AI 辨識貼文，盡可能附上原文。紀錄包含進行中與已完成的重設，計畫另列。個人額度請查看各產品的用量。',
         },
         { question: '如何開啟重設通知？', answer: '點選「瀏覽器」選擇想追蹤的 AI 平台，或加入 Telegram 頻道、QQ群接收所有平台的重設通知。' },
       ],
@@ -78,9 +77,8 @@ export const NEW_TRANSLATIONS = {
   },
   ko: {
     seo: {
-      title: 'Resets.Page – 모든 AI 한도 초기화를 한눈에 | ChatGPT, Claude, Gemini & Grok',
-      description: '모든 AI 한도 초기화를 한 페이지에서 확인하세요. ChatGPT, Codex, Claude, Gemini, Grok의 사용 한도 초기화, 26주 히트맵과 알림을 제공합니다.',
-      keywords: 'ChatGPT 한도 초기화, Codex 초기화 추적, Claude 5시간 한도, Gemini 할당량 초기화, Grok 한도 모니터링',
+      title: 'AI 한도 초기화 기록 | Codex, Claude, Gemini, Grok',
+      description: 'Codex, Claude, Gemini, Grok의 사용 한도 초기화 공지와 원문을 확인하고, 26주간의 기록을 살펴보거나 브라우저 알림을 설정하세요.',
     },
     nav: {
       overview: '개요', heatmap: '히트맵', history: '기록', faq: 'FAQ', alerts: '알림',
@@ -121,8 +119,8 @@ export const NEW_TRANSLATIONS = {
       sectionLabel: '자주 묻는 질문', heading: 'FAQ',
       items: [
         {
-          question: 'ChatGPT Codex, Claude, Gemini, Grok의 한도는 얼마나 자주 초기화되나요?',
-          answer: 'ChatGPT / Codex는 매주 또는 @thsottiaux의 조기 초기화로 갱신됩니다. Claude는 5시간 이동 구간과 주간 Pro/Max 한도를 사용합니다. Gemini는 태평양 시간 자정에 매일 초기화되며, Grok는 2시간 이동 대화 구간과 일일 DeepSearch 초기화를 사용합니다.',
+          question: '표시되는 초기화 시간은 무엇을 의미하나요?',
+          answer: '공지 게시 시각 또는 커뮤니티 관측 시각입니다. AI로 게시물을 분류하고 가능한 경우 원문을 연결합니다. 기록에 진행 중이거나 완료된 초기화를 포함하며 예정은 따로 표시합니다. 개인 한도는 해당 서비스에서 확인하세요.',
         },
         { question: '여러 채널의 초기화 알림은 어떻게 설정하나요?', answer: '브라우저 알림에서 원하는 AI 플랫폼을 선택하거나 Telegram 채널 또는 QQ 그룹에 가입해 모든 플랫폼의 알림을 받으세요.' },
       ],
@@ -153,9 +151,8 @@ export const NEW_TRANSLATIONS = {
   },
   fr: {
     seo: {
-      title: 'Resets.Page – Toutes les réinitialisations IA | ChatGPT, Claude, Gemini & Grok',
-      description: 'Toutes les réinitialisations IA sur une seule page. Suivez les quotas de ChatGPT, Codex, Claude, Gemini et Grok, avec une carte sur 26 semaines et des alertes.',
-      keywords: 'réinitialisation limite ChatGPT, suivi Codex, limite Claude 5 heures, quota Gemini, limite Grok',
+      title: 'Suivi des quotas IA | Codex, Claude, Gemini et Grok',
+      description: 'Suivez les annonces de réinitialisation des quotas de Codex, Claude, Gemini et Grok. Consultez les sources, explorez 26 semaines d’historique et activez les alertes.',
     },
     nav: {
       overview: 'Aperçu', heatmap: 'Carte', history: 'Historique', faq: 'FAQ', alerts: 'Alertes',
@@ -196,8 +193,8 @@ export const NEW_TRANSLATIONS = {
       sectionLabel: 'Questions fréquentes', heading: 'FAQ',
       items: [
         {
-          question: 'À quelle fréquence les limites de ChatGPT Codex, Claude, Gemini et Grok sont-elles réinitialisées ?',
-          answer: 'ChatGPT / Codex se renouvelle chaque semaine ou lors de réinitialisations anticipées (@thsottiaux). Claude utilise une fenêtre glissante de 5 heures et des quotas hebdomadaires Pro/Max. Gemini se réinitialise chaque jour à minuit, heure du Pacifique. Grok utilise une fenêtre de discussion de 2 heures et un renouvellement quotidien de DeepSearch.',
+          question: 'À quoi correspond l’heure de réinitialisation affichée ?',
+          answer: 'Elle indique la publication de l’annonce ou l’observation signalée par la communauté. Nous classons les messages par IA et indiquons la source disponible. Les opérations en cours ou terminées figurent dans l’historique, les projets à part. Consultez votre compte pour vos limites.',
         },
         { question: 'Comment configurer les alertes sur plusieurs canaux ?', answer: 'Sélectionnez les plateformes à suivre dans les alertes du navigateur ou rejoignez le canal Telegram ou le groupe QQ pour recevoir toutes les alertes.' },
       ],
@@ -228,9 +225,8 @@ export const NEW_TRANSLATIONS = {
   },
   es: {
     seo: {
-      title: 'Resets.Page – Todos los reinicios de IA | ChatGPT, Claude, Gemini & Grok',
-      description: 'Todos los reinicios de IA en una sola página. Sigue las cuotas de ChatGPT, Codex, Claude, Gemini y Grok con un mapa de 26 semanas y alertas.',
-      keywords: 'reinicio límite ChatGPT, seguimiento Codex, límite Claude 5 horas, cuota Gemini, límite Grok',
+      title: 'Historial de reinicios de IA | Codex, Claude, Gemini y Grok',
+      description: 'Sigue los anuncios de reinicio de cuotas de Codex, Claude, Gemini y Grok. Consulta las fuentes, explora 26 semanas de historial y activa las alertas.',
     },
     nav: {
       overview: 'Resumen', heatmap: 'Mapa', history: 'Historial', faq: 'FAQ', alerts: 'Alertas',
@@ -271,8 +267,8 @@ export const NEW_TRANSLATIONS = {
       sectionLabel: 'Preguntas frecuentes', heading: 'FAQ',
       items: [
         {
-          question: '¿Cada cuánto se reinician los límites de ChatGPT Codex, Claude, Gemini y Grok?',
-          answer: 'ChatGPT / Codex se renueva cada semana o mediante reinicios anticipados (@thsottiaux). Claude utiliza una ventana móvil de 5 horas y cuotas semanales Pro/Max. Gemini se reinicia cada día a medianoche del Pacífico. Grok utiliza una ventana de chat de 2 horas y reinicios diarios de DeepSearch.',
+          question: '¿Qué indica la hora de reinicio publicada?',
+          answer: 'Es la hora del anuncio o de la observación de la comunidad. Clasificamos los mensajes con IA y enlazamos la fuente cuando está disponible. El historial incluye reinicios en curso y completados. Los planes aparecen aparte. Consulta tu cuenta para ver tu cuota.',
         },
         { question: '¿Cómo se configuran las alertas en varios canales?', answer: 'Elige las plataformas que quieres seguir en las alertas del navegador o únete al canal de Telegram o al grupo de QQ para recibir todas las alertas.' },
       ],
@@ -303,9 +299,8 @@ export const NEW_TRANSLATIONS = {
   },
   pt: {
     seo: {
-      title: 'Resets.Page – Todas as reposições de IA | ChatGPT, Claude, Gemini & Grok',
-      description: 'Todas as reposições de IA numa só página. Acompanhe as quotas do ChatGPT, Codex, Claude, Gemini e Grok com um mapa de 26 semanas e alertas.',
-      keywords: 'reposição limite ChatGPT, acompanhamento Codex, limite Claude 5 horas, quota Gemini, limite Grok',
+      title: 'Histórico de reposições de IA | Codex, Claude, Gemini e Grok',
+      description: 'Acompanhe os anúncios de reposição de quotas do Codex, Claude, Gemini e Grok. Consulte as fontes, explore 26 semanas de histórico e ative os alertas.',
     },
     nav: {
       overview: 'Resumo', heatmap: 'Mapa', history: 'Histórico', faq: 'FAQ', alerts: 'Alertas',
@@ -346,8 +341,8 @@ export const NEW_TRANSLATIONS = {
       sectionLabel: 'Perguntas frequentes', heading: 'FAQ',
       items: [
         {
-          question: 'Com que frequência são repostos os limites do ChatGPT Codex, Claude, Gemini e Grok?',
-          answer: 'O ChatGPT / Codex renova-se semanalmente ou através de reposições antecipadas (@thsottiaux). O Claude usa uma janela móvel de 5 horas e quotas semanais Pro/Max. O Gemini repõe os limites diariamente à meia-noite do Pacífico. O Grok usa uma janela de conversa de 2 horas e reposições diárias do DeepSearch.',
+          question: 'O que indica a hora de reposição apresentada?',
+          answer: 'É a hora do anúncio ou da observação da comunidade. Classificamos as publicações com IA e indicamos a fonte disponível. O histórico inclui reposições em curso e concluídas. Os planos aparecem à parte. Consulte a sua conta para ver a sua quota.',
         },
         { question: 'Como configurar alertas em vários canais?', answer: 'Escolha as plataformas a acompanhar nos alertas do navegador ou adira ao canal do Telegram ou ao grupo QQ para receber todos os alertas.' },
       ],

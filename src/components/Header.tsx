@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { LOCALE_OPTIONS, TRANSLATIONS } from '../i18n/translations';
 import type { Locale } from '../types/monitor';
 import { BrandLogo } from './BrandLogo';
+import { pagePath } from '../seo/routes';
 
 interface HeaderProps {
   locale: Locale;
@@ -83,7 +84,7 @@ export function Header({
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 sm:gap-x-8 px-4 py-3 sm:px-6 lg:px-8">
         {/* Zone 1: Brand mark + wordmark + subtitle */}
         <a
-          href="#overview"
+          href={pagePath(null, locale)}
           className="flex items-center gap-2.5 shrink-0"
         >
           <BrandLogo className="h-7 w-7 sm:h-8 sm:w-8 shrink-0 text-zinc-950 dark:text-zinc-50" />
