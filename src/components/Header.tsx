@@ -1,5 +1,5 @@
 import { Check, ChevronDown, Globe, Moon, Sun } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { LOCALE_OPTIONS, TRANSLATIONS } from '../i18n/translations';
 import type { Locale } from '../types/monitor';
 import { BrandLogo } from './BrandLogo';
@@ -26,23 +26,10 @@ export function Header({
   const languageLabel = TRANSLATIONS[locale].hero.languageLabel;
 
   const [menuOpen, setMenuOpen] = useState(false);
-  const [filterQuery, setFilterQuery] = useState('');
   const dropdownRef = useRef<HTMLDivElement | null>(null);
 
   const activeOption =
     LOCALE_OPTIONS.find((opt) => opt.id === locale) ?? LOCALE_OPTIONS[0];
-
-  const filteredOptions = useMemo(() => {
-    const q = filterQuery.trim().toLowerCase();
-    if (!q) return LOCALE_OPTIONS;
-    return LOCALE_OPTIONS.filter(
-      (opt) =>
-        opt.nativeLabel.toLowerCase().includes(q) ||
-        opt.label.toLowerCase().includes(q) ||
-        opt.shortCode.toLowerCase().includes(q) ||
-        opt.id.toLowerCase().includes(q)
-    );
-  }, [filterQuery]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -50,14 +37,12 @@ export function Header({
     const handlePointerDown = (event: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
         setMenuOpen(false);
-        setFilterQuery('');
       }
     };
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setMenuOpen(false);
-        setFilterQuery('');
       }
     };
 
@@ -72,7 +57,6 @@ export function Header({
   const handleSelectLocale = (nextLocale: Locale) => {
     onChangeLocale(nextLocale);
     setMenuOpen(false);
-    setFilterQuery('');
   };
 
   return (
@@ -203,23 +187,10 @@ export function Header({
               <div
                 role="listbox"
                 aria-label={languageLabel}
-                className="absolute right-0 z-40 mt-2 w-48 overflow-hidden rounded-xl border border-zinc-200 bg-white p-1.5 shadow-xl dark:border-[#242936] dark:bg-[#141820] dark:shadow-[0_18px_40px_-12px_rgba(0,0,0,0.8)]"
+                className="absolute right-0 z-40 mt-2 w-36 overflow-hidden rounded-xl border border-zinc-200 bg-white p-1.5 shadow-xl dark:border-[#242936] dark:bg-[#141820] dark:shadow-[0_18px_40px_-12px_rgba(0,0,0,0.8)]"
               >
-                {LOCALE_OPTIONS.length > 6 && (
-                  <div className="mb-1 px-1 pt-0.5">
-                    <input
-                      type="text"
-                      value={filterQuery}
-                      onChange={(e) => setFilterQuery(e.target.value)}
-                      placeholder={t.languageSearchPlaceholder}
-                      aria-label={languageLabel}
-                      className="w-full rounded-md border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-400 focus:outline-none dark:border-[#2A303E] dark:bg-[#0D1016] dark:text-zinc-100"
-                    />
-                  </div>
-                )}
-
                 <div className="max-h-72 space-y-0.5 overflow-y-auto">
-                  {filteredOptions.map((opt) => {
+                  {LOCALE_OPTIONS.map((opt) => {
                     const selected = opt.id === locale;
                     return (
                       <button
@@ -236,14 +207,9 @@ export function Header({
                         }`}
                       >
                         <span className="truncate">{opt.nativeLabel}</span>
-                        <span className="ml-2 flex items-center gap-1.5 shrink-0">
-                          <span className="font-mono-tabular text-[11px] text-zinc-400 dark:text-zinc-500">
-                            {opt.shortCode}
-                          </span>
-                          {selected && (
-                            <Check className="h-3.5 w-3.5 text-zinc-900 dark:text-zinc-100" aria-hidden="true" />
-                          )}
-                        </span>
+                        {selected && (
+                          <Check className="ml-2 h-3.5 w-3.5 shrink-0 text-zinc-900 dark:text-zinc-100" aria-hidden="true" />
+                        )}
                       </button>
                     );
                   })}
