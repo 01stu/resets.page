@@ -2,7 +2,7 @@ import { LOCALE_OPTIONS, TRANSLATIONS } from '../i18n/translations';
 import { RESOURCES_TEXT } from '../i18n/resources';
 import type { Locale } from '../types/monitor';
 import { monthLabel, monthOf, type Archive, type ArchiveEvent } from './archive';
-import { GUIDES, REFERENCES } from './guides';
+import { GUIDES, REFERENCES, type FaqItem } from './guides';
 import { isResource, pagePath, PROVIDERS, SITE_ORIGIN, type SitePage } from './routes';
 
 export function pageContent(id: SitePage, locale: Locale, monthEvents: ArchiveEvent[] = []) {
@@ -24,7 +24,7 @@ export function pageContent(id: SitePage, locale: Locale, monthEvents: ArchiveEv
   const title = guide ? `${guide.title} | Resets.Page` : t.seo.title;
   const description = guide ? guide.summary : t.seo.description;
   const heading = guide ? guide.title : t.overview.heading;
-  const faq = guide ? [{ question: guide.question, answer: guide.answer }, ...t.faq.items] : t.faq.items;
+  const faq: FaqItem[] = guide ? guide.faq : t.faq.items;
   return { title, description, heading, faq };
 }
 
@@ -67,8 +67,9 @@ export function pageInfo(id: SitePage, locale: Locale, archive?: Archive | null)
       },
       {
         '@type': 'FAQPage', '@id': canonical + '#faq', inLanguage: lang.htmlLang,
-        mainEntity: (id ? faq.slice(0, 1) : faq).map(({ question, answer }) => ({
-          '@type': 'Question', name: question, acceptedAnswer: { '@type': 'Answer', text: answer },
+        mainEntity: faq.map(({ question, answer, source }) => ({
+          '@type': 'Question', name: question,
+          acceptedAnswer: { '@type': 'Answer', text: answer, ...(source && { citation: source[1] }) },
         })),
       }]),
     ],

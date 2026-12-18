@@ -51,8 +51,8 @@ test('page titles, cited links and structured answers match visible content in e
   for (const page of [null, ...PROVIDER_IDS]) {
     for (const { id: locale } of LOCALE_OPTIONS) {
       const props = { page, locale };
-      const html = renderToStaticMarkup(createElement(PageHeading, props))
-        + renderToStaticMarkup(createElement(ResetGuideFaq, props));
+      const faqHtml = renderToStaticMarkup(createElement(ResetGuideFaq, props));
+      const html = renderToStaticMarkup(createElement(PageHeading, props)) + faqHtml;
       const { tags } = headTags(page, locale);
       const graph = JSON.parse(tags.find(tag => tag.tag === 'script')!.text!)['@graph'];
       const doc = graph.find((item: { '@type': string }) => item['@type'] === 'WebPage');
@@ -63,10 +63,22 @@ test('page titles, cited links and structured answers match visible content in e
       assert.ok(html.includes(escapeHtml(doc.description)));
       for (const url of doc.citation ?? []) assert.ok(html.includes(`href="${url}"`));
       const faq = graph.find((item: { '@type': string }) => item['@type'] === 'FAQPage');
-      for (const question of faq.mainEntity) {
-        assert.ok(html.includes(escapeHtml(question.name)));
-        assert.ok(html.includes(escapeHtml(question.acceptedAnswer.text)));
+      const rows = [...faqHtml.matchAll(/<details\b[^>]*>(.*?)<\/details>/gs)];
+      assert.equal(rows.length, 5, doc.url);
+      assert.equal(faq.mainEntity.length, rows.length, doc.url);
+      const names = new Set<string>();
+      for (const [index, [, row]] of rows.entries()) {
+        const { name, acceptedAnswer } = faq.mainEntity[index];
+        assert.ok(name.trim() && acceptedAnswer.text.trim());
+        assert.ok(row.includes(escapeHtml(name)));
+        assert.ok(row.includes(`<p>${escapeHtml(acceptedAnswer.text)}</p>`));
+        if (acceptedAnswer.citation) {
+          assert.ok(doc.citation.includes(acceptedAnswer.citation));
+          assert.ok(row.includes(`href="${acceptedAnswer.citation}"`));
+        }
+        names.add(name);
       }
+      assert.equal(names.size, rows.length, doc.url);
     }
   }
 });

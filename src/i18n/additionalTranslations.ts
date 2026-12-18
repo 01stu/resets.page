@@ -42,13 +42,16 @@ export const NEW_TRANSLATIONS = {
       colPlatform: '平台', colDetails: '事件', colTime: '時間', collapseRows: '收合', expandPrefix: '展開全部 ', expandSuffix: '',
     },
     faq: {
-      sectionLabel: '常見問題', heading: '問答',
+      sectionLabel: '常見問題', heading: '常見問題',
       items: [
         {
           question: '這裡的重設時間代表什麼？',
           answer: '時間表示公告發布或標示的社群觀測時間。本站用 AI 辨識貼文，盡可能附上原文。紀錄包含進行中與已完成的重設，計畫另列。個人額度請查看各產品的用量。',
         },
-        { question: '如何開啟重設通知？', answer: '點選「瀏覽器」選擇想追蹤的 AI 平台，或加入 Telegram 頻道、QQ群接收所有平台的重設通知。' },
+        { question: '如何只接收特定平台的重設通知？', answer: '點選「瀏覽器」，勾選要追蹤的平台並允許通知。想接收全部平台的消息，也可以加入 Telegram 頻道或 QQ 群。' },
+        { question: '如何查看 Codex、Claude、Gemini 和 Grok 今天是否重設？', answer: '選擇平台後，頁面上方會顯示今天（UTC）是否收錄了新公告。請查看原文確認適用方案。個人額度也可能在沒有公告時照常更新。' },
+        { question: '立即重設和手動重設（Banked Reset）有何不同？', answer: '立即重設會自動恢復適用帳號的額度。手動重設則需自行使用。本站在平台發放機會時就會記錄，即使你稍後才使用。' },
+        { question: '可以用熱力圖預測下次重設嗎？', answer: '無法預測。熱力圖顯示過去 26 週的紀錄，月度紀錄可用來比較同一平台的公告間隔。平均間隔無法確定下次公告的日期。' },
       ],
     },
     subModal: {
@@ -122,7 +125,10 @@ export const NEW_TRANSLATIONS = {
           question: '표시되는 초기화 시간은 무엇을 의미하나요?',
           answer: '공지 게시 시각 또는 커뮤니티 관측 시각입니다. AI로 게시물을 분류하고 가능한 경우 원문을 연결합니다. 기록에 진행 중이거나 완료된 초기화를 포함하며 예정은 따로 표시합니다. 개인 한도는 해당 서비스에서 확인하세요.',
         },
-        { question: '여러 채널의 초기화 알림은 어떻게 설정하나요?', answer: '브라우저 알림에서 원하는 AI 플랫폼을 선택하거나 Telegram 채널 또는 QQ 그룹에 가입해 모든 플랫폼의 알림을 받으세요.' },
+        { question: '특정 플랫폼의 초기화 알림만 받을 수 있나요?', answer: '브라우저 알림에서 원하는 플랫폼을 선택하고 알림 권한을 허용하세요. 전체 알림은 Telegram 채널이나 QQ 그룹에서 받을 수 있습니다.' },
+        { question: '오늘 Codex, Claude, Gemini, Grok 초기화 공지가 있었나요?', answer: '플랫폼을 선택하면 오늘(UTC) 수집된 공지가 있는지 표시됩니다. 적용되는 요금제는 원문에서 확인하세요. 개인 한도는 공지가 없어도 갱신될 수 있습니다.' },
+        { question: '즉시 초기화와 Banked Reset은 어떻게 다른가요?', answer: '즉시 초기화는 대상 계정의 한도를 자동으로 복구합니다. Banked Reset은 직접 사용하는 초기화 기회입니다. 나중에 사용해도 기록에는 지급일이 표시됩니다.' },
+        { question: '히트맵으로 다음 초기화를 예측할 수 있나요?', answer: '아니요. 히트맵은 지난 26주간의 기록을 보여 줍니다. 월별 기록에서 같은 플랫폼의 과거 공지 간격을 비교할 수 있지만 다음 공지 날짜는 알 수 없습니다.' },
       ],
     },
     subModal: {
@@ -196,7 +202,10 @@ export const NEW_TRANSLATIONS = {
           question: 'À quoi correspond l’heure de réinitialisation affichée ?',
           answer: 'Elle indique la publication de l’annonce ou l’observation signalée par la communauté. Nous classons les messages par IA et indiquons la source disponible. Les opérations en cours ou terminées figurent dans l’historique, les projets à part. Consultez votre compte pour vos limites.',
         },
-        { question: 'Comment configurer les alertes sur plusieurs canaux ?', answer: 'Sélectionnez les plateformes à suivre dans les alertes du navigateur ou rejoignez le canal Telegram ou le groupe QQ pour recevoir toutes les alertes.' },
+        { question: 'Comment recevoir les alertes d’une seule plateforme ?', answer: 'Choisissez la plateforme dans les alertes du navigateur et autorisez les notifications. Le canal Telegram et le groupe QQ diffusent les alertes des quatre plateformes.' },
+        { question: 'Codex, Claude, Gemini ou Grok ont-ils annoncé une réinitialisation aujourd’hui ?', answer: 'Sélectionnez une plateforme pour voir les annonces du jour en UTC. Le message original précise les offres concernées. Votre quota peut aussi se renouveler sans annonce publique.' },
+        { question: 'Quelle différence entre une réinitialisation immédiate et un Banked Reset ?', answer: 'La première rétablit automatiquement le quota des comptes éligibles. Un Banked Reset doit être activé par vos soins. Nous le comptons le jour où il est accordé.' },
+        { question: 'La carte des réinitialisations permet-elle de prévoir la suivante ?', answer: 'Non. La carte retrace les 26 dernières semaines. Les archives mensuelles permettent de comparer les intervalles passés pour chaque plateforme, sans prédire la date de la prochaine annonce.' },
       ],
     },
     subModal: {
@@ -270,7 +279,10 @@ export const NEW_TRANSLATIONS = {
           question: '¿Qué indica la hora de reinicio publicada?',
           answer: 'Es la hora del anuncio o de la observación de la comunidad. Clasificamos los mensajes con IA y enlazamos la fuente cuando está disponible. El historial incluye reinicios en curso y completados. Los planes aparecen aparte. Consulta tu cuenta para ver tu cuota.',
         },
-        { question: '¿Cómo se configuran las alertas en varios canales?', answer: 'Elige las plataformas que quieres seguir en las alertas del navegador o únete al canal de Telegram o al grupo de QQ para recibir todas las alertas.' },
+        { question: '¿Cómo recibo alertas de una sola plataforma?', answer: 'Elige la plataforma en las alertas del navegador y permite las notificaciones. Para recibir todas las alertas, únete al canal de Telegram o al grupo de QQ.' },
+        { question: '¿Han anunciado hoy un reinicio Codex, Claude, Gemini o Grok?', answer: 'Selecciona una plataforma para ver si registramos un anuncio hoy en UTC. Revisa los planes incluidos en la publicación original. Tu cuota puede renovarse sin un anuncio público.' },
+        { question: '¿Qué diferencia hay entre un reinicio inmediato y un Banked Reset?', answer: 'El reinicio inmediato restaura automáticamente la cuota de las cuentas incluidas. Un Banked Reset requiere que lo actives. Lo registramos el día en que se concede, aunque lo uses después.' },
+        { question: '¿El mapa de calor permite predecir el próximo reinicio?', answer: 'No. El mapa muestra las últimas 26 semanas. En el archivo mensual puedes comparar los intervalos entre anuncios de cada plataforma, pero la media no predice la siguiente fecha.' },
       ],
     },
     subModal: {
@@ -344,7 +356,10 @@ export const NEW_TRANSLATIONS = {
           question: 'O que indica a hora de reposição apresentada?',
           answer: 'É a hora do anúncio ou da observação da comunidade. Classificamos as publicações com IA e indicamos a fonte disponível. O histórico inclui reposições em curso e concluídas. Os planos aparecem à parte. Consulte a sua conta para ver a sua quota.',
         },
-        { question: 'Como configurar alertas em vários canais?', answer: 'Escolha as plataformas a acompanhar nos alertas do navegador ou adira ao canal do Telegram ou ao grupo QQ para receber todos os alertas.' },
+        { question: 'Como recebo alertas de uma só plataforma?', answer: 'Escolha a plataforma nos alertas do navegador e autorize as notificações. Para receber todos os alertas, adira ao canal do Telegram ou ao grupo QQ.' },
+        { question: 'O Codex, o Claude, o Gemini ou o Grok anunciaram uma reposição hoje?', answer: 'Selecione uma plataforma para ver se registámos um anúncio hoje em UTC. Consulte os planos abrangidos na publicação original. A sua quota pode renovar-se sem anúncio público.' },
+        { question: 'Qual é a diferença entre uma reposição imediata e um Banked Reset?', answer: 'A reposição imediata restaura automaticamente a quota das contas abrangidas. Um Banked Reset requer ativação manual. Registamos a data de atribuição, mesmo que o utilize mais tarde.' },
+        { question: 'O mapa de calor permite prever a próxima reposição?', answer: 'Não. O mapa mostra as últimas 26 semanas. O arquivo mensal permite comparar os intervalos entre anúncios de cada plataforma, mas a média não prevê a data do próximo anúncio.' },
       ],
     },
     subModal: {

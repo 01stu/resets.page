@@ -7,11 +7,12 @@ import { BrandLogo } from '../src/components/BrandLogo';
 import { ProviderIcon } from '../src/components/ProviderIcons';
 import { LOCALE_OPTIONS, TRANSLATIONS } from '../src/i18n/translations';
 import { GUIDES, REFERENCES } from '../src/seo/guides';
-import { assetPath, isResource, pagePath, PROVIDERS, PROVIDER_IDS, RESOURCES, SITE_ORIGIN, type SitePage } from '../src/seo/routes';
+import { assetPath, isResource, pagePath, PROVIDERS, PROVIDER_IDS, RESOURCES, SITE_ORIGIN, type PageId, type SitePage } from '../src/seo/routes';
 import type { Locale } from '../src/types/monitor';
 import { Footer } from '../src/components/Footer';
 import { documentHtml, LanguageLinks, resourceHtml, sitemapEntries } from '../src/seo/document';
 import { RESOURCES_TEXT } from '../src/i18n/resources';
+import { pageContent } from '../src/seo/pageInfo';
 
 const template = readFileSync('dist/index.html', 'utf8');
 const headSlot = '<meta name="page-template" />';
@@ -86,15 +87,25 @@ ${TRANSLATIONS.en.faq.items[0].answer} A Banked Reset is counted at issuance. It
 ${LOCALE_OPTIONS.map(opt => `[${opt.nativeLabel}](${SITE_ORIGIN}${pagePath(null, opt.id)})`).join(' · ')}
 `;
 writeFileSync('dist/llms.txt', intro + `\n[Provider guides and sources](${SITE_ORIGIN}/llms-full.txt)\n`);
+function faqMarkdown(page: PageId) {
+  return pageContent(page, 'en').faq.map(({ question, answer, source }) =>
+    `### ${question}\n\n${answer}` + (source ? `\n\n[${source[0]}](${source[1]})` : '')
+  ).join('\n\n');
+}
+
 writeFileSync('dist/llms-full.txt', intro + `
+## [${TRANSLATIONS.en.faq.sectionLabel}](${SITE_ORIGIN}/#faq)
+
+${faqMarkdown(null)}
+
 ## [${RESOURCES_TEXT.en.methodology}](${SITE_ORIGIN}/sources#method)
 
 ${RESOURCES_TEXT.en.selection}
 
 ${RESOURCES_TEXT.en.calculation}
 ` + PROVIDER_IDS.map(id => {
-  const { title, summary, question, answer } = GUIDES.en[id];
+  const { title, summary } = GUIDES.en[id];
   const { handle } = PROVIDERS[id];
-  return `\n## [${title}](${SITE_ORIGIN}${pagePath(id, 'en')})\n\n${summary}\n\n${question}\n\n${answer}\n\n- [@${handle}](https://x.com/${handle})\n${REFERENCES[id].map(([label, url]) => `- [${label}](${url})`).join('\n')}\n`;
+  return `\n## [${title}](${SITE_ORIGIN}${pagePath(id, 'en')})\n\n${summary}\n\n${faqMarkdown(id)}\n\n- [@${handle}](https://x.com/${handle})\n${REFERENCES[id].map(([label, url]) => `- [${label}](${url})`).join('\n')}\n`;
 }).join(''));
 console.log(`Rendered ${pages.length * LOCALE_OPTIONS.length} pages, sitemap and LLM references. Monthly pages render on demand.`);
