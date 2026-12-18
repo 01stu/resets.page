@@ -11,6 +11,7 @@ interface HeaderProps {
   isDark: boolean;
   onSetTheme: (dark: boolean) => void;
   onOpenSubscriptions: () => void;
+  dashboardHref?: string;
 }
 
 export function Header({
@@ -19,6 +20,7 @@ export function Header({
   isDark,
   onSetTheme,
   onOpenSubscriptions,
+  dashboardHref = '',
 }: HeaderProps) {
   const t = TRANSLATIONS[locale].nav;
   const languageLabel = TRANSLATIONS[locale].hero.languageLabel;
@@ -106,25 +108,25 @@ export function Header({
           className="hidden lg:flex items-center gap-4 text-sm font-medium text-zinc-600 dark:text-zinc-400"
         >
           <a
-            href="#overview"
+            href={`${dashboardHref}#overview`}
             className="transition-colors duration-150 hover:text-zinc-950 dark:hover:text-zinc-50 whitespace-nowrap shrink-0"
           >
             {t.overview}
           </a>
           <a
-            href="#heatmap"
+            href={`${dashboardHref}#heatmap`}
             className="transition-colors duration-150 hover:text-zinc-950 dark:hover:text-zinc-50 whitespace-nowrap shrink-0"
           >
             {t.heatmap}
           </a>
           <a
-            href="#history"
+            href={`${dashboardHref}#history`}
             className="transition-colors duration-150 hover:text-zinc-950 dark:hover:text-zinc-50 whitespace-nowrap shrink-0"
           >
             {t.history}
           </a>
           <a
-            href="#faq"
+            href={`${dashboardHref}#faq`}
             className="transition-colors duration-150 hover:text-zinc-950 dark:hover:text-zinc-50 whitespace-nowrap shrink-0"
           >
             {t.faq}

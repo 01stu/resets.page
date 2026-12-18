@@ -8,7 +8,10 @@
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    "run_worker_first": ["/", "/codex-reset", "/claude-reset", "/gemini-reset", "/grok-reset", "/_lang/*"]
+    "run_worker_first": [
+      "/", "/codex-reset", "/claude-reset", "/gemini-reset", "/grok-reset", "/_lang/*",
+      "/history", "/history/*", "/guides", "/sources", "/sitemap.xml", "/llms.txt", "/llms-full.txt"
+    ]
   },
   "routes": [
     { "pattern": "resets.page", "custom_domain": true },

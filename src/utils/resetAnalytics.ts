@@ -126,10 +126,10 @@ function formatMonthLabel(monthIndex: number, locale: Locale): string {
     .format(new Date(2026, monthIndex, 1));
 }
 
-export function computeProviderStats(
-  events: ResetEvent[],
+export function computeProviderStats<T extends Pick<ResetEvent, 'timestamp' | 'type'>>(
+  events: T[],
   nowMs: number = Date.now()
-): ProviderStats {
+): Omit<ProviderStats, 'latestEvent'> & { latestEvent: T | null } {
   if (events.length === 0) {
     return {
       totalResets: 0,

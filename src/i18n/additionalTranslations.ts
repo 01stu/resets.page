@@ -73,7 +73,7 @@ export const NEW_TRANSLATIONS = {
       localDemoNotice: '本機示範模式：目前顯示範例資料。感謝與其他管道設定儲存在目前瀏覽器；瀏覽器推播需連線至後端。按下同步可重新連線。',
       loadErrorFallback: '無法載入監控資料，請稍後再試。', retry: '重試',
     },
-    footer: { tagline: 'Resets.Page' },
+    footer: { tagline: '獨立的 AI 額度重設追蹤平台' },
   },
   ko: {
     seo: {
@@ -147,7 +147,7 @@ export const NEW_TRANSLATIONS = {
       localDemoNotice: '로컬 데모 모드: 예시 데이터를 표시합니다. 감사와 다른 채널 설정은 브라우저에 저장됩니다. 브라우저 푸시는 백엔드 연결이 필요합니다. 동기화로 다시 연결하세요.',
       loadErrorFallback: '모니터링 데이터를 불러오지 못했습니다. 다시 시도하세요.', retry: '다시 시도',
     },
-    footer: { tagline: 'Resets.Page' },
+    footer: { tagline: 'AI 사용량 초기화를 추적하는 독립 사이트' },
   },
   fr: {
     seo: {
@@ -221,7 +221,7 @@ export const NEW_TRANSLATIONS = {
       localDemoNotice: 'Mode démo local : affichage d’exemples. Les remerciements et les préférences des autres canaux sont enregistrés dans le navigateur. Web Push nécessite le serveur. Synchronisez pour vous reconnecter.',
       loadErrorFallback: 'Impossible de charger les données. Veuillez réessayer.', retry: 'Réessayer',
     },
-    footer: { tagline: 'Resets.Page' },
+    footer: { tagline: 'Suivi indépendant des réinitialisations de quotas IA' },
   },
   es: {
     seo: {
@@ -295,7 +295,7 @@ export const NEW_TRANSLATIONS = {
       localDemoNotice: 'Modo de demostración local: se muestran ejemplos. Los agradecimientos y las preferencias de otros canales se guardan en el navegador. Web Push necesita conexión al servidor. Sincroniza para reconectar.',
       loadErrorFallback: 'No se pudieron cargar los datos. Inténtalo de nuevo.', retry: 'Reintentar',
     },
-    footer: { tagline: 'Resets.Page' },
+    footer: { tagline: 'Seguimiento independiente de reinicios de cuotas de IA' },
   },
   pt: {
     seo: {
@@ -369,6 +369,6 @@ export const NEW_TRANSLATIONS = {
       localDemoNotice: 'Modo de demonstração local: a mostrar exemplos. Os agradecimentos e as preferências dos outros canais são guardados no navegador. O Web Push precisa de ligação ao servidor. Sincronize para voltar a ligar.',
       loadErrorFallback: 'Não foi possível carregar os dados. Tente novamente.', retry: 'Tentar novamente',
     },
-    footer: { tagline: 'Resets.Page' },
+    footer: { tagline: 'Monitor independente de reposições de quotas de IA' },
   },
 } satisfies Record<'zh-TW' | 'ko' | 'fr' | 'es' | 'pt', TranslationDictionary>;

@@ -21,6 +21,7 @@ React + TypeScript frontend.
 - **26-week heatmap:** immediate resets appear in orange, Banked Resets in purple,
   and mixed days in both colors. Select a day to inspect records and their type labels.
 - **Searchable history:** filter records by platform and reset type and search event details.
+- The footer links to a monthly archive, platform guides, data sources and `llms.txt`.
 - **Time zones:** display event timestamps in your local time or the source's
   time zone.
 - **Browser alerts:** subscribe to new real reset records through Web Push when
@@ -130,18 +131,25 @@ with your backend origin before building. This value is embedded at build time,
 so changing it requires a rebuild. An empty value uses same-origin `/api` paths;
 without a compatible API, the UI uses demo data.
 
-## Product pages and indexing
+## Public pages and indexing
 
-`npm run build` generates the homepage and `/codex-reset`, `/claude-reset`,
-`/gemini-reset` and `/grok-reset` in eight languages. English uses the bare
-path. Other languages keep the existing query format, e.g. `/gemini-reset?lang=zh`.
-The same build writes `sitemap.xml`, `llms.txt` and `llms-full.txt` to `dist/`.
-Use `npm run preview` after building to check the HTML with JavaScript disabled.
+`npm run build` pre-renders the homepage, four product pages (`/codex-reset`,
+`/claude-reset`, `/gemini-reset`, `/grok-reset`), `/history`, `/guides` and
+`/sources` in eight languages. English uses the bare path. Other languages
+use a query parameter such as `/history?lang=zh`. Use `npm run preview` to
+inspect the HTML with JavaScript disabled.
 
-The Worker serves the matching language and adds recent public posts when a
-public HTTPS API origin is configured. It caches only the dated titles, provider
-IDs and source links for 60 seconds. If the API is unavailable, the guide still
-loads. The client dashboard fetches the visitor's own snapshot separately.
+With a public HTTPS API configured, the Worker adds recent announcements and
+renders `/history/YYYY-MM` on demand for each UTC month with records. It adds
+those pages to `sitemap.xml`, `llms.txt` and `llms-full.txt` without a rebuild.
+The archive labels community observations and counts manual credits when issued.
+An empty month returns 404. If the public feed fails, the archive returns 503
+with `Retry-After` and the guides remain available.
+
+The Worker caches public event dates, provider IDs, reset types, localized titles,
+observation labels, source links and account check times for 60 seconds.
+It excludes demo data and visitor preferences. The browser requests personal
+subscription settings separately.
 
 ## Deploy to Cloudflare Workers
 

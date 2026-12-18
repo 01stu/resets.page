@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { EventHistoryTable } from './components/EventHistoryTable';
+import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { LatestResetHero } from './components/LatestResetHero';
 import { ProviderOverviewStrip } from './components/ProviderOverviewStrip';
 import { PageHeading, ResetGuideFaq } from './components/ResetGuideFaq';
 import { ResetHeatmap } from './components/ResetHeatmap';
+import { ResourceContent } from './components/ResourceContent';
 import { SeoHead } from './components/SeoHead';
 import { SubscriptionModal } from './components/SubscriptionModal';
 import { CodexStatusPanel } from './components/CodexStatusPanel';
@@ -27,7 +29,8 @@ import type {
   TimeZoneMode,
 } from './types/monitor';
 import { computeProviderStats } from './utils/resetAnalytics';
-import { pagePath, providerFromPath, type PageId } from './seo/routes';
+import { pagePath, providerFromPath, resourceFromPath, type PageId } from './seo/routes';
+import { publicArchive, type Archive } from './seo/archive';
 
 const THEME_STORAGE_KEY = 'ai_resets_theme_mode';
 const LOCALE_STORAGE_KEY = 'ai_resets_locale_v1';
@@ -50,6 +53,12 @@ function getInitialLocale(): Locale {
 }
 
 export default function App() {
+  // Resources use normal document navigation. Product tabs share the dashboard.
+  const resource = resourceFromPath(window.location.pathname);
+  const [archive, setArchive] = useState<Archive | null>(() => {
+    const data = document.getElementById('public-archive')?.textContent;
+    return data ? JSON.parse(data) : null;
+  });
   const [initialSnapshot] = useState(() => monitorApi.getDemoSnapshot());
   const [locale, setLocale] = useState<Locale>(getInitialLocale);
   const [providers, setProviders] = useState<AIProvider[]>(initialSnapshot.providers);
@@ -149,6 +158,10 @@ export default function App() {
   }, []);
 
   const applySnapshot = useCallback((snapshot: MonitorSnapshot) => {
+    if (resource && resource !== 'guides') {
+      const next = publicArchive(snapshot);
+      if (next) setArchive(next);
+    }
     setRefreshFailed(false);
     setProviders(snapshot.providers);
     setEvents(snapshot.events);
@@ -161,7 +174,7 @@ export default function App() {
     setMonitorSync(snapshot.monitorSync);
     setAnnouncements(snapshot.announcements ?? []);
     setNowMs(Date.now());
-  }, []);
+  }, [resource]);
 
   useEffect(() => {
     if (!notice) return;
@@ -202,19 +215,21 @@ export default function App() {
 
   useEffect(() => {
     void loadSnapshot();
+    if (resource) return;
     return startSnapshotPolling(() => void loadSnapshot('auto'));
-  }, [loadSnapshot]);
+  }, [loadSnapshot, resource]);
 
   useEffect(() => {
     updateBrowserPushWorker();
   }, []);
 
   useEffect(() => {
+    if (resource) return;
     const timer = window.setInterval(() => {
       setNowMs(Date.now());
     }, 30000);
     return () => window.clearInterval(timer);
-  }, []);
+  }, [resource]);
 
   const providersById = useMemo(() => {
     return providers.reduce<Record<AIProviderId, AIProvider>>((acc, provider) => {
@@ -323,23 +338,24 @@ export default function App() {
 
   return (
     <div className="min-h-screen text-zinc-950 dark:text-zinc-100">
-      <SeoHead locale={locale} page={page} />
+      <SeoHead locale={locale} page={resource ?? page} archive={archive} />
 
       <Header
         locale={locale}
         onChangeLocale={handleChangeLocale}
         isDark={isDark}
+        dashboardHref={resource ? pagePath(null, locale) : undefined}
         onSetTheme={setIsDark}
         onOpenSubscriptions={() => setSubModalChannel('browser')}
       />
 
       <main id="main-content" className="mx-auto max-w-6xl space-y-10 px-4 py-8 sm:px-6 lg:px-8">
-        {!isLoading && demoMode && (isLocalMode || !codexSync) && (
+        {!resource && !isLoading && demoMode && (isLocalMode || !codexSync) && (
           <p role="note" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-200">
             {isLocalMode ? t.notices.localDemoNotice : t.notices.demoNotice}
           </p>
         )}
-        {refreshFailed && !isLocalMode && (
+        {!resource && refreshFailed && !isLocalMode && (
           <p role="status" className="text-xs text-amber-700 dark:text-amber-300">{t.notices.loadErrorFallback}</p>
         )}
         {notice && (
@@ -359,7 +375,9 @@ export default function App() {
           </div>
         )}
 
-        {isLoading ? (
+        {resource ? (
+          <ResourceContent page={resource} locale={locale} archive={archive} loading={isLoading} />
+        ) : isLoading ? (
           <div className="space-y-6" aria-busy="true" aria-label={t.notices.loadingLabel}>
             <PageHeading page={page} locale={locale} />
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -451,35 +469,10 @@ export default function App() {
             )}
           </>
         )}
-        <ResetGuideFaq page={page} locale={locale} />
+        {!resource && <ResetGuideFaq page={page} locale={locale} />}
       </main>
 
-      <footer className="mt-12 border-t border-zinc-200/80 dark:border-[#1E232E]">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-6 text-xs text-zinc-500 sm:flex-row sm:px-6 lg:px-8 dark:text-zinc-400">
-          <div>{t.footer.tagline}</div>
-          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
-            <a
-              href="/llms.txt"
-              target="_blank"
-              rel="noreferrer"
-              className="transition-colors hover:text-zinc-900 dark:hover:text-zinc-100"
-            >
-              llms.txt
-            </a>
-            {(['feishu', 'dingtalk', 'slack'] as const).map((channel) => (
-              <button
-                key={channel}
-                type="button"
-                aria-haspopup="dialog"
-                onClick={() => setSubModalChannel(channel)}
-                className="transition-colors hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer"
-              >
-                {t.hero.channels[channel]}
-              </button>
-            ))}
-          </div>
-        </div>
-      </footer>
+      <Footer locale={locale} page={resource ?? page} />
 
       {subModalChannel && (
         <SubscriptionModal

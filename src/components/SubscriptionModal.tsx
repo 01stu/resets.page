@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Trash2, X } from 'lucide-react';
 import { SubscriptionChannels } from './SubscriptionChannels';
+import { QQ_GROUP } from '../seo/community';
 import { TRANSLATIONS } from '../i18n/translations';
 import type {
   AIProvider,
@@ -75,7 +76,7 @@ export function SubscriptionModal(props: SubscriptionModalProps) {
         ) : (
           <p className="px-6 py-6 text-center text-sm text-zinc-700 dark:text-zinc-300">
             {channel === 'qq' ? (
-              <>{t.groupNumber} <strong className="select-all font-mono-tabular text-lg text-zinc-950 dark:text-zinc-50">76342621</strong></>
+              <>{t.groupNumber} <strong className="select-all font-mono-tabular text-lg text-zinc-950 dark:text-zinc-50">{QQ_GROUP}</strong></>
             ) : t.comingSoon}
           </p>
         )}

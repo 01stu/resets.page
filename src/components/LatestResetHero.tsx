@@ -86,7 +86,7 @@ export function LatestResetHero({
       {/* Workspace Utility Toolbar: Notification channels on left; Timezone & Sync on right */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div role="group" aria-labelledby="subscription-channels-label" className="flex flex-wrap items-center gap-2">
-          <span id="subscription-channels-label" className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+          <span id="subscription-channels-label" className="scroll-mt-24 text-xs font-semibold text-zinc-700 dark:text-zinc-300">
             {t.resetAlerts}
           </span>
           <SubscriptionChannels

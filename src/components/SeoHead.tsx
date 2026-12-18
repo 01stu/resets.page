@@ -1,11 +1,12 @@
 import { useEffect } from 'react';
 import type { Locale } from '../types/monitor';
 import { headTags } from '../seo/pageInfo';
-import type { PageId } from '../seo/routes';
+import type { Archive } from '../seo/archive';
+import type { SitePage } from '../seo/routes';
 
-export function SeoHead({ locale, page }: { locale: Locale; page: PageId }) {
+export function SeoHead({ locale, page, archive }: { locale: Locale; page: SitePage; archive: Archive | null }) {
   useEffect(() => {
-    const { lang, tags } = headTags(page, locale);
+    const { lang, tags } = headTags(page, locale, archive);
     document.documentElement.lang = lang.htmlLang;
     const fragment = document.createDocumentFragment();
     for (const { tag, attrs, text } of tags) {
@@ -17,6 +18,6 @@ export function SeoHead({ locale, page }: { locale: Locale; page: PageId }) {
     }
     document.head.querySelectorAll('[data-page-head]').forEach(el => el.remove());
     document.head.appendChild(fragment);
-  }, [locale, page]);
+  }, [locale, page, archive]);
   return null;
 }

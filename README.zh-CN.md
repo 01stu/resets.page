@@ -16,6 +16,7 @@
 - **平台总览：** 切换 Codex、Claude、Gemini 和 Grok，查看最近一次事件、重置次数、平均间隔和最长等待时间。
 - **26 周热力图：** 立即重置用橙色、Banked Reset 用紫色，同一天两种都有时显示双色；点击日期查看带类型标签的记录。
 - **历史搜索：** 按平台和重置类型筛选记录，搜索事件内容。
+- 页脚提供重置归档、重置指南、数据来源和 `llms.txt` 四个入口。
 - **时区切换：** 按本地时区或来源时区显示事件时间。
 - **浏览器提醒：** 配置兼容后端后，通过 Web Push 订阅新的真实重置记录。
 - **多语言和主题：** 默认英文，支持简体中文、繁体中文、日语、韩语、法语、西班牙语、葡萄牙语，以及浅色和深色主题。
@@ -100,11 +101,13 @@ npm run preview
 
 生产构建默认使用 [`.env.production`](./.env.production) 中的公开 API 地址 `https://api.resets.page`。自行部署时，请在构建前用自己的后端 origin 覆盖 `VITE_API_BASE_URL`。该变量在构建时写入前端，修改后需要重新构建。设为空值时会请求同源的 `/api` 路径；没有兼容 API 时，界面会使用演示数据。
 
-## 产品页与搜索收录
+## 公开页面与搜索收录
 
-`npm run build` 生成首页和 `/codex-reset`、`/claude-reset`、`/gemini-reset`、`/grok-reset` 的八种语言版本。英文使用无参数的路径，其他语言沿用 `?lang=zh` 等参数。构建会同时生成 `dist/sitemap.xml`、`dist/llms.txt` 和 `dist/llms-full.txt`。构建后运行 `npm run preview`，即可在关闭 JavaScript 的情况下检查页面。
+`npm run build` 预渲染首页、四个产品页（`/codex-reset`、`/claude-reset`、`/gemini-reset`、`/grok-reset`）、重置归档 `/history`、重置指南 `/guides` 和数据来源 `/sources` 的八种语言版本。英文使用无参数的路径，其他语言沿用 `?lang=zh` 等参数。构建后运行 `npm run preview`，即可在关闭 JavaScript 的情况下检查页面。
 
-配置公开的 HTTPS API 地址后，Worker 会在对应语言的 HTML 中加入近期公告，仅缓存公开的时间、标题、平台标识和原帖链接，缓存有效期为 60 秒。接口不可用时仍可阅读用量指南。浏览器单独请求当前访客的数据。
+配置公开的 HTTPS API 地址后，Worker 会在 HTML 中加入近期公告，按 UTC 为有记录的月份动态生成 `/history/YYYY-MM`，并将链接加入 `sitemap.xml`、`llms.txt` 和 `llms-full.txt`。新增月份无需重新构建。归档单独标注社区观察，手动重置机会在发放时计入。没有记录的月份返回 404。接口暂时不可用时，归档返回 503 和 `Retry-After`，指南仍可阅读。
+
+Worker 仅缓存公开的事件时间、平台标识、重置类型、多语言标题、社区观察标记、原帖链接和账号检查时间，有效期为 60 秒。演示数据与访客偏好均不进入缓存。浏览器单独请求当前访客的订阅设置。
 
 关键词样本及上线后的验证方法见[搜索需求与效果核对](./docs/search.zh-CN.md)。
 

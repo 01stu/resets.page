@@ -1,51 +1,40 @@
 import { DATA_LABELS } from './i18n/dataLabels';
-import { LOCALE_OPTIONS, pickLocalized, resolveLocale } from './i18n/translations';
+import { resolveLocale } from './i18n/translations';
+import { monthOf, monthsOf, publicArchive, type Archive, type ArchiveEvent } from './seo/archive';
+import { resourceHtml, sitemapEntries } from './seo/document';
 import { escapeHtml } from './seo/html';
-import { isPublicPost, postStatus } from './seo/posts';
-import { assetPath, pagePath, PROVIDER_IDS, providerFromPath, type PageId } from './seo/routes';
-import type { Locale, MonitorSnapshot, ResetEvent } from './types/monitor';
+import { postStatus } from './seo/posts';
+import { assetPath, pagePath, providerFromPath, resourceFromPath, SITE_ORIGIN, type PageId } from './seo/routes';
+import type { Locale } from './types/monitor';
 
 interface Env { ASSETS: { fetch(request: Request): Promise<Response> } }
 interface Context { waitUntil(task: Promise<unknown>): void }
 
-type PublicEvent = Pick<ResetEvent, 'providerId' | 'timestamp'> & { sourceUrl: string; titles: Record<string, string> };
+const htmlHeaders = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=0, must-revalidate' };
 
-// Never cache the personalized snapshot. Keep only dated, attributed posts.
-export function publicEvents(snapshot: MonitorSnapshot): PublicEvent[] {
-  if (snapshot.demoMode !== false || snapshot.dataSource !== 'remote-api'
-    || !Array.isArray(snapshot.events) || !Array.isArray(snapshot.providers)) return [];
-  const results: PublicEvent[] = [];
-  for (const providerId of PROVIDER_IDS) {
-    if (!snapshot.providers.some(p => p.id === providerId && p.dataMode === 'live')) continue;
-    const posts = snapshot.events.filter(event => event.providerId === providerId).filter(isPublicPost)
-      .sort((a, b) => Date.parse(b.timestamp) - Date.parse(a.timestamp)).slice(0, 5);
-    for (const { timestamp, title, titleI18n, sourceUrl } of posts) {
-      const titles = Object.fromEntries(LOCALE_OPTIONS.map(({ id }) => {
-        const text = pickLocalized(title, titleI18n, id);
-        return [id, typeof text === 'string' ? text : title];
-      }));
-      results.push({ providerId, timestamp: new Date(timestamp).toISOString(), titles, sourceUrl });
-    }
+async function readArchive(origin: string, api: string, ctx: Context): Promise<Archive | null> {
+  if (!api) return null;
+  try {
+    const cache = await caches.open('public-reset-archive-v1');
+    const key = `${origin}/_public-archive?api=${encodeURIComponent(api)}`;
+    const cached = await cache.match(key);
+    if (cached) return await cached.json();
+    const response = await fetch(`${api}/api/monitor/snapshot`, {
+      headers: { 'X-Client-Id': crypto.randomUUID() }, signal: AbortSignal.timeout(3000), redirect: 'manual',
+    });
+    if (!response.ok) return null;
+    const archive = publicArchive(await response.json());
+    if (archive) ctx.waitUntil(cache.put(key, Response.json(archive, { headers: { 'Cache-Control': 'public, max-age=60' } })));
+    return archive;
+  } catch (error) {
+    console.warn('Could not load public history.', error instanceof Error ? error.message : 'Unknown error');
+    return null;
   }
-  return results.sort((a, b) => b.timestamp.localeCompare(a.timestamp));
 }
 
-async function readPosts(origin: string, api: string, ctx: Context): Promise<PublicEvent[]> {
-  const cache = await caches.open('public-reset-posts-v1');
-  const key = `${origin}/_public-posts?api=${encodeURIComponent(api)}`;
-  const cached = await cache.match(key);
-  if (cached) return cached.json();
-  const response = await fetch(`${api}/api/monitor/snapshot`, {
-    headers: { 'X-Client-Id': crypto.randomUUID() }, signal: AbortSignal.timeout(1500), redirect: 'manual',
-  });
-  if (!response.ok) return [];
-  const posts = publicEvents(await response.json());
-  ctx.waitUntil(cache.put(key, Response.json(posts, { headers: { 'Cache-Control': 'public, max-age=60' } })));
-  return posts;
-}
-
-export function recentPosts(posts: PublicEvent[], page: PageId, locale: Locale): string {
-  // Keep all four products visible on the homepage, even during a burst of Codex posts.
+export function recentPosts(events: ArchiveEvent[], page: PageId, locale: Locale): string {
+  // Community observations are labeled in the archive, never presented as announcements.
+  const posts = events.filter((event): event is ArchiveEvent & { sourceUrl: string } => !event.observed && !!event.sourceUrl);
   const items = page ? posts.filter(event => event.providerId === page).slice(0, 5)
     : posts.filter((event, i) => posts.findIndex(item => item.providerId === event.providerId) === i);
   if (!items.length) return '';
@@ -57,31 +46,65 @@ export function recentPosts(posts: PublicEvent[], page: PageId, locale: Locale):
   return `${status}<ol class="divide-y divide-zinc-200 text-sm">${rows.join('')}</ol>`;
 }
 
+function discoveryHeaders(path: string) {
+  return {
+    'Content-Type': `${path === '/sitemap.xml' ? 'application/xml' : 'text/plain'}; charset=utf-8`,
+    'Cache-Control': 'public, max-age=60',
+  };
+}
+
+async function discoveryFile(asset: Response, path: string, months: string[]) {
+  if (!asset.ok || !months.length) return asset;
+  const base = await asset.text();
+  const body = path === '/sitemap.xml'
+    ? base.replace('</urlset>', () => months.map(key => sitemapEntries(`history/${key}`)).join('\n') + '\n</urlset>')
+    : base + '\n## Monthly reset history (UTC)\n\n' + months.map(key => `- [${key}](${SITE_ORIGIN}/history/${key})`).join('\n') + '\n';
+  return new Response(body, { headers: discoveryHeaders(path) });
+}
+
 export default {
   async fetch(request: Request, env: Env, ctx: Context) {
     const url = new URL(request.url);
-    if (url.pathname.startsWith('/_lang/')) return new Response('Not found', { status: 404 });
-    const page = providerFromPath(url.pathname);
-    if (url.pathname !== pagePath(page, 'en') || !['GET', 'HEAD'].includes(request.method)) {
-      return env.ASSETS.fetch(request);
-    }
+    const path = url.pathname;
+    const head = request.method === 'HEAD';
+    if (path.startsWith('/_lang/')) return new Response(null, { status: 404 });
+    if (!head && request.method !== 'GET') return env.ASSETS.fetch(request);
+    const resource = resourceFromPath(path);
     const locale = resolveLocale(url.searchParams.get('lang'));
+    const discovery = ['/sitemap.xml', '/llms.txt', '/llms-full.txt'].includes(path);
+    if (resource && path.endsWith('/')) {
+      url.pathname = path.slice(0, -1);
+      return Response.redirect(url, 308);
+    }
+    if (path.startsWith('/history/') && !resource) return new Response(null, { status: 404 });
+    // The static file's ETag and length do not describe the live month links.
+    if (discovery && head) return new Response(null, { headers: discoveryHeaders(path) });
+    if ((resource && resource !== 'guides') || discovery) {
+      const config = await env.ASSETS.fetch(new Request(new URL('/_lang/resources.json', url)));
+      if (!config.ok) return config;
+      const { template, feed }: { template: string; feed: string } = await config.json();
+      const archive = await readArchive(url.origin, feed, ctx);
+      const months = monthsOf(archive?.events ?? []);
+      if (!resource) return discoveryFile(await env.ASSETS.fetch(new Request(url)), path, [...months.keys()]);
+      const month = monthOf(resource);
+      if (archive && month && !months.has(month)) return new Response(null, { status: 404 });
+      // A failed feed is temporary. Do not tell crawlers that a real month has disappeared.
+      const unavailable = !archive && resource !== 'sources' && !!feed;
+      const headers = unavailable ? { ...htmlHeaders, 'Retry-After': '60', 'Cache-Control': 'no-store' } : htmlHeaders;
+      return new Response(head ? null : resourceHtml(template, resource, locale, archive), {
+        headers, status: unavailable ? 503 : 200,
+      });
+    }
+    const page = resource ?? providerFromPath(path);
+    if (path !== pagePath(page, 'en')) return env.ASSETS.fetch(request);
     const asset = await env.ASSETS.fetch(new Request(new URL(assetPath(page, locale), url)));
     if (!asset.ok) return asset;
-    const headers = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=0, must-revalidate' };
-    if (request.method === 'HEAD') return new Response(null, { headers });
+    if (head) return new Response(null, { headers: htmlHeaders });
     const html = await asset.text();
     const api = html.match(/data-feed="(https:\/\/[a-z0-9.:-]+)"/)?.[1];
-    if (api) {
-      try {
-        const posts = await readPosts(url.origin, api, ctx);
-        const history = recentPosts(posts, page, locale);
-        return new Response(html.replace('<div id="recent-posts"></div>', () => history), { headers });
-      } catch (error) {
-        // An unavailable feed must not prevent access to the guides or the client app.
-        console.warn('Could not load recent public posts.', error instanceof Error ? error.message : 'Unknown error');
-      }
-    }
-    return new Response(html, { headers });
+    if (!api || page === 'guides') return new Response(html, { headers: htmlHeaders });
+    const archive = await readArchive(url.origin, api, ctx);
+    const history = recentPosts(archive?.events ?? [], page, locale);
+    return new Response(html.replace('<div id="recent-posts"></div>', () => history), { headers: htmlHeaders });
   },
 };

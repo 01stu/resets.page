@@ -7,10 +7,11 @@ import { BrandLogo } from '../src/components/BrandLogo';
 import { ProviderIcon } from '../src/components/ProviderIcons';
 import { LOCALE_OPTIONS, TRANSLATIONS } from '../src/i18n/translations';
 import { GUIDES, REFERENCES } from '../src/seo/guides';
-import { headTags, pageInfo } from '../src/seo/pageInfo';
-import { assetPath, pagePath, PROVIDERS, PROVIDER_IDS, SITE_ORIGIN, type PageId } from '../src/seo/routes';
+import { assetPath, isResource, pagePath, PROVIDERS, PROVIDER_IDS, RESOURCES, SITE_ORIGIN, type SitePage } from '../src/seo/routes';
 import type { Locale } from '../src/types/monitor';
-import { escapeHtml } from '../src/seo/html';
+import { Footer } from '../src/components/Footer';
+import { documentHtml, LanguageLinks, resourceHtml, sitemapEntries } from '../src/seo/document';
+import { RESOURCES_TEXT } from '../src/i18n/resources';
 
 const template = readFileSync('dist/index.html', 'utf8');
 const headSlot = '<meta name="page-template" />';
@@ -21,15 +22,10 @@ if (!template.includes(headSlot) || !template.includes(rootSlot)) throw new Erro
 const base = loadEnv('production', process.cwd()).VITE_API_BASE_URL?.trim();
 const feed = base && base.startsWith('https://') ? new URL(base).origin : '';
 
-function renderPage(page: PageId, locale: Locale) {
-  const { lang, tags } = headTags(page, locale);
-  const head = tags.map(({ tag, text, attrs }) => {
-    const props = Object.entries(attrs).map(([key, value]) => ` ${key}="${escapeHtml(value)}"`).join('');
-    const open = `<${tag} data-page-head${props}>`;
-    return text == null ? open : `${open}${tag === 'script' ? text : escapeHtml(text)}</${tag}>`;
-  }).join('\n    ');
+function renderPage(page: SitePage, locale: Locale) {
+  if (isResource(page)) return resourceHtml(template, page, locale, null);
   const t = TRANSLATIONS[locale];
-  const content = renderToStaticMarkup(
+  const content = renderToStaticMarkup(<>
     <main id="main-content" className="mx-auto max-w-6xl space-y-8 px-4 py-6 sm:px-6 lg:px-8">
       <a href={pagePath(null, locale)} className="flex items-center gap-2 text-lg font-bold"><BrandLogo />Resets.Page</a>
       <section id="overview">
@@ -46,30 +42,27 @@ function renderPage(page: PageId, locale: Locale) {
         <div id="recent-posts"></div>
       </section>
       <ResetGuideFaq locale={locale} page={page} />
-      <nav className="flex flex-wrap gap-4 text-sm underline">
-        {LOCALE_OPTIONS.map(opt => <a hrefLang={opt.htmlLang} lang={opt.htmlLang} key={opt.id} href={pagePath(page, opt.id)}>{opt.nativeLabel}</a>)}
-      </nav>
+      <LanguageLinks page={page} />
     </main>
-  );
-  return template.replace('<html lang="en">', `<html lang="${lang.htmlLang}">`)
-    .replace(headSlot, () => head).replace(rootSlot, () => `<div id="root">${content}</div>`);
+    <Footer locale={locale} page={page} />
+  </>);
+  return documentHtml(template, page, locale, content);
 }
 
-const entries: string[] = [];
-for (const page of [null, ...PROVIDER_IDS]) {
+const pages = [null, ...PROVIDER_IDS, ...RESOURCES];
+for (const page of pages) {
   for (const { id: locale } of LOCALE_OPTIONS) {
     const path = assetPath(page, locale);
     const file = 'dist' + (path.endsWith('/') ? path + 'index' : path) + '.html';
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, renderPage(page, locale));
-    const { canonical, alternates } = pageInfo(page, locale);
-    const links = alternates.map(({ hrefLang, href }) => `    <xhtml:link rel="alternate" hreflang="${hrefLang}" href="${escapeHtml(href)}" />`);
-    entries.push(`  <url>\n    <loc>${escapeHtml(canonical)}</loc>\n${links.join('\n')}\n  </url>`);
   }
 }
+// Keep builds offline. The Worker fills this Vite template using current public data.
+writeFileSync('dist/_lang/resources.json', JSON.stringify({ template, feed }));
 writeFileSync('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-${entries.join('\n')}
+${pages.map(sitemapEntries).join('\n')}
 </urlset>\n`);
 
 const intro = `# Resets.Page
@@ -78,6 +71,11 @@ const intro = `# Resets.Page
 
 - [All platforms](${SITE_ORIGIN}/) — recent announcements, 26-week heatmaps and reset alerts.
 ${PROVIDER_IDS.map(id => `- [${GUIDES.en[id].title}](${SITE_ORIGIN}${pagePath(id, 'en')})`).join('\n')}
+${RESOURCES.map(id => {
+  const summary = id === 'sources' ? 'Monitored accounts, reference links, last successful checks, counting rules and corrections.'
+    : RESOURCES_TEXT.en[`${id}Intro`];
+  return `- [${RESOURCES_TEXT.en[id]}](${SITE_ORIGIN}${pagePath(id, 'en')}) — ${summary}`;
+}).join('\n')}
 
 ## Reading the history
 
@@ -88,9 +86,15 @@ ${TRANSLATIONS.en.faq.items[0].answer} A Banked Reset is counted at issuance. It
 ${LOCALE_OPTIONS.map(opt => `[${opt.nativeLabel}](${SITE_ORIGIN}${pagePath(null, opt.id)})`).join(' · ')}
 `;
 writeFileSync('dist/llms.txt', intro + `\n[Provider guides and sources](${SITE_ORIGIN}/llms-full.txt)\n`);
-writeFileSync('dist/llms-full.txt', intro + PROVIDER_IDS.map(id => {
+writeFileSync('dist/llms-full.txt', intro + `
+## [${RESOURCES_TEXT.en.methodology}](${SITE_ORIGIN}/sources#method)
+
+${RESOURCES_TEXT.en.selection}
+
+${RESOURCES_TEXT.en.calculation}
+` + PROVIDER_IDS.map(id => {
   const { title, summary, question, answer } = GUIDES.en[id];
   const { handle } = PROVIDERS[id];
   return `\n## [${title}](${SITE_ORIGIN}${pagePath(id, 'en')})\n\n${summary}\n\n${question}\n\n${answer}\n\n- [@${handle}](https://x.com/${handle})\n${REFERENCES[id].map(([label, url]) => `- [${label}](${url})`).join('\n')}\n`;
 }).join(''));
-console.log(`Rendered ${entries.length} pages, sitemap and LLM references.`);
+console.log(`Rendered ${pages.length * LOCALE_OPTIONS.length} pages, sitemap and LLM references. Monthly pages render on demand.`);

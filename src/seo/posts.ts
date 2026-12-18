@@ -1,9 +1,11 @@
 import type { Locale, ResetEvent } from '../types/monitor';
 
+export function isPostUrl(url: unknown): url is string {
+  return typeof url === 'string' && /^https:\/\/(?:x|twitter)\.com\/\w+\/status\/\d+$/.test(url);
+}
+
 export function isPublicPost(event: ResetEvent): event is ResetEvent & { sourceUrl: string } {
-  return event.sourceType === 'x_post'
-    && typeof event.sourceUrl === 'string'
-    && /^https:\/\/(?:x|twitter)\.com\/\w+\/status\/\d+$/.test(event.sourceUrl)
+  return event.sourceType === 'x_post' && isPostUrl(event.sourceUrl)
     && typeof event.timestamp === 'string' && Number.isFinite(Date.parse(event.timestamp))
     && typeof event.title === 'string' && event.title.trim().length > 0;
 }

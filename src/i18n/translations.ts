@@ -356,7 +356,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       retry: 'Retry',
     },
     footer: {
-      tagline: 'Resets.Page',
+      tagline: 'Independent AI quota reset tracker',
     },
   },
   zh: {
@@ -534,7 +534,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       retry: '重新加载',
     },
     footer: {
-      tagline: 'Resets.Page',
+      tagline: '独立的 AI 额度重置追踪平台',
     },
   },
   ja: {
@@ -712,7 +712,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       retry: '再読み込み',
     },
     footer: {
-      tagline: 'Resets.Page',
+      tagline: 'AI 利用枠のリセットを追跡する独立サイト',
     },
   },
 };
