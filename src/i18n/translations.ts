@@ -283,13 +283,24 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       heading: 'FAQ',
       items: [
         {
-          question: 'What does a reset time on Resets.Page mean?',
-          answer: 'Each time marks a public announcement or a labeled community observation. We use AI to classify posts and link to the original when available. History includes resets underway or completed. Plans appear separately. Check the provider for your personal quota.',
+          question: 'Is the reset time on Resets.Page the time my quota renews?',
+          answer: 'Resets.Page shows when a provider posted an announcement or when the community observed a reset. Your personal renewal time depends on your account. Check the usage screen in the product you use.',
         },
         {
-          question: 'How do multi-channel reset alerts work?',
-          answer:
-            'Choose the AI platforms you want to track in Browser alerts, or join the Telegram channel or QQ group for all updates.',
+          question: 'How can I get reset alerts for just one provider?',
+          answer: 'Choose Browser under Reset alerts, select the provider and allow notifications. To follow all four providers, join the Telegram channel or QQ group.',
+        },
+        {
+          question: 'Did Codex, Claude, Gemini or Grok reset today?',
+          answer: 'Select a provider to see whether we recorded a new reset post today in UTC. Open the original post to check which plans it covers. A personal quota can renew without a public announcement.',
+        },
+        {
+          question: 'What is the difference between an immediate reset and a Banked Reset?',
+          answer: 'An immediate reset restores eligible usage automatically. A Banked Reset gives you a reset to redeem yourself. We record it on the day it is issued, even if you use it later.',
+        },
+        {
+          question: 'Can the reset heatmap predict the next reset?',
+          answer: 'No. The 26-week heatmap shows past events. The monthly archive lets you compare the gaps between records for one provider. Those gaps do not tell you when a provider will announce another reset.',
         },
       ],
     },
@@ -457,16 +468,27 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
     },
     faq: {
       sectionLabel: '常见问题',
-      heading: '问答',
+      heading: '常见问题',
       items: [
         {
-          question: '本站记录的重置时间代表什么？',
-          answer: '这里显示公告发布时间或标明的社区观察时间。本站用 AI 识别公告，提供可查的原文链接。历史记录包括执行中和已完成的重置，计划单独展示。个人额度以产品内显示为准。',
+          question: 'Resets.Page 上的重置时间就是我的额度恢复时间吗？',
+          answer: '不一定。这里记录的是平台发布公告的时间，或标明的社区观察时间。你的额度何时恢复，取决于账号当前的用量和套餐，请在对应产品的用量页查看。',
         },
         {
-          question: '如何开启重置通知提醒？',
-          answer:
-            '点击「浏览器」选择要关注的 AI 平台，或加入 Telegram 频道、QQ群接收所有平台的重置提醒。',
+          question: '怎么只接收某个平台的额度重置提醒？',
+          answer: '在「重置提醒」里点击「浏览器」，只勾选你关注的平台，并允许浏览器发送通知。想同时接收四个平台的消息，也可以加入 Telegram 频道或 QQ 群。',
+        },
+        {
+          question: '怎么看 Codex、Claude、Gemini 和 Grok 今天有没有重置？',
+          answer: '选择想查的平台，页面顶部会显示今天（UTC）是否收录了新的重置公告。打开原帖可以核对适用套餐。即使没有新公告，个人额度也可能按原定时间恢复。',
+        },
+        {
+          question: '立即重置和手动重置（Banked Reset）有什么区别？',
+          answer: '立即重置由平台自动恢复适用账号的额度。手动重置是平台发给你的一次重置机会，需要你自己使用。本站按发放时间记录这次机会，即使你过几天才使用。',
+        },
+        {
+          question: '能用历史热力图预测下次额度重置吗？',
+          answer: '不能。热力图展示过去 26 周的重置记录，按月归档可以看出同一平台两次公告之间隔了多久。历史平均间隔无法确定下一次公告的日期。',
         },
       ],
     },
@@ -641,9 +663,20 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
           answer: '時刻は告知またはコミュニティの観測時点です。投稿を AI で分類し、可能な限り原文にリンクします。実施中と完了の記録を履歴に、予定は別に表示します。個人の利用枠は各サービスで確認してください。',
         },
         {
-          question: '通知アラートはどのように機能しますか？',
-          answer:
-            'ブラウザ通知で対象の AI を選ぶか、Telegram チャンネルまたは QQ グループに参加して全プラットフォームの通知を受け取れます。',
+          question: '特定のサービスだけリセット通知を受け取れますか？',
+          answer: 'ブラウザ通知で対象のサービスを選び、通知を許可してください。全サービスの通知は Telegram チャンネルまたは QQ グループで受け取れます。',
+        },
+        {
+          question: 'Codex、Claude、Gemini、Grok で今日リセットがありましたか？',
+          answer: 'サービスを選ぶと、本日（UTC）の告知の有無が表示されます。元の投稿で対象プランを確認してください。個人の利用枠は告知がなくても更新されることがあります。',
+        },
+        {
+          question: '即時リセットと Banked Reset の違いは何ですか？',
+          answer: '即時リセットでは対象の利用枠が自動的に戻ります。Banked Reset は自分で使うリセット枠です。履歴には実際に使った日ではなく付与日を記録します。',
+        },
+        {
+          question: 'ヒートマップから次のリセットを予測できますか？',
+          answer: '予測できません。ヒートマップでは過去 26 週間の記録、月別履歴ではサービスごとの平均間隔を確認できます。次の告知日を算出することはできません。',
         },
       ],
     },

@@ -59,10 +59,18 @@ export function ResetGuideFaq({ locale, page }: GuideProps) {
         {faq.map(item => (
           <details name="reset-faq" key={item.question} className="group">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-sm font-medium text-zinc-900 hover:bg-zinc-50/80 dark:text-zinc-100 dark:hover:bg-[#161B24]/70 [&::-webkit-details-marker]:hidden">
-              {item.question}
+              <span className="min-w-0 text-balance">{item.question}</span>
               <ChevronDown className="size-4 shrink-0 text-zinc-400 transition-transform group-open:rotate-180" aria-hidden="true" />
             </summary>
-            <p className="px-5 pb-4 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">{item.answer}</p>
+            <div className="space-y-2 px-5 pb-4 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+              <p>{item.answer}</p>
+              {item.source && (
+                <a href={item.source[1]} target="_blank" rel="noreferrer"
+                  className="inline-flex items-center gap-1 text-xs font-medium underline underline-offset-4 hover:text-orange-700 dark:hover:text-orange-400">
+                  {item.source[0]}<ArrowUpRight className="size-3 shrink-0" aria-hidden="true" />
+                </a>
+              )}
+            </div>
           </details>
         ))}
       </div>
