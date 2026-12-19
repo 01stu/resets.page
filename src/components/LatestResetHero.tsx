@@ -86,6 +86,17 @@ export function LatestResetHero({
   const labels = SCHEDULE_TEXT[locale];
   const { plan, countdown, deadline } = display;
   const sourceUrl = plan ? plan.sourceUrl : latest?.sourceUrl;
+  const sourceLink = sourceUrl && (
+    <a
+      href={sourceUrl}
+      target="_blank"
+      rel="noreferrer"
+      className="inline-flex items-center gap-1 text-xs font-medium text-zinc-500 hover:text-zinc-950 hover:underline dark:text-zinc-400 dark:hover:text-zinc-100"
+    >
+      <span>{plan || latest?.sourceType ? DATA_LABELS[locale].sourcePost : t.viewOfficialSource}</span>
+      <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
+    </a>
+  );
   const body = plan ? announcementBody(plan, locale)
     : latest?.sourceType && pickLocalized(latest.note, latest.noteI18n, locale);
 
@@ -177,19 +188,10 @@ export function LatestResetHero({
                   {labels.planned}
                 </span>
               ) : <ProviderDataBadge provider={provider} locale={locale} />}
+              {plan?.resetType === 'banked' && <ResetTypeBadge type="banked" locale={locale} />}
             </div>
 
-            {sourceUrl && (
-              <a
-                href={sourceUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1 text-xs font-medium text-zinc-500 transition-colors hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100"
-              >
-                <span>{plan || latest?.sourceType ? DATA_LABELS[locale].sourcePost : t.viewOfficialSource}</span>
-                <ExternalLink className="h-3 w-3" aria-hidden="true" />
-              </a>
-            )}
+            {!plan && sourceLink}
           </div>
 
           {/* Primary focal time and community reactions */}
@@ -250,19 +252,17 @@ export function LatestResetHero({
             </div>
           </div>
 
-          <div className="mt-5 border-t border-zinc-100 pt-3.5 dark:border-[#1E232E]">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="flex flex-wrap items-center gap-2 text-sm font-medium text-zinc-900 dark:text-zinc-100">
-                {plan?.product ?? latestTitle}
-                {plan?.resetType === 'banked' && <ResetTypeBadge type="banked" locale={locale} />}
-              </h2>
-              {plan && latest && (
-                <span className="text-xs text-zinc-500 dark:text-zinc-400">
-                  {labels.last} · <time dateTime={latest.timestamp}>{display.relative}</time>
-                </span>
-              )}
-            </div>
-            {body && <p className="mt-2 whitespace-pre-wrap break-words text-sm text-zinc-600 dark:text-zinc-300">{body}</p>}
+          <div className="mt-5 space-y-2 border-t border-zinc-100 pt-3.5 dark:border-[#1E232E]">
+            {!plan && <h2 className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{latestTitle}</h2>}
+            {body && <p className="whitespace-pre-wrap break-words text-sm text-zinc-600 dark:text-zinc-300">{body}</p>}
+            {plan && (
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-500 dark:text-zinc-400">
+                {latest && (
+                  <span>{labels.last} · <time dateTime={latest.timestamp}>{display.relative}</time></span>
+                )}
+                {sourceLink}
+              </div>
+            )}
             {display.others.length > 0 && (
               <details className="mt-3 space-y-2 text-xs text-zinc-600 dark:text-zinc-300">
                 <summary className="cursor-pointer">{labels.more} ({display.others.length})</summary>

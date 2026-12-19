@@ -91,6 +91,13 @@ test('translated tweet body follows page language in history and planned announc
   assert.doesNotMatch(panel, /English source/);
 });
 
+test('planned reset shows the last reset and one original post link below the body without a product heading', () => {
+  const hero = renderHero({ ...plan, product: 'GPT-6.3 Astra' }, 'zh');
+  assert.doesNotMatch(hero, /GPT-6\.3 Astra/);
+  assert.match(hero, /明天发放机会。.*上次重置.*href="https:\/\/x\.com\/test\/status\/1".*查看原文/s);
+  assert.equal(hero.split(plan.sourceUrl).length - 1, 1);
+});
+
 test('hero replaces the historical post with a countdown, then waits for confirmation', () => {
   const hero = renderHero(plan, 'en');
   assert.match(hero, /18h 00m 00s/);
