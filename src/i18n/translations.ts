@@ -186,7 +186,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
     seo: {
       title: 'AI Reset Tracker for Codex, Claude, Gemini and Grok | Resets.Page',
       description:
-        'Track public reset announcements for Codex, Claude, Gemini and Grok. Check original posts, explore 26 weeks of history and set up browser alerts.',
+        'Track public quota reset announcements for Codex, Claude, Gemini and Grok. Subscribe to alerts via your browser, Telegram, QQ groups and more.',
     },
     nav: {
       overview: 'Overview',
@@ -376,7 +376,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
     seo: {
       title: 'AI 额度重置追踪与历史记录 | Codex、Claude、Gemini、Grok',
       description:
-        '追踪 Codex、Claude、Gemini 和 Grok 的公开额度重置公告，查看原帖和近 26 周的历史热力图，按平台订阅浏览器提醒。',
+        '追踪 Codex、Claude、Gemini 和 Grok 的公开额度重置公告，你也可以通过浏览器、Telegram、QQ群组等订阅提醒',
     },
     nav: {
       overview: '总览',
@@ -566,7 +566,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
     seo: {
       title: 'AI 利用制限のリセット履歴 | Codex・Claude・Gemini・Grok',
       description:
-        'Codex、Claude、Gemini、Grok の利用制限リセットの告知と原文を確認できます。過去 26 週間の履歴を調べ、ブラウザ通知を設定できます。',
+        'Codex、Claude、Gemini、Grok の利用制限のリセットに関する公開告知を追跡できます。ブラウザ、Telegram、QQグループなどで通知を受け取ることもできます。',
     },
     nav: {
       overview: '概要',

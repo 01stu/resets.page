@@ -4,7 +4,7 @@ export const NEW_TRANSLATIONS = {
   'zh-TW': {
     seo: {
       title: 'AI 額度重設追蹤與歷史紀錄 | Codex、Claude、Gemini、Grok',
-      description: '追蹤 Codex、Claude、Gemini 和 Grok 的公開額度重設公告，查看原文與近 26 週的歷史熱圖，按平台訂閱瀏覽器通知。',
+      description: '追蹤 Codex、Claude、Gemini 和 Grok 的公開額度重設公告，你也可以透過瀏覽器、Telegram、QQ 群組等管道訂閱通知。',
     },
     nav: {
       overview: '總覽', heatmap: '熱力圖', history: '紀錄', faq: '問答', alerts: '訂閱',
@@ -82,7 +82,7 @@ export const NEW_TRANSLATIONS = {
   ko: {
     seo: {
       title: 'AI 한도 초기화 기록 | Codex, Claude, Gemini, Grok',
-      description: 'Codex, Claude, Gemini, Grok의 사용 한도 초기화 공지와 원문을 확인하고, 26주간의 기록을 살펴보거나 브라우저 알림을 설정하세요.',
+      description: 'Codex, Claude, Gemini, Grok의 사용 한도 초기화에 관한 공개 공지를 확인하세요. 브라우저, Telegram, QQ 그룹 등에서 알림을 구독할 수도 있습니다.',
     },
     nav: {
       overview: '개요', heatmap: '히트맵', history: '기록', faq: 'FAQ', alerts: '알림',
@@ -160,7 +160,7 @@ export const NEW_TRANSLATIONS = {
   fr: {
     seo: {
       title: 'Suivi des quotas IA | Codex, Claude, Gemini et Grok',
-      description: 'Suivez les annonces de réinitialisation des quotas de Codex, Claude, Gemini et Grok. Consultez les sources, explorez 26 semaines d’historique et activez les alertes.',
+      description: 'Suivez les annonces publiques de réinitialisation des quotas de Codex, Claude, Gemini et Grok. Abonnez-vous aux alertes via votre navigateur, Telegram, les groupes QQ ou d’autres canaux.',
     },
     nav: {
       overview: 'Aperçu', heatmap: 'Carte', history: 'Historique', faq: 'FAQ', alerts: 'Alertes',
@@ -238,7 +238,7 @@ export const NEW_TRANSLATIONS = {
   es: {
     seo: {
       title: 'Historial de reinicios de IA | Codex, Claude, Gemini y Grok',
-      description: 'Sigue los anuncios de reinicio de cuotas de Codex, Claude, Gemini y Grok. Consulta las fuentes, explora 26 semanas de historial y activa las alertas.',
+      description: 'Sigue los anuncios públicos de reinicio de cuotas de Codex, Claude, Gemini y Grok. Suscríbete para recibir alertas en tu navegador, Telegram, grupos de QQ y otros canales.',
     },
     nav: {
       overview: 'Resumen', heatmap: 'Mapa', history: 'Historial', faq: 'FAQ', alerts: 'Alertas',
@@ -316,7 +316,7 @@ export const NEW_TRANSLATIONS = {
   pt: {
     seo: {
       title: 'Histórico de reposições de IA | Codex, Claude, Gemini e Grok',
-      description: 'Acompanhe os anúncios de reposição de quotas do Codex, Claude, Gemini e Grok. Consulte as fontes, explore 26 semanas de histórico e ative os alertas.',
+      description: 'Acompanhe os anúncios públicos de reposição de quotas do Codex, Claude, Gemini e Grok. Inscreva-se para receber alertas pelo navegador, pelo Telegram, em grupos do QQ e por outros canais.',
     },
     nav: {
       overview: 'Resumo', heatmap: 'Mapa', history: 'Histórico', faq: 'FAQ', alerts: 'Alertas',
