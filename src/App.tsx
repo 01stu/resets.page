@@ -29,6 +29,7 @@ import type {
   TimeZoneMode,
 } from './types/monitor';
 import { computeProviderStats } from './utils/resetAnalytics';
+import { resetDisplay, type ResetDisplay } from './utils/resetSchedule';
 import { pagePath, providerFromPath, resourceFromPath, type PageId } from './seo/routes';
 import { publicArchive, type Archive } from './seo/archive';
 
@@ -250,6 +251,18 @@ export default function App() {
     }, {} as Record<AIProviderId, ProviderStats>);
   }, [providers, events, nowMs]);
 
+  const displays = useMemo(() => Object.fromEntries(providers.map(provider => [
+    provider.id, resetDisplay(provider, statsByProvider[provider.id].latestEvent, announcements, nowMs, locale, timeZoneMode),
+  ])) as Record<AIProviderId, ResetDisplay>, [providers, statsByProvider, announcements, nowMs, locale, timeZoneMode]);
+
+  // Update both surfaces at the deadline without re-rendering the heatmap every second.
+  const nextDeadline = Math.min(...Object.values(displays).map(display => display.countdown ?? Infinity));
+  useEffect(() => {
+    if (!Number.isFinite(nextDeadline)) return;
+    const timer = window.setTimeout(() => setNowMs(Date.now()), Math.max(0, nextDeadline - Date.now()));
+    return () => window.clearTimeout(timer);
+  }, [nextDeadline]);
+
   const selectedProvider = providersById[selectedProviderId] ?? providers[0] ?? null;
   const selectedStats: ProviderStats = selectedProvider
     ? statsByProvider[selectedProvider.id] ?? {
@@ -413,6 +426,7 @@ export default function App() {
               locale={locale}
               providers={providers}
               statsByProvider={statsByProvider}
+              displays={displays}
               selectedProviderId={selectedProvider?.id ?? 'chatgpt'}
               page={page}
               demoMode={demoMode}
@@ -423,8 +437,7 @@ export default function App() {
             {selectedProvider && (
               <div className="space-y-10" data-nosnippet={demoMode ? '' : undefined}>
                 {monitorSync && (
-                  <ResetMonitorPanel status={monitorSync} announcements={announcements}
-                    providerId={selectedProvider.id} locale={locale} nowMs={nowMs} />
+                  <ResetMonitorPanel status={monitorSync} providerId={selectedProvider.id} locale={locale} />
                 )}
                 {!monitorSync && selectedProvider.id === 'chatgpt' && codexSync && (
                   <CodexStatusPanel status={codexSync} locale={locale} nowMs={nowMs} />
@@ -433,6 +446,7 @@ export default function App() {
                   locale={locale}
                   provider={selectedProvider}
                   stats={selectedStats}
+                  display={displays[selectedProvider.id]}
                   timeZoneMode={timeZoneMode}
                   onChangeTimeZoneMode={setTimeZoneMode}
                   thanked={thankedIds.includes(selectedProvider.id)}

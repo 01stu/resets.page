@@ -1,6 +1,7 @@
 import { TRANSLATIONS } from '../i18n/translations';
 import type { AIProvider, AIProviderId, Locale, ProviderStats } from '../types/monitor';
-import { formatRelativeDuration } from '../utils/resetAnalytics';
+import type { ResetDisplay } from '../utils/resetSchedule';
+import { SCHEDULE_TEXT } from '../i18n/resetSchedule';
 import { ProviderIcon } from './ProviderIcons';
 import { ProviderDataBadge } from './ProviderDataBadge';
 import { pagePath, type PageId } from '../seo/routes';
@@ -11,6 +12,7 @@ interface ProviderOverviewStripProps {
   locale: Locale;
   providers: AIProvider[];
   statsByProvider: Record<AIProviderId, ProviderStats>;
+  displays: Record<AIProviderId, ResetDisplay>;
   selectedProviderId: AIProviderId;
   page: PageId;
   demoMode: boolean;
@@ -22,6 +24,7 @@ export function ProviderOverviewStrip({
   locale,
   providers,
   statsByProvider,
+  displays,
   selectedProviderId,
   page,
   demoMode,
@@ -39,12 +42,10 @@ export function ProviderOverviewStrip({
       <div className={`grid gap-3 sm:grid-cols-2 lg:grid-cols-4 ${page ? 'grid-cols-2' : 'grid-cols-1'}`}
         data-nosnippet={demoMode || providers.some(p => p.dataMode === 'demo') ? '' : undefined}>
         {providers.map((provider) => {
-          const stats = statsByProvider[provider.id];
+          const display = displays[provider.id];
           const isSelected = provider.id === selectedProviderId;
-          const latest = stats?.latestEvent ?? null;
-          const relativeTime = latest
-            ? formatRelativeDuration(latest.timestamp, nowMs, locale)
-            : t.noRecord;
+          const planned = display.plan && !display.progress;
+          const labels = SCHEDULE_TEXT[locale];
 
           return (
             <a
@@ -63,7 +64,7 @@ export function ProviderOverviewStrip({
                   : 'border-zinc-200/90 bg-white/80 shadow-[0_1px_2px_rgba(15,23,42,0.02)] hover:border-zinc-400 hover:bg-white dark:border-[#222733] dark:bg-[#0E1117]/90 dark:hover:border-[#343C4F] dark:hover:bg-[#12161E]'
               }`}
             >
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-1">
                 <div className="flex items-center gap-2 min-w-0">
                   <span
                     className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-colors ${
@@ -81,10 +82,15 @@ export function ProviderOverviewStrip({
                     <div className="truncate text-xs text-zinc-500 dark:text-zinc-400">
                       {provider.sourceHandle}
                     </div>
-                    <ProviderDataBadge provider={provider} locale={locale} />
+                    {!planned && <ProviderDataBadge provider={provider} locale={locale} />}
                   </div>
                 </div>
-                {isSelected && (
+                {planned ? (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-1.5 py-1 text-[11px] font-semibold text-amber-900 dark:bg-orange-400/15 dark:text-[#ffbc70]">
+                    <span aria-hidden="true" className="size-1 rounded-full bg-current" />
+                    {labels.badge}
+                  </span>
+                ) : isSelected && (
                   <span className={`shrink-0 text-[11px] font-medium text-zinc-500 dark:text-zinc-400 ${page ? 'hidden sm:inline' : ''}`}>
                     {t.activeBadge}
                   </span>
@@ -92,8 +98,8 @@ export function ProviderOverviewStrip({
               </div>
 
               <div className="mt-3.5">
-                <div className={`tabular-nums ${page ? 'text-lg sm:text-2xl' : 'text-2xl'} font-semibold tracking-tight text-zinc-950 dark:text-zinc-50`}>
-                  {relativeTime}
+                <div className={`tabular-nums [overflow-wrap:anywhere] ${page ? 'text-lg sm:text-2xl' : 'text-2xl'} font-semibold ${display.color}`}>
+                  {display.compact ?? t.noRecord}
                 </div>
               </div>
             </a>

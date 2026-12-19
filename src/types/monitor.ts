@@ -36,6 +36,7 @@ export interface ResetEvent {
   affectedPlans: string[];
   classification?: 'llm';
   executionStatus?: 'completed' | 'in_progress';
+  completedAt?: string;
   notificationEligible?: boolean;
 }
 
@@ -136,6 +137,10 @@ export interface ResetAnnouncement {
   resetType?: ResetType;
   status: 'scheduled' | 'in_progress';
   announcedAt: string;
+  scheduledFor?: string | null;
+  scheduleType?: 'exact' | 'deadline' | 'approximate';
+  scheduledTimeZone?: string;
+  scheduledDate?: string;
   text: string;
   textI18n?: LocalizedString;
   summary: string;

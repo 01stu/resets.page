@@ -6,7 +6,10 @@ import { INITIAL_PROVIDERS } from '../data/seedProviders';
 import { EventHistoryTable } from './EventHistoryTable';
 import { ResetHeatmap } from './ResetHeatmap';
 import { ResetMonitorPanel } from './ResetMonitorPanel';
-import type { AIProvider, AIProviderId, ResetEvent } from '../types/monitor';
+import { LatestResetHero } from './LatestResetHero';
+import { computeProviderStats } from '../utils/resetAnalytics';
+import { countdownText, resetDisplay } from '../utils/resetSchedule';
+import type { AIProvider, AIProviderId, ResetEvent, ResetAnnouncement, Locale } from '../types/monitor';
 
 const nowMs = Date.parse('2026-12-14T06:00:00Z');
 const providersById = Object.fromEntries(
@@ -46,10 +49,10 @@ test('heatmap renders a mixed day, accessible counts and both type badges', () =
 test('capture delay follows the server, independent of time spent on the page or clock skew', () => {
   const render = (stale: boolean, elapsed: number, captureEnabled = true) =>
     renderToStaticMarkup(createElement(ResetMonitorPanel, {
-      locale: 'zh', providerId: 'gemini', nowMs: nowMs + elapsed, announcements: [],
+      locale: 'zh', providerId: 'gemini',
       status: { source: 'x-llm', captureEnabled, analysisEnabled: true, analysisBacklog: 0,
         analysisReason: null, analysisFailed: false, lastAnalysisAt: null,
-        accounts: [{ providerId: 'gemini', username: 'test', lastSuccessAt: new Date(nowMs).toISOString(),
+        accounts: [{ providerId: 'gemini', username: 'test', lastSuccessAt: new Date(nowMs - elapsed).toISOString(),
           stale, error: null, nextRetryAt: null }] },
     }));
   assert.equal(render(false, 240_000), '', 'hide the panel when there are no announcements or warnings');
@@ -57,21 +60,63 @@ test('capture delay follows the server, independent of time spent on the page or
   assert.doesNotMatch(render(true, 240_000, false), /同步延迟/);
 });
 
+const plan: ResetAnnouncement = {
+  id: 'future', providerId: 'gemini', product: 'Gemini', resetType: 'regular',
+  status: 'scheduled', announcedAt: new Date(nowMs - 1000).toISOString(), text: 'English source',
+  textI18n: { en: 'English source', zh: '明天发放机会。', ja: '明日リセット枠を付与します。' },
+  summary: '计划发放', sourceHandle: '@test', sourceUrl: 'https://x.com/test/status/1',
+  scheduleType: 'deadline', scheduledFor: '2026-12-15T00:00:00.000Z', scheduledTimeZone: 'Etc/GMT+8',
+};
+function renderHero(item: ResetAnnouncement, locale: Locale, now = nowMs) {
+  const provider = providersById.gemini;
+  const stats = computeProviderStats(events, now);
+  const noop = () => {};
+  return renderToStaticMarkup(createElement(LatestResetHero, {
+    provider, stats, locale, nowMs: now, timeZoneMode: 'source',
+    display: resetDisplay(provider, stats.latestEvent, [item], now, locale, 'source'),
+    subscriptions: [], thanked: false, begged: false, isThanking: false, isBegging: false, isSyncing: false,
+    onChangeTimeZoneMode: noop, onToggleThanks: noop, onToggleBeg: noop, onOpenSubscribeChannel: noop, onRefreshSync: noop,
+  }));
+}
+
 test('translated tweet body follows page language in history and planned announcements', () => {
   const translated = { ...events[1], noteI18n: { en: events[1].note, zh: '已发放手动重置机会。',
     ja: '手動リセット枠を付与しました。', fr: 'Un droit de réinitialisation manuelle a été attribué.' } };
   const history = renderToStaticMarkup(createElement(EventHistoryTable,
     { ...props, locale: 'fr', allEvents: [translated] }));
   assert.match(history, /Un droit de réinitialisation manuelle a été attribué/);
-  const panel = renderToStaticMarkup(createElement(ResetMonitorPanel, {
-    locale: 'ja', providerId: 'gemini', nowMs,
-    status: { source: 'x-llm', captureEnabled: true, analysisEnabled: true, analysisBacklog: 0,
-      analysisReason: null, analysisFailed: false, lastAnalysisAt: null, accounts: [] },
-    announcements: [{ id: 'future', providerId: 'gemini', product: 'Gemini', resetType: 'banked',
-      status: 'scheduled', announcedAt: new Date(nowMs).toISOString(), text: 'English source',
-      textI18n: { en: 'English source', zh: '明天发放机会。', ja: '明日リセット枠を付与します。' },
-      summary: '计划发放', sourceHandle: '@test', sourceUrl: 'https://x.com/test/status/1' }],
-  }));
+  const panel = renderHero({ ...plan, resetType: 'banked' }, 'ja');
+  assert.match(panel, /data-reset-type="banked"/);
   assert.match(panel, /明日リセット枠を付与します。/);
   assert.doesNotMatch(panel, /English source/);
+});
+
+test('hero replaces the historical post with a countdown, then waits for confirmation', () => {
+  const hero = renderHero(plan, 'en');
+  assert.match(hero, /18h 00m 00s/);
+  assert.match(hero, /Expected by Dec 14, 4:00 PM \(PST\)/);
+  assert.match(hero, /Last reset/);
+  assert.match(hero, /href="https:\/\/x.com\/test\/status\/1"/);
+  assert.doesNotMatch(hero, /Immediate reset|Choose when to use it/);
+  assert.match(renderHero({ ...plan, scheduleType: 'exact' }, 'en'), /Reset in/);
+  assert.equal(countdownText(1, 'zh'), '00时 00分 01秒');
+  const expired = renderHero(plan, 'en', Date.parse(plan.scheduledFor!));
+  assert.match(expired, /Awaiting confirmation/);
+  assert.doesNotMatch(expired, /role="timer"|Just now/);
+  assert.doesNotMatch(renderHero({ ...plan, scheduledFor: null }, 'en'), /role="timer"/);
+  const vague = { ...plan, scheduledFor: null, scheduleType: 'approximate' as const };
+  assert.match(renderHero({ ...vague, scheduledDate: '2026-12-14' }, 'en'), /Reset expected tomorrow/);
+  assert.match(renderHero({ ...vague, scheduledDate: 'invalid' }, 'en'), /Planned reset/);
+});
+
+test('overview and hero prioritize newer execution updates and keep other providers separate', () => {
+  const display = (event: ResetEvent | null, at = nowMs) =>
+    resetDisplay(providersById.gemini, event, [plan], at, 'en', 'source');
+  assert.match(display(null).compact!, /^By Dec 14, 4 PM$/);
+  const update = { ...events[0], timestamp: new Date(nowMs).toISOString() };
+  assert.equal(display({ ...update, executionStatus: 'in_progress' }).primary, 'Resetting…');
+  const done = { ...update, executionStatus: 'completed' as const };
+  assert.equal(display(done).primary, 'Just now');
+  assert.equal(display(done, nowMs + 60_000).primary, '1 min ago');
+  assert.equal(resetDisplay(providersById.claude, null, [plan], nowMs, 'en', 'local').plan, undefined);
 });

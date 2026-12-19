@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import {
   ExternalLink,
   HandHeart,
@@ -11,13 +12,13 @@ import type {
   AlertSubscription,
   Locale,
   ProviderStats,
+  ResetAnnouncement,
   SubscriptionDialogChannel,
   TimeZoneMode,
 } from '../types/monitor';
-import {
-  formatRelativeDuration,
-  formatTimestampForZone,
-} from '../utils/resetAnalytics';
+import { countdownText, type ResetDisplay } from '../utils/resetSchedule';
+import { SCHEDULE_TEXT } from '../i18n/resetSchedule';
+import { ResetTypeBadge } from './ResetTypeBadge';
 import { ProviderIcon } from './ProviderIcons';
 import { ProviderDataBadge } from './ProviderDataBadge';
 import { DATA_LABELS } from '../i18n/dataLabels';
@@ -26,6 +27,7 @@ interface LatestResetHeroProps {
   locale: Locale;
   provider: AIProvider;
   stats: ProviderStats;
+  display: ResetDisplay;
   timeZoneMode: TimeZoneMode;
   onChangeTimeZoneMode: (mode: TimeZoneMode) => void;
   thanked: boolean;
@@ -41,10 +43,30 @@ interface LatestResetHeroProps {
   nowMs: number;
 }
 
+function Countdown({ target, locale, nowMs }: { target: number; locale: Locale; nowMs: number }) {
+  const [now, setNow] = useState(nowMs);
+  useEffect(() => {
+    let timer: number;
+    const tick = () => {
+      const current = Date.now();
+      setNow(current);
+      if (target > current) timer = window.setTimeout(tick, (target - current) % 1000 || 1000);
+    };
+    tick();
+    return () => window.clearTimeout(timer);
+  }, [target]);
+  return <span role="timer" className="whitespace-nowrap">{countdownText(target - now, locale)}</span>;
+}
+
+function announcementBody(plan: ResetAnnouncement, locale: Locale) {
+  return pickLocalized(locale === 'zh' ? plan.summary : plan.text, plan.textI18n, locale);
+}
+
 export function LatestResetHero({
   locale,
   provider,
   stats,
+  display,
   timeZoneMode,
   onChangeTimeZoneMode,
   thanked,
@@ -61,18 +83,11 @@ export function LatestResetHero({
 }: LatestResetHeroProps) {
   const t = TRANSLATIONS[locale].hero;
   const latest = stats.latestEvent;
-  const relativeText = latest
-    ? formatRelativeDuration(latest.timestamp, nowMs, locale)
-    : t.noRecordYet;
-  const exactTimestamp = latest
-    ? formatTimestampForZone(
-        latest.timestamp,
-        timeZoneMode,
-        provider.sourceTimeZone,
-        provider.sourceTimeZoneLabel,
-        locale
-      )
-    : '--';
+  const labels = SCHEDULE_TEXT[locale];
+  const { plan, countdown, deadline } = display;
+  const sourceUrl = plan ? plan.sourceUrl : latest?.sourceUrl;
+  const body = plan ? announcementBody(plan, locale)
+    : latest?.sourceType && pickLocalized(latest.note, latest.noteI18n, locale);
 
   const latestTitle = latest
     ? pickLocalized(latest.title, latest.titleI18n, locale)
@@ -114,7 +129,7 @@ export function LatestResetHero({
                   : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100'
               }`}
             >
-              {t.sourceZonePrefix} ({provider.sourceTimeZoneLabel})
+              {t.sourceZonePrefix} ({display.zoneLabel})
             </button>
             <button
               type="button"
@@ -155,18 +170,23 @@ export function LatestResetHero({
                 {provider.name}
               </span>
               <span aria-hidden="true">·</span>
-              <span>{latest?.sourceType === 'observed' ? DATA_LABELS[locale].observed : latest?.sourceHandle ?? provider.sourceHandle}</span>
-              <ProviderDataBadge provider={provider} locale={locale} />
+              <span>{plan?.sourceHandle ?? (latest?.sourceType === 'observed' ? DATA_LABELS[locale].observed : latest?.sourceHandle ?? provider.sourceHandle)}</span>
+              {plan && !display.progress ? (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-2 py-1 text-[11px] font-semibold text-amber-900 dark:bg-orange-400/15 dark:text-[#ffbc70]">
+                  <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
+                  {labels.planned}
+                </span>
+              ) : <ProviderDataBadge provider={provider} locale={locale} />}
             </div>
 
-            {latest?.sourceUrl && (
+            {sourceUrl && (
               <a
-                href={latest.sourceUrl}
+                href={sourceUrl}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center gap-1 text-xs font-medium text-zinc-500 transition-colors hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100"
               >
-                <span>{latest.sourceType ? DATA_LABELS[locale].sourcePost : t.viewOfficialSource}</span>
+                <span>{plan || latest?.sourceType ? DATA_LABELS[locale].sourcePost : t.viewOfficialSource}</span>
                 <ExternalLink className="h-3 w-3" aria-hidden="true" />
               </a>
             )}
@@ -174,22 +194,25 @@ export function LatestResetHero({
 
           {/* Primary focal time and community reactions */}
           <div className="mt-4 flex flex-wrap items-end justify-between gap-5">
-            <div>
+            <div className="min-w-0">
               <div
                 data-testid="hero-relative-time"
-                className="tabular-nums text-4xl font-bold tracking-tight text-zinc-950 sm:text-5xl dark:text-zinc-50"
+                className={`flex flex-wrap items-baseline gap-x-4 gap-y-1 tabular-nums font-bold [overflow-wrap:anywhere] ${display.color} ${
+                  countdown ? 'text-2xl min-[390px]:text-3xl sm:text-5xl' : 'text-3xl sm:text-5xl'
+                }`}
               >
-                {relativeText}
+                {countdown ? <>
+                  <span className={`text-sm font-medium text-zinc-600 sm:text-lg dark:text-zinc-300 ${deadline && locale === 'en' ? 'sm:order-last' : ''}`}>
+                    {deadline ? labels.until : labels.resetIn}
+                  </span>
+                  <Countdown target={countdown} locale={locale} nowMs={nowMs} />
+                </> : display.primary ?? t.noRecordYet}
               </div>
               <div
                 data-testid="hero-exact-timestamp"
                 className="mt-2 font-mono-tabular text-sm text-zinc-500 dark:text-zinc-400"
               >
-                {latest ? (
-                  <time dateTime={latest.timestamp}>{exactTimestamp}</time>
-                ) : (
-                  <span>{exactTimestamp}</span>
-                )}
+                {display.timestamp ? <time dateTime={display.timestamp}>{display.exact}</time> : display.exact}
               </div>
             </div>
 
@@ -228,11 +251,26 @@ export function LatestResetHero({
           </div>
 
           <div className="mt-5 border-t border-zinc-100 pt-3.5 dark:border-[#1E232E]">
-            <h2 className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
-              {latestTitle}
-            </h2>
-            {latest?.sourceType && (
-              <p className="mt-2 whitespace-pre-wrap break-words text-sm text-zinc-600 dark:text-zinc-300">{pickLocalized(latest.note, latest.noteI18n, locale)}</p>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="flex flex-wrap items-center gap-2 text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                {plan?.product ?? latestTitle}
+                {plan?.resetType === 'banked' && <ResetTypeBadge type="banked" locale={locale} />}
+              </h2>
+              {plan && latest && (
+                <span className="text-xs text-zinc-500 dark:text-zinc-400">
+                  {labels.last} · <time dateTime={latest.timestamp}>{display.relative}</time>
+                </span>
+              )}
+            </div>
+            {body && <p className="mt-2 whitespace-pre-wrap break-words text-sm text-zinc-600 dark:text-zinc-300">{body}</p>}
+            {display.others.length > 0 && (
+              <details className="mt-3 space-y-2 text-xs text-zinc-600 dark:text-zinc-300">
+                <summary className="cursor-pointer">{labels.more} ({display.others.length})</summary>
+                {display.others.map(item => <p key={item.id} className="break-words">
+                  <a className="underline" href={item.sourceUrl} target="_blank" rel="noreferrer">{item.product} ↗</a>
+                  {' · '}{announcementBody(item, locale)}
+                </p>)}
+              </details>
             )}
           </div>
         </div>
