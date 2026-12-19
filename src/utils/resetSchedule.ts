@@ -35,13 +35,12 @@ export function resetDisplay(provider: AIProvider, latest: ResetEvent | null, an
   const zone = plan?.scheduledTimeZone && zoneLabels[plan.scheduledTimeZone]
     ? plan.scheduledTimeZone : provider.sourceTimeZone;
   const zoneLabel = plan?.scheduledTimeZone ? zoneLabels[zone] ?? provider.sourceTimeZoneLabel : provider.sourceTimeZoneLabel;
-  const relative = latest ? formatRelativeDuration(latest.timestamp, nowMs, locale) : null;
   const scheduledDay = plan?.scheduledDate ? Date.parse(plan.scheduledDate) : NaN;
   const tomorrow = Number.isFinite(scheduledDay) && new Intl.DateTimeFormat('sv-SE', {
     timeZone: mode === 'source' ? zone : undefined,
   }).format(nowMs) === new Date(scheduledDay - DAY).toISOString().slice(0, 10);
   const primary = progress ? t.progress : waiting ? t.waiting : plan ? (tomorrow ? t.tomorrow : t.planned)
-    : recent ? formatRelativeDuration(eventTime!, nowMs, locale) : relative;
+    : latest ? formatRelativeDuration(recent ? eventTime! : latest.timestamp, nowMs, locale) : null;
   const timestamp = timed ? plan!.scheduledFor! : plan?.announcedAt ?? (recent ? eventTime : latest?.timestamp);
   const formatted = timestamp ? formatTimestampForZone(timestamp, mode, zone, zoneLabel, locale) : '--';
   const exact = timed ? (deadline ? t.expected : t.at).replace('{time}', formatted)
@@ -59,7 +58,7 @@ export function resetDisplay(provider: AIProvider, latest: ResetEvent | null, an
   const color = progress ? 'text-blue-700 dark:text-blue-300' : plan ? 'text-amber-800 dark:text-[#ffbc70]'
     : recent ? 'text-emerald-700 dark:text-emerald-400' : 'text-zinc-950 dark:text-zinc-50';
   return { plan, others: pending.filter(a => a !== plan), primary, compact, exact, timestamp, zoneLabel,
-    relative, progress, waiting, deadline, color, countdown: timed && !waiting ? target : null };
+    progress, waiting, deadline, color, countdown: timed && !waiting ? target : null };
 }
 
 export type ResetDisplay = ReturnType<typeof resetDisplay>;

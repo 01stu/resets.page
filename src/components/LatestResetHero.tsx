@@ -7,7 +7,7 @@ import {
 } from 'lucide-react';
 import { SubscriptionChannels } from './SubscriptionChannels';
 import { INTL_LOCALES, TRANSLATIONS, pickLocalized } from '../i18n/translations';
-import { localizedEventNote, quotePost } from '../i18n/resetPost';
+import { PostQuote } from './PostQuote';
 import type {
   AIProvider,
   AlertSubscription,
@@ -60,7 +60,7 @@ function Countdown({ target, locale, nowMs }: { target: number; locale: Locale; 
 }
 
 function announcementBody(plan: ResetAnnouncement, locale: Locale) {
-  return quotePost(pickLocalized(locale === 'zh' ? plan.summary : plan.text, plan.textI18n, locale));
+  return pickLocalized(locale === 'zh' ? plan.summary : plan.text, plan.textI18n, locale);
 }
 
 export function LatestResetHero({
@@ -99,7 +99,7 @@ export function LatestResetHero({
     </a>
   );
   const body = plan ? announcementBody(plan, locale)
-    : latest?.sourceType && localizedEventNote(latest, locale);
+    : latest?.sourceType && pickLocalized(latest.note, latest.noteI18n, locale);
 
   const latestTitle = latest
     ? pickLocalized(latest.title, latest.titleI18n, locale)
@@ -205,9 +205,9 @@ export function LatestResetHero({
                 }`}
               >
                 {countdown ? <>
-                  <span className={`text-sm font-medium text-zinc-600 sm:text-lg dark:text-zinc-300 ${deadline && locale === 'en' ? 'sm:order-last' : ''}`}>
-                    {deadline ? labels.until : labels.resetIn}
-                  </span>
+                  {!deadline && <span className="text-sm font-medium text-zinc-600 sm:text-lg dark:text-zinc-300">
+                    {labels.resetIn}
+                  </span>}
                   <Countdown target={countdown} locale={locale} nowMs={nowMs} />
                 </> : display.primary ?? t.noRecordYet}
               </div>
@@ -255,21 +255,16 @@ export function LatestResetHero({
 
           <div className="mt-5 space-y-2 border-t border-zinc-100 pt-3.5 dark:border-[#1E232E]">
             {!plan && <h2 className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{latestTitle}</h2>}
-            {body && <p className="whitespace-pre-wrap break-words text-sm text-zinc-600 dark:text-zinc-300">{body}</p>}
-            {plan && (
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-500 dark:text-zinc-400">
-                {latest && (
-                  <span>{labels.last} · <time dateTime={latest.timestamp}>{display.relative}</time></span>
-                )}
-                {sourceLink}
-              </div>
-            )}
+            {body?.trim() && <p className="whitespace-pre-wrap break-words text-sm text-zinc-600 dark:text-zinc-300">
+              {plan || latest?.sourceType === 'x_post' ? <PostQuote planned={!!plan}>{body}</PostQuote> : body}
+            </p>}
+            {plan && sourceLink && <div className="flex justify-end">{sourceLink}</div>}
             {display.others.length > 0 && (
               <details className="mt-3 space-y-2 text-xs text-zinc-600 dark:text-zinc-300">
                 <summary className="cursor-pointer">{labels.more} ({display.others.length})</summary>
                 {display.others.map(item => <p key={item.id} className="break-words">
                   <a className="underline" href={item.sourceUrl} target="_blank" rel="noreferrer">{item.product} ↗</a>
-                  {' · '}{announcementBody(item, locale)}
+                  {' · '}<PostQuote planned>{announcementBody(item, locale)}</PostQuote>
                 </p>)}
               </details>
             )}

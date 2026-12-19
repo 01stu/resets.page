@@ -79,17 +79,21 @@ function renderHero(item: ResetAnnouncement | ResetAnnouncement[], locale: Local
   }));
 }
 
+function visibleText(html: string) {
+  return html.replace(/<[^>]*>/g, '');
+}
+
 test('translated tweet body follows page language in history and planned announcements', () => {
   const translated: ResetEvent = { ...events[1], sourceType: 'x_post', noteI18n: { en: events[1].note, zh: '已发放手动重置机会。',
     ja: '手動リセット枠を付与しました。', fr: 'Un droit de réinitialisation manuelle a été attribué.' } };
   const history = renderToStaticMarkup(createElement(EventHistoryTable,
     { ...props, locale: 'fr', allEvents: [translated] }));
-  assert.match(history, />“Un droit de réinitialisation manuelle a été attribué\.”<\/p>/);
+  assert.match(visibleText(history), /“Un droit de réinitialisation manuelle a été attribué\.”/);
   assert.match(history, /title="“Un droit de réinitialisation manuelle a été attribué\.”"/);
-  assert.match(renderHero([], 'zh', nowMs, [translated]), />“已发放手动重置机会。”<\/p>/);
+  assert.match(visibleText(renderHero([], 'zh', nowMs, [translated])), /“已发放手动重置机会。”/);
   const panel = renderHero({ ...plan, resetType: 'banked' }, 'ja');
   assert.match(panel, /data-reset-type="banked"/);
-  assert.match(panel, />“明日リセット枠を付与します。”<\/p>/);
+  assert.match(visibleText(panel), /“明日リセット枠を付与します。”/);
   assert.doesNotMatch(panel, /English source/);
 });
 
@@ -104,15 +108,15 @@ test('announcements use a single pair of quotes, including additional posts', ()
   const first = { ...plan, textI18n: undefined, text: '“First post”' };
   const other = { ...first, id: 'other', announcedAt: new Date(nowMs - 2000).toISOString(), text: '"Second post"' };
   const hero = renderHero([first, other], 'en');
-  assert.match(hero, />“First post”<\/p>/);
-  assert.match(hero, /<details.* · “Second post”<\/p>/s);
-  assert.doesNotMatch(renderHero({ ...first, text: ' ' }, 'en'), /“\s*”/);
+  assert.match(visibleText(hero), /“First post”.* · “Second post”/s);
+  assert.equal(visibleText(hero).match(/[“”]/g)?.length, 4);
+  assert.doesNotMatch(visibleText(renderHero({ ...first, text: ' ' }, 'en')), /“\s*”/);
 });
 
-test('planned reset shows the last reset and one original post link below the body without a product heading', () => {
+test('planned reset keeps one source link below the post without previous reset or deadline labels', () => {
   const hero = renderHero({ ...plan, product: 'GPT-6.3 Astra' }, 'zh');
-  assert.doesNotMatch(hero, /GPT-6\.3 Astra/);
-  assert.match(hero, /明天发放机会。.*上次重置.*href="https:\/\/x\.com\/test\/status\/1".*查看原文/s);
+  assert.doesNotMatch(hero, /GPT-6\.3 Astra|上次重置|距预计截止/);
+  assert.match(hero, /明天发放机会。.*href="https:\/\/x\.com\/test\/status\/1".*查看原文/s);
   assert.equal(hero.split(plan.sourceUrl).length - 1, 1);
 });
 
@@ -120,7 +124,8 @@ test('hero replaces the historical post with a countdown, then waits for confirm
   const hero = renderHero(plan, 'en');
   assert.match(hero, /18h 00m 00s/);
   assert.match(hero, /Expected by Dec 14, 4:00 PM \(PST\)/);
-  assert.match(hero, /Last reset/);
+  assert.doesNotMatch(hero, /Last reset|until deadline|8 days ago/);
+  assert.match(renderHero([], 'en'), /8 days ago/);
   assert.match(hero, /href="https:\/\/x.com\/test\/status\/1"/);
   assert.doesNotMatch(hero, /Immediate reset|Choose when to use it/);
   assert.match(renderHero({ ...plan, scheduleType: 'exact' }, 'en'), /Reset in/);

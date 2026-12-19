@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import { Search, X } from 'lucide-react';
 import { TRANSLATIONS, pickLocalized } from '../i18n/translations';
-import { localizedEventNote } from '../i18n/resetPost';
+import { postBody } from '../i18n/resetPost';
+import { PostQuote } from './PostQuote';
 import type {
   AIProvider,
   AIProviderId,
@@ -195,7 +196,9 @@ export function EventHistoryTable({
                     );
                     const relative = formatRelativeDuration(event.timestamp, nowMs, locale);
                     const eventTitle = pickLocalized(event.title, event.titleI18n, locale);
-                    const eventNote = localizedEventNote(event, locale);
+                    const eventNote = pickLocalized(event.note, event.noteI18n, locale);
+                    const isPost = event.sourceType === 'x_post';
+                    const noteTitle = isPost ? postBody(eventNote) : eventNote;
 
                     return (
                       <tr
@@ -216,14 +219,16 @@ export function EventHistoryTable({
                         <td className="px-4 py-2.5 align-middle">
                           <div
                             className="flex flex-wrap items-center gap-2 font-medium text-zinc-900 dark:text-zinc-100"
-                            title={eventNote}
+                            title={isPost && noteTitle ? `“${noteTitle}”` : noteTitle}
                           >
                             <span>{eventTitle}</span>
                             <ResetTypeBadge type={event.type} locale={locale} />
                           </div>
                           {event.sourceType && (
                             <>
-                              <p className="mt-1 line-clamp-2 break-words text-xs text-zinc-500 dark:text-zinc-400">{eventNote}</p>
+                              <p className="mt-1 line-clamp-2 break-words text-xs text-zinc-500 dark:text-zinc-400">
+                                {isPost ? <PostQuote>{eventNote}</PostQuote> : eventNote}
+                              </p>
                               <span className="mt-1 inline-block text-[11px] text-zinc-500">
                                 {event.sourceType === 'observed' && <>{DATA_LABELS[locale].observed}{' · '}</>}
                                 {event.sourceUrl && (
