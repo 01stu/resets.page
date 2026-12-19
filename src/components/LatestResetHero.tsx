@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { SubscriptionChannels } from './SubscriptionChannels';
 import { INTL_LOCALES, TRANSLATIONS, pickLocalized } from '../i18n/translations';
+import { localizedEventNote, quotePost } from '../i18n/resetPost';
 import type {
   AIProvider,
   AlertSubscription,
@@ -59,7 +60,7 @@ function Countdown({ target, locale, nowMs }: { target: number; locale: Locale; 
 }
 
 function announcementBody(plan: ResetAnnouncement, locale: Locale) {
-  return pickLocalized(locale === 'zh' ? plan.summary : plan.text, plan.textI18n, locale);
+  return quotePost(pickLocalized(locale === 'zh' ? plan.summary : plan.text, plan.textI18n, locale));
 }
 
 export function LatestResetHero({
@@ -98,7 +99,7 @@ export function LatestResetHero({
     </a>
   );
   const body = plan ? announcementBody(plan, locale)
-    : latest?.sourceType && pickLocalized(latest.note, latest.noteI18n, locale);
+    : latest?.sourceType && localizedEventNote(latest, locale);
 
   const latestTitle = latest
     ? pickLocalized(latest.title, latest.titleI18n, locale)

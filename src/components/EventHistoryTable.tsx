@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Search, X } from 'lucide-react';
 import { TRANSLATIONS, pickLocalized } from '../i18n/translations';
+import { localizedEventNote } from '../i18n/resetPost';
 import type {
   AIProvider,
   AIProviderId,
@@ -194,7 +195,7 @@ export function EventHistoryTable({
                     );
                     const relative = formatRelativeDuration(event.timestamp, nowMs, locale);
                     const eventTitle = pickLocalized(event.title, event.titleI18n, locale);
-                    const eventNote = pickLocalized(event.note, event.noteI18n, locale);
+                    const eventNote = localizedEventNote(event, locale);
 
                     return (
                       <tr

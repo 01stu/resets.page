@@ -67,28 +67,46 @@ const plan: ResetAnnouncement = {
   summary: '计划发放', sourceHandle: '@test', sourceUrl: 'https://x.com/test/status/1',
   scheduleType: 'deadline', scheduledFor: '2026-12-15T00:00:00.000Z', scheduledTimeZone: 'Etc/GMT+8',
 };
-function renderHero(item: ResetAnnouncement, locale: Locale, now = nowMs) {
+function renderHero(item: ResetAnnouncement | ResetAnnouncement[], locale: Locale, now = nowMs, history = events) {
   const provider = providersById.gemini;
-  const stats = computeProviderStats(events, now);
+  const stats = computeProviderStats(history, now);
   const noop = () => {};
   return renderToStaticMarkup(createElement(LatestResetHero, {
     provider, stats, locale, nowMs: now, timeZoneMode: 'source',
-    display: resetDisplay(provider, stats.latestEvent, [item], now, locale, 'source'),
+    display: resetDisplay(provider, stats.latestEvent, Array.isArray(item) ? item : [item], now, locale, 'source'),
     subscriptions: [], thanked: false, begged: false, isThanking: false, isBegging: false, isSyncing: false,
     onChangeTimeZoneMode: noop, onToggleThanks: noop, onToggleBeg: noop, onOpenSubscribeChannel: noop, onRefreshSync: noop,
   }));
 }
 
 test('translated tweet body follows page language in history and planned announcements', () => {
-  const translated = { ...events[1], noteI18n: { en: events[1].note, zh: '已发放手动重置机会。',
+  const translated: ResetEvent = { ...events[1], sourceType: 'x_post', noteI18n: { en: events[1].note, zh: '已发放手动重置机会。',
     ja: '手動リセット枠を付与しました。', fr: 'Un droit de réinitialisation manuelle a été attribué.' } };
   const history = renderToStaticMarkup(createElement(EventHistoryTable,
     { ...props, locale: 'fr', allEvents: [translated] }));
-  assert.match(history, /Un droit de réinitialisation manuelle a été attribué/);
+  assert.match(history, />“Un droit de réinitialisation manuelle a été attribué\.”<\/p>/);
+  assert.match(history, /title="“Un droit de réinitialisation manuelle a été attribué\.”"/);
+  assert.match(renderHero([], 'zh', nowMs, [translated]), />“已发放手动重置机会。”<\/p>/);
   const panel = renderHero({ ...plan, resetType: 'banked' }, 'ja');
   assert.match(panel, /data-reset-type="banked"/);
-  assert.match(panel, /明日リセット枠を付与します。/);
+  assert.match(panel, />“明日リセット枠を付与します。”<\/p>/);
   assert.doesNotMatch(panel, /English source/);
+});
+
+test('community observations stay unquoted in the hero and history', () => {
+  const observed: ResetEvent = { ...events[0], sourceType: 'observed' };
+  assert.match(renderHero([], 'en', nowMs, [observed]), />Usage cleared<\/p>/);
+  const history = renderToStaticMarkup(createElement(EventHistoryTable, { ...props, allEvents: [observed] }));
+  assert.match(history, />Usage cleared<\/p>/);
+});
+
+test('announcements use a single pair of quotes, including additional posts', () => {
+  const first = { ...plan, textI18n: undefined, text: '“First post”' };
+  const other = { ...first, id: 'other', announcedAt: new Date(nowMs - 2000).toISOString(), text: '"Second post"' };
+  const hero = renderHero([first, other], 'en');
+  assert.match(hero, />“First post”<\/p>/);
+  assert.match(hero, /<details.* · “Second post”<\/p>/s);
+  assert.doesNotMatch(renderHero({ ...first, text: ' ' }, 'en'), /“\s*”/);
 });
 
 test('planned reset shows the last reset and one original post link below the body without a product heading', () => {
