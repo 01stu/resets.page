@@ -65,6 +65,8 @@ export interface TranslationDictionary {
     themeGroupLabel: string;
     themeLight: string;
     themeDark: string;
+    themeSystem: string;
+    themeAuto: string;
   };
   overview: {
     sectionLabel: string;
@@ -197,6 +199,8 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       themeGroupLabel: 'Theme appearance',
       themeLight: 'Light theme',
       themeDark: 'Dark theme',
+      themeSystem: 'System',
+      themeAuto: 'Auto theme',
     },
     overview: {
       sectionLabel: 'Multi-AI live reset overview',
@@ -385,6 +389,8 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       themeGroupLabel: '主题外观切换',
       themeLight: '浅色主题',
       themeDark: '深色主题',
+      themeSystem: '跟随系统',
+      themeAuto: '自动主题',
     },
     overview: {
       sectionLabel: '多平台 AI 实时状态总览',
@@ -573,6 +579,8 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       themeGroupLabel: 'テーマ外観切替',
       themeLight: 'ライトテーマ',
       themeDark: 'ダークテーマ',
+      themeSystem: 'システム設定',
+      themeAuto: '自動テーマ',
     },
     overview: {
       sectionLabel: 'マルチAI リアルタイムリセット概要',

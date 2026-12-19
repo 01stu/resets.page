@@ -9,7 +9,8 @@ export const NEW_TRANSLATIONS = {
     nav: {
       overview: '總覽', heatmap: '熱力圖', history: '紀錄', faq: '問答', alerts: '訂閱',
       ariaMainNav: '主導覽', ariaSkipToContent: '跳至主要內容', themeGroupLabel: '主題外觀',
-      themeLight: '淺色主題', themeDark: '深色主題',
+      themeLight: '淺色主題', themeDark: '深色主題', themeSystem: '跟隨系統',
+      themeAuto: '自動主題',
     },
     overview: {
       sectionLabel: '多平台 AI 即時重設總覽', heading: 'AI 額度重設',
@@ -86,7 +87,8 @@ export const NEW_TRANSLATIONS = {
     nav: {
       overview: '개요', heatmap: '히트맵', history: '기록', faq: 'FAQ', alerts: '알림',
       ariaMainNav: '주 메뉴', ariaSkipToContent: '본문으로 건너뛰기', themeGroupLabel: '화면 테마',
-      themeLight: '라이트 테마', themeDark: '다크 테마',
+      themeLight: '라이트 테마', themeDark: '다크 테마', themeSystem: '시스템 설정',
+      themeAuto: '자동 테마',
     },
     overview: {
       sectionLabel: 'AI 한도 초기화 실시간 개요', heading: 'AI 한도 초기화',
@@ -163,7 +165,8 @@ export const NEW_TRANSLATIONS = {
     nav: {
       overview: 'Aperçu', heatmap: 'Carte', history: 'Historique', faq: 'FAQ', alerts: 'Alertes',
       ariaMainNav: 'Navigation principale', ariaSkipToContent: 'Aller au contenu principal', themeGroupLabel: 'Apparence',
-      themeLight: 'Thème clair', themeDark: 'Thème sombre',
+      themeLight: 'Thème clair', themeDark: 'Thème sombre', themeSystem: 'Système',
+      themeAuto: 'Thème auto',
     },
     overview: {
       sectionLabel: 'Aperçu des réinitialisations IA en direct', heading: 'Réinitialisations des quotas IA',
@@ -240,7 +243,8 @@ export const NEW_TRANSLATIONS = {
     nav: {
       overview: 'Resumen', heatmap: 'Mapa', history: 'Historial', faq: 'FAQ', alerts: 'Alertas',
       ariaMainNav: 'Navegación principal', ariaSkipToContent: 'Saltar al contenido principal', themeGroupLabel: 'Apariencia',
-      themeLight: 'Tema claro', themeDark: 'Tema oscuro',
+      themeLight: 'Tema claro', themeDark: 'Tema oscuro', themeSystem: 'Sistema',
+      themeAuto: 'Tema automático',
     },
     overview: {
       sectionLabel: 'Resumen de reinicios de IA en directo', heading: 'Reinicios de cuotas de IA',
@@ -317,7 +321,8 @@ export const NEW_TRANSLATIONS = {
     nav: {
       overview: 'Resumo', heatmap: 'Mapa', history: 'Histórico', faq: 'FAQ', alerts: 'Alertas',
       ariaMainNav: 'Navegação principal', ariaSkipToContent: 'Saltar para o conteúdo principal', themeGroupLabel: 'Aspeto',
-      themeLight: 'Tema claro', themeDark: 'Tema escuro',
+      themeLight: 'Tema claro', themeDark: 'Tema escuro', themeSystem: 'Sistema',
+      themeAuto: 'Tema automático',
     },
     overview: {
       sectionLabel: 'Resumo das reposições de IA em direto', heading: 'Reposições de quotas de IA',

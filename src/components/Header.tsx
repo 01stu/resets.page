@@ -1,15 +1,127 @@
-import { Check, ChevronDown, Globe, Moon, Sun } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { Check, ChevronDown, Github, Globe, Monitor, Moon, Sun, type LucideIcon } from 'lucide-react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { LOCALE_OPTIONS, TRANSLATIONS } from '../i18n/translations';
 import type { Locale } from '../types/monitor';
 import { BrandLogo } from './BrandLogo';
 import { pagePath } from '../seo/routes';
 
+export type ThemeMode = 'light' | 'dark' | 'system';
+
+const controlClass = 'inline-flex h-8 shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-zinc-200 bg-white text-xs font-medium text-zinc-700 shadow-xs transition-colors hover:border-zinc-400 hover:text-zinc-950 focus-visible:outline-2 focus-visible:outline-offset-2 aria-expanded:border-zinc-400 dark:border-[#242936] dark:bg-[#11141A] dark:text-zinc-200 dark:hover:border-zinc-600 dark:hover:text-zinc-50 dark:aria-expanded:border-zinc-600';
+
+interface DropdownProps<T extends string> {
+  name: 'theme' | 'language';
+  label: string;
+  value: T;
+  options: { id: T; label: string; triggerLabel?: string; icon?: LucideIcon }[];
+  onChange: (value: T) => void;
+}
+
+function HeaderDropdown<T extends string>({ name, label, value, options, onChange }: DropdownProps<T>) {
+  const [open, setOpen] = useState(false);
+  const container = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const listId = useId();
+  const active = options.find(option => option.id === value) ?? options[0];
+  const triggerLabel = active.triggerLabel ?? active.label;
+  const Icon = active.icon ?? Globe;
+
+  useEffect(() => {
+    if (!open) return;
+    const closeOutside = (event: Event) => {
+      if (!container.current?.contains(event.target as Node)) setOpen(false);
+    };
+    document.addEventListener('pointerdown', closeOutside);
+    document.addEventListener('focusin', closeOutside);
+    return () => {
+      document.removeEventListener('pointerdown', closeOutside);
+      document.removeEventListener('focusin', closeOutside);
+    };
+  }, [open]);
+
+  function closeMenu() {
+    setOpen(false);
+    trigger.current?.focus();
+  }
+
+  return (
+    <div ref={container} className="relative flex" onKeyDown={event => {
+      if (event.key === 'Escape' && open) closeMenu();
+    }}>
+      <button
+        ref={trigger}
+        type="button"
+        data-testid={`${name}-dropdown-trigger`}
+        aria-label={`${label} · ${triggerLabel}`}
+        title={triggerLabel}
+        aria-haspopup="listbox"
+        aria-controls={open ? listId : undefined}
+        aria-expanded={open}
+        onClick={() => setOpen(prev => !prev)}
+        onKeyDown={event => {
+          if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+            event.preventDefault();
+            setOpen(true);
+          }
+        }}
+        className={`${controlClass} px-2 min-[32rem]:px-2.5 max-[22rem]:w-8`}
+      >
+        <Icon className="size-4" aria-hidden="true" />
+        <span className="hidden min-[32rem]:inline">{triggerLabel}</span>
+        <ChevronDown className={`size-3.5 text-zinc-400 transition-transform max-[22rem]:hidden ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
+      </button>
+      {open && (
+        <div
+          id={listId}
+          role="listbox"
+          aria-label={label}
+          className="absolute right-0 top-full z-40 mt-2 max-h-72 w-max min-w-36 space-y-0.5 overflow-y-auto rounded-xl border border-zinc-200 bg-white p-1.5 shadow-xl dark:border-[#242936] dark:bg-[#141820]"
+          onKeyDown={event => {
+            const items = event.currentTarget.querySelectorAll('button');
+            const index = Array.from(items).indexOf(event.target as HTMLButtonElement);
+            const next: Record<string, number> = {
+              ArrowDown: (index + 1) % items.length,
+              ArrowUp: (index + items.length - 1) % items.length,
+              Home: 0,
+              End: items.length - 1,
+            };
+            if (event.key in next) {
+              event.preventDefault();
+              items[next[event.key]].focus();
+            }
+          }}
+        >
+          {options.map(({ id, label, icon: OptionIcon }) => (
+            <button
+              key={id}
+              type="button"
+              role="option"
+              aria-selected={id === value}
+              autoFocus={id === value}
+              tabIndex={-1}
+              data-testid={`${name}-option-${id}`}
+              onClick={() => {
+                onChange(id);
+                closeMenu();
+              }}
+              className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-zinc-700 hover:bg-zinc-50 focus-visible:outline-offset-[-2px] aria-selected:bg-zinc-100 aria-selected:font-semibold aria-selected:text-zinc-950 dark:text-zinc-300 dark:hover:bg-[#191E29] dark:aria-selected:bg-[#1D2330] dark:aria-selected:text-zinc-50"
+            >
+              {OptionIcon && <OptionIcon className="size-4" aria-hidden="true" />}
+              <span className="flex-1">{label}</span>
+              {id === value && <Check className="size-3.5" aria-hidden="true" />}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 interface HeaderProps {
   locale: Locale;
   onChangeLocale: (locale: Locale) => void;
-  isDark: boolean;
-  onSetTheme: (dark: boolean) => void;
+  theme: ThemeMode;
+  onSetTheme: (theme: ThemeMode) => void;
   onOpenSubscriptions: () => void;
   dashboardHref?: string;
 }
@@ -17,47 +129,13 @@ interface HeaderProps {
 export function Header({
   locale,
   onChangeLocale,
-  isDark,
+  theme,
   onSetTheme,
   onOpenSubscriptions,
   dashboardHref = '',
 }: HeaderProps) {
   const t = TRANSLATIONS[locale].nav;
   const languageLabel = TRANSLATIONS[locale].hero.languageLabel;
-
-  const [menuOpen, setMenuOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement | null>(null);
-
-  const activeOption =
-    LOCALE_OPTIONS.find((opt) => opt.id === locale) ?? LOCALE_OPTIONS[0];
-
-  useEffect(() => {
-    if (!menuOpen) return;
-
-    const handlePointerDown = (event: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        setMenuOpen(false);
-      }
-    };
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setMenuOpen(false);
-      }
-    };
-
-    document.addEventListener('mousedown', handlePointerDown);
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', handlePointerDown);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [menuOpen]);
-
-  const handleSelectLocale = (nextLocale: Locale) => {
-    onChangeLocale(nextLocale);
-    setMenuOpen(false);
-  };
 
   return (
     <header className="sticky top-0 z-30 border-b border-zinc-200/80 bg-[#F7F8FA]/85 backdrop-blur-md transition-colors duration-200 dark:border-[#1E232E] dark:bg-[#090B0F]/85">
@@ -67,7 +145,7 @@ export function Header({
       >
         {t.ariaSkipToContent}
       </a>
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 sm:gap-x-8 px-4 py-3 sm:px-6 lg:px-8">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-2 gap-y-2 sm:gap-x-4 md:gap-x-8 px-4 py-3 sm:px-6 lg:px-8">
         {/* Zone 1: Brand mark + wordmark + subtitle */}
         <a
           href={pagePath(null, locale)}
@@ -79,7 +157,7 @@ export function Header({
               Resets.Page
             </span>
             {TRANSLATIONS[locale].overview.subtitle && (
-              <span className="mt-0.5 hidden max-w-60 truncate text-[11px] leading-tight font-medium text-zinc-500 sm:block dark:text-zinc-400">
+              <span className="mt-0.5 hidden max-w-44 truncate text-[11px] leading-tight font-medium text-zinc-500 sm:block md:max-w-60 dark:text-zinc-400">
                 {TRANSLATIONS[locale].overview.subtitle}
               </span>
             )}
@@ -124,102 +202,38 @@ export function Header({
           </button>
         </nav>
 
-        {/* Zone 3: Theme Switcher + Scalable Language Dropdown */}
-        <div className="flex items-center gap-2 shrink-0">
-          <div
-            role="group"
-            aria-label={t.themeGroupLabel}
-            className="inline-flex h-8 items-center rounded-lg border border-zinc-200/90 bg-zinc-100/80 p-0.5 dark:border-[#242936] dark:bg-[#0D1016]"
+        {/* Zone 3: GitHub, theme and language */}
+        <div className="flex shrink-0 items-center gap-2">
+          <a
+            href="https://github.com/01stu/resets.page"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Resets.Page · GitHub"
+            title="GitHub"
+            className={`${controlClass} w-8`}
           >
-            <button
-              type="button"
-              data-testid="theme-light-button"
-              onClick={() => onSetTheme(false)}
-              aria-label={t.themeLight}
-              aria-pressed={!isDark}
-              title={t.themeLight}
-              className={`inline-flex h-7 w-7 items-center justify-center rounded-md transition-all duration-150 cursor-pointer ${
-                !isDark
-                  ? 'bg-white text-amber-600 shadow-xs'
-                  : 'text-zinc-500 hover:text-zinc-200'
-              }`}
-            >
-              <Sun className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              data-testid="theme-dark-button"
-              onClick={() => onSetTheme(true)}
-              aria-label={t.themeDark}
-              aria-pressed={isDark}
-              title={t.themeDark}
-              className={`inline-flex h-7 w-7 items-center justify-center rounded-md transition-all duration-150 cursor-pointer ${
-                isDark
-                  ? 'bg-[#1A202B] text-amber-300 shadow-xs'
-                  : 'text-zinc-500 hover:text-zinc-900'
-              }`}
-            >
-              <Moon className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
-          </div>
-
-          <div ref={dropdownRef} className="relative shrink-0">
-            <button
-              type="button"
-              data-testid="language-dropdown-trigger"
-              aria-label={languageLabel}
-              aria-haspopup="listbox"
-              aria-expanded={menuOpen}
-              onClick={() => setMenuOpen((prev) => !prev)}
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-zinc-200/90 bg-white px-2.5 text-xs font-medium text-zinc-800 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-colors duration-150 hover:border-zinc-400 hover:text-zinc-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:border-[#242936] dark:bg-[#11141A] dark:text-zinc-200 dark:hover:border-zinc-600 dark:hover:text-zinc-50 dark:focus-visible:outline-zinc-100 whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <Globe className="h-3.5 w-3.5 text-zinc-500 dark:text-zinc-400" aria-hidden="true" />
-              <span>{activeOption.nativeLabel}</span>
-              <ChevronDown
-                className={`h-3.5 w-3.5 text-zinc-400 transition-transform duration-150 ${
-                  menuOpen ? 'rotate-180' : ''
-                }`}
-                aria-hidden="true"
-              />
-            </button>
-
-            {menuOpen && (
-              <div
-                role="listbox"
-                aria-label={languageLabel}
-                className="absolute right-0 z-40 mt-2 w-36 overflow-hidden rounded-xl border border-zinc-200 bg-white p-1.5 shadow-xl dark:border-[#242936] dark:bg-[#141820] dark:shadow-[0_18px_40px_-12px_rgba(0,0,0,0.8)]"
-              >
-                <div className="max-h-72 space-y-0.5 overflow-y-auto">
-                  {LOCALE_OPTIONS.map((opt) => {
-                    const selected = opt.id === locale;
-                    return (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        role="option"
-                        aria-selected={selected}
-                        data-testid={`language-option-${opt.id}`}
-                        onClick={() => handleSelectLocale(opt.id)}
-                        className={`flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs transition-colors duration-150 cursor-pointer ${
-                          selected
-                            ? 'bg-zinc-100 font-semibold text-zinc-950 dark:bg-[#1D2330] dark:text-zinc-50'
-                            : 'font-medium text-zinc-700 hover:bg-zinc-50 hover:text-zinc-950 dark:text-zinc-300 dark:hover:bg-[#191E29] dark:hover:text-zinc-50'
-                        }`}
-                      >
-                        <span className="truncate">{opt.nativeLabel}</span>
-                        {selected && (
-                          <Check className="ml-2 h-3.5 w-3.5 shrink-0 text-zinc-900 dark:text-zinc-100" aria-hidden="true" />
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-          </div>
+            <Github className="size-4" aria-hidden="true" />
+          </a>
+          <HeaderDropdown<ThemeMode>
+            name="theme"
+            label={t.themeGroupLabel}
+            value={theme}
+            onChange={onSetTheme}
+            options={[
+              { id: 'light', label: t.themeLight, icon: Sun },
+              { id: 'dark', label: t.themeDark, icon: Moon },
+              { id: 'system', label: t.themeSystem, triggerLabel: t.themeAuto, icon: Monitor },
+            ]}
+          />
+          <HeaderDropdown<Locale>
+            name="language"
+            label={languageLabel}
+            value={locale}
+            onChange={onChangeLocale}
+            options={LOCALE_OPTIONS.map(({ id, nativeLabel }) => ({ id, label: nativeLabel }))}
+          />
         </div>
       </div>
     </header>
   );
 }
-

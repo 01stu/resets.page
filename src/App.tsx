@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { EventHistoryTable } from './components/EventHistoryTable';
 import { Footer } from './components/Footer';
-import { Header } from './components/Header';
+import { Header, type ThemeMode } from './components/Header';
 import { LatestResetHero } from './components/LatestResetHero';
 import { ProviderOverviewStrip } from './components/ProviderOverviewStrip';
 import { PageHeading, ResetGuideFaq } from './components/ResetGuideFaq';
@@ -87,15 +87,14 @@ export default function App() {
 
   const [subModalChannel, setSubModalChannel] = useState<SubscriptionDialogChannel | null>(null);
 
-  const [isDark, setIsDark] = useState<boolean>(() => {
+  const [theme, setTheme] = useState<ThemeMode>(() => {
     try {
       const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
-      if (saved === 'dark') return true;
-      if (saved === 'light') return false;
+      if (saved === 'dark' || saved === 'light') return saved;
     } catch {
       // Ignore storage access failures
     }
-    return false;
+    return 'system';
   });
 
   const t = TRANSLATIONS[locale];
@@ -139,19 +138,24 @@ export default function App() {
     }
   }, []);
 
+  useLayoutEffect(() => {
+    const system = window.matchMedia('(prefers-color-scheme: dark)');
+    const applyTheme = () => {
+      document.documentElement.classList.toggle('dark', theme === 'system' ? system.matches : theme === 'dark');
+    };
+    applyTheme();
+    if (theme !== 'system') return;
+    system.addEventListener('change', applyTheme);
+    return () => system.removeEventListener('change', applyTheme);
+  }, [theme]);
+
   useEffect(() => {
-    const root = document.documentElement;
-    if (isDark) {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
-    }
     try {
-      window.localStorage.setItem(THEME_STORAGE_KEY, isDark ? 'dark' : 'light');
+      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
     } catch {
       // Ignore storage write failures
     }
-  }, [isDark]);
+  }, [theme]);
 
   const showNotice = useCallback((message: string) => {
     setNotice(message);
@@ -343,9 +347,9 @@ export default function App() {
       <Header
         locale={locale}
         onChangeLocale={handleChangeLocale}
-        isDark={isDark}
+        theme={theme}
         dashboardHref={resource ? pagePath(null, locale) : undefined}
-        onSetTheme={setIsDark}
+        onSetTheme={setTheme}
         onOpenSubscriptions={() => setSubModalChannel('browser')}
       />
 
