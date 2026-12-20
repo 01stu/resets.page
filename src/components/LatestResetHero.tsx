@@ -101,10 +101,6 @@ export function LatestResetHero({
   const body = plan ? announcementBody(plan, locale)
     : latest?.sourceType && pickLocalized(latest.note, latest.noteI18n, locale);
 
-  const latestTitle = latest
-    ? pickLocalized(latest.title, latest.titleI18n, locale)
-    : pickLocalized(provider.description, provider.descriptionI18n, locale);
-
   const activeBrowserCount = subscriptions.filter((sub) =>
     sub.channel === 'browser' && sub.enabled && sub.deliveryStatus === 'active').length;
 
@@ -176,24 +172,20 @@ export function LatestResetHero({
       {/* Main Hero Surface */}
       <article className="rounded-2xl border border-zinc-200/90 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.04)] transition-colors duration-200 dark:border-[#222733] dark:bg-[#11141A] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04),0_12px_32px_-16px_rgba(0,0,0,0.65)]">
         <div className="p-6 sm:p-7">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
-              <span className="inline-flex items-center gap-1.5 font-medium text-zinc-900 dark:text-zinc-100">
-                <ProviderIcon providerId={provider.id} className="h-4 w-4" />
-                {provider.name}
+          <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
+            <span className="inline-flex items-center gap-1.5 font-medium text-zinc-900 dark:text-zinc-100">
+              <ProviderIcon providerId={provider.id} className="h-4 w-4" />
+              {provider.name}
+            </span>
+            <span aria-hidden="true">·</span>
+            <span>{plan?.sourceHandle ?? (latest?.sourceType === 'observed' ? DATA_LABELS[locale].observed : latest?.sourceHandle ?? provider.sourceHandle)}</span>
+            {plan && !display.progress ? (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-2 py-1 text-[11px] font-semibold text-amber-900 dark:bg-orange-400/15 dark:text-[#ffbc70]">
+                <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
+                {labels.planned}
               </span>
-              <span aria-hidden="true">·</span>
-              <span>{plan?.sourceHandle ?? (latest?.sourceType === 'observed' ? DATA_LABELS[locale].observed : latest?.sourceHandle ?? provider.sourceHandle)}</span>
-              {plan && !display.progress ? (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-2 py-1 text-[11px] font-semibold text-amber-900 dark:bg-orange-400/15 dark:text-[#ffbc70]">
-                  <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
-                  {labels.planned}
-                </span>
-              ) : <ProviderDataBadge provider={provider} locale={locale} />}
-              {plan?.resetType === 'banked' && <ResetTypeBadge type="banked" locale={locale} />}
-            </div>
-
-            {!plan && sourceLink}
+            ) : <ProviderDataBadge provider={provider} locale={locale} />}
+            {plan?.resetType === 'banked' && <ResetTypeBadge type="banked" locale={locale} />}
           </div>
 
           {/* Primary focal time and community reactions */}
@@ -254,12 +246,16 @@ export function LatestResetHero({
             </div>
           </div>
 
-          <div className="mt-5 space-y-2 border-t border-zinc-100 pt-3.5 dark:border-[#1E232E]">
-            {!plan && <h2 className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{latestTitle}</h2>}
+          <div className="mt-5 space-y-2 border-t border-zinc-100 pt-3.5 empty:hidden dark:border-[#1E232E]">
+            {!plan && !latest && (
+              <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                {pickLocalized(provider.description, provider.descriptionI18n, locale)}
+              </p>
+            )}
             {body?.trim() && <p className="whitespace-pre-wrap break-words text-sm text-zinc-600 dark:text-zinc-300">
               {plan || latest?.sourceType === 'x_post' ? <PostQuote planned={!!plan}>{body}</PostQuote> : body}
             </p>}
-            {plan && sourceLink && <div className="flex justify-end">{sourceLink}</div>}
+            {sourceLink && <div className="flex justify-end">{sourceLink}</div>}
             {display.others.length > 0 && (
               <details className="mt-3 space-y-2 text-xs text-zinc-600 dark:text-zinc-300">
                 <summary className="cursor-pointer">{labels.more} ({display.others.length})</summary>

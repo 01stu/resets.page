@@ -120,6 +120,17 @@ test('planned reset keeps one source link below the post without previous reset 
   assert.equal(hero.split(plan.sourceUrl).length - 1, 1);
 });
 
+test('completed reset hides the title and keeps one source link below the post', () => {
+  const completed: ResetEvent = {
+    ...events[0], executionStatus: 'completed', sourceType: 'x_post',
+    title: 'GPT-6.3 Astra 额度重置', note: '恢复到 100% 了。', sourceUrl: 'https://x.com/test/status/2',
+  };
+  const hero = renderHero([], 'zh', nowMs, [completed]);
+  assert.doesNotMatch(hero, /GPT-6\.3 Astra/);
+  assert.match(hero, /恢复到 100% 了。.*href="https:\/\/x\.com\/test\/status\/2".*查看原文/s);
+  assert.equal(hero.split(completed.sourceUrl!).length - 1, 1);
+});
+
 test('hero replaces the historical post with a countdown, then waits for confirmation', () => {
   const hero = renderHero(plan, 'en');
   assert.match(hero, /18h 00m 00s/);
