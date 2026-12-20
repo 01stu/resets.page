@@ -269,54 +269,25 @@ export function LatestResetHero({
         </div>
 
         {/* 3-Column KPI Strip */}
-        <dl className="grid grid-cols-1 divide-y divide-zinc-200/80 border-t border-zinc-200/80 bg-zinc-50/40 sm:grid-cols-3 sm:divide-x sm:divide-y-0 dark:divide-[#1E232E] dark:border-[#1E232E] dark:bg-[#0D1016]/60 rounded-b-2xl">
-          <div className="px-6 py-4 sm:px-8">
-            <dt className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
-              {t.kpiTotalResets}
-            </dt>
-            <dd className="mt-1 flex items-baseline gap-2">
-              <span
-                data-testid="stat-total-resets"
-                className="font-mono-tabular text-2xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50"
-              >
-                {stats.totalResets}
-              </span>
-            </dd>
-          </div>
-
-          <div className="px-6 py-4 sm:px-8">
-            <dt className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
-              {t.kpiAvgInterval}
-            </dt>
-            <dd className="mt-1 flex items-baseline gap-1.5">
-              <span
-                data-testid="stat-avg-interval"
-                className="font-mono-tabular text-2xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50"
-              >
-                {stats.avgIntervalDays !== null ? `${stats.avgIntervalDays}` : '--'}
-              </span>
-              <span className="text-xs text-zinc-500 dark:text-zinc-400">
-                {t.daysUnit}
-              </span>
-            </dd>
-          </div>
-
-          <div className="px-6 py-4 sm:px-8">
-            <dt className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
-              {t.kpiLongestWait}
-            </dt>
-            <dd className="mt-1 flex items-baseline gap-1.5">
-              <span
-                data-testid="stat-longest-wait"
-                className="font-mono-tabular text-2xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50"
-              >
-                {stats.longestWaitDays !== null ? `${stats.longestWaitDays}` : '--'}
-              </span>
-              <span className="text-xs text-zinc-500 dark:text-zinc-400">
-                {t.daysUnit}
-              </span>
-            </dd>
-          </div>
+        <dl className="grid grid-cols-3 divide-x divide-zinc-200/80 rounded-b-2xl border-t border-zinc-200/80 bg-zinc-50/40 text-center sm:text-left dark:divide-[#1E232E] dark:border-[#1E232E] dark:bg-[#0D1016]/60">
+          {[
+            { id: 'total-resets', label: t.kpiTotalResets, value: stats.totalResets },
+            { id: 'avg-interval', label: t.kpiAvgInterval, value: stats.avgIntervalDays, unit: t.daysUnit },
+            { id: 'longest-wait', label: t.kpiLongestWait, value: stats.longestWaitDays, unit: t.daysUnit },
+          ].map(({ id, label, value, unit }) => (
+            <div key={id} className="flex flex-col justify-between px-1 py-3 sm:px-8 sm:py-4">
+              <dt className="text-xs font-medium text-zinc-500 dark:text-zinc-400">{label}</dt>
+              <dd className="mt-1 flex flex-wrap items-baseline justify-center gap-x-1 sm:justify-start sm:gap-x-1.5">
+                <span
+                  data-testid={`stat-${id}`}
+                  className="font-mono-tabular text-lg font-semibold tracking-tight text-zinc-950 sm:text-2xl dark:text-zinc-50"
+                >
+                  {value ?? '--'}
+                </span>
+                {unit && <span className="text-xs text-zinc-500 dark:text-zinc-400">{unit}</span>}
+              </dd>
+            </div>
+          ))}
         </dl>
       </article>
     </section>
