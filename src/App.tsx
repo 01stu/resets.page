@@ -402,7 +402,7 @@ export default function App() {
         ) : isLoading ? (
           <div className="space-y-6" aria-busy="true" aria-label={t.notices.loadingLabel}>
             <PageHeading page={page} locale={locale} />
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
               {[0, 1, 2, 3].map((idx) => (
                 <div
                   key={idx}

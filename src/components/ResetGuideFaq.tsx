@@ -17,7 +17,7 @@ export function PageHeading({ page, locale, latest, nowMs }: GuideProps & { late
   return (
     <div className="mb-4 space-y-2">
       <h1 className="text-balance text-xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">{heading}</h1>
-      <p className="max-w-4xl text-sm leading-relaxed text-zinc-600 dark:text-zinc-300">{description}</p>
+      <p className={`text-sm leading-relaxed text-zinc-600 dark:text-zinc-300 ${page ? 'max-w-4xl' : ''}`}>{description}</p>
       {page && <>
         {latest && nowMs !== undefined && isPublicPost(latest) && (
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm">

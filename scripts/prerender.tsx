@@ -31,9 +31,9 @@ function renderPage(page: SitePage, locale: Locale) {
       <a href={pagePath(null, locale)} className="flex items-center gap-2 text-lg font-bold"><BrandLogo />Resets.Page</a>
       <section id="overview">
         <PageHeading page={page} locale={locale} />
-        <nav aria-label={t.overview.sectionLabel} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <nav aria-label={t.overview.sectionLabel} className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {PROVIDER_IDS.map(id => <a key={id} href={pagePath(id, locale)} aria-current={page === id ? 'page' : undefined}
-            className="flex items-center gap-3 rounded-xl border border-zinc-200 bg-white p-4 text-sm font-semibold">
+            className="flex items-center gap-3 rounded-xl border border-zinc-200 bg-white p-3 text-sm font-semibold [overflow-wrap:anywhere] sm:p-4">
             <ProviderIcon providerId={id} className="size-5 shrink-0" />{GUIDES[locale][id].title}
           </a>)}
         </nav>
