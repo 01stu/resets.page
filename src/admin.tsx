@@ -2,9 +2,10 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
   ArrowRight, ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, Eye, EyeOff, Inbox,
-  Layers, LockKeyhole, LogOut, RefreshCw, SlidersHorizontal,
+  Layers, LockKeyhole, LogOut, Mail, Newspaper, RefreshCw, SlidersHorizontal,
 } from 'lucide-react';
 import { BrandLogo } from './components/BrandLogo';
+import { AdminEmail } from './components/AdminEmail';
 import { ProviderIcon } from './components/ProviderIcons';
 import { filters, firstPage, login, logout, readArchive, type ArchivePage, type Post } from './services/adminApi';
 import './index.css';
@@ -34,7 +35,7 @@ function Login({ busy, error, onLogin }: { busy: boolean; error: string; onLogin
       <form onSubmit={submit} className="rounded-2xl border border-zinc-200 bg-white p-7 shadow-sm sm:p-9">
         <div className="mb-5 grid size-11 place-items-center rounded-xl bg-orange-50 text-orange-700"><LockKeyhole size={22} /></div>
         <h1 className="text-2xl font-bold">管理后台</h1>
-        <p className="mt-2 mb-7 text-sm text-zinc-500">登录后查看各厂商的推文和 Reset 分析结果。</p>
+        <p className="mt-2 mb-7 text-sm text-zinc-500">登录后查看推文分析、邮件订阅和发信报告。</p>
         <label className="text-sm font-medium" htmlFor="password">管理密码</label>
         <div className="relative mt-2">
           <input id="password" type={visible ? 'text' : 'password'} name="password" autoComplete="current-password"
@@ -122,6 +123,7 @@ function Tweet({ post, company }: { post: Post; company: string }) {
 }
 
 function Admin() {
+  const [email, setEmail] = useState(false);
   const [page, setPage] = useState<ArchivePage | null>();
   const [query, setQuery] = useState(firstPage);
   const [busy, setBusy] = useState(true);
@@ -161,10 +163,21 @@ function Admin() {
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-8">
         <Brand /><span className="border-l border-zinc-200 pl-3 text-sm text-zinc-500">管理后台</span>
         <button className="ml-auto flex cursor-pointer items-center gap-2 text-sm text-zinc-600 hover:text-black" disabled={busy}
-          onClick={() => run(async () => { await logout(); setPage(null); setQuery(firstPage); })}><LogOut size={16} />退出</button>
+          onClick={() => run(async () => { await logout(); setPage(null); setQuery(firstPage); setEmail(false); })}><LogOut size={16} />退出</button>
       </div>
+      <nav aria-label="后台菜单" className="mx-auto flex max-w-7xl gap-6 px-4 sm:px-8">
+        {[{ label: '推文分析', Icon: Newspaper, value: false }, { label: '邮件管理', Icon: Mail, value: true }].map(({ label, Icon, value }) =>
+          <button key={label} disabled={busy} aria-pressed={email === value} onClick={() => { setEmail(value); setError(''); }}
+            className="flex cursor-pointer items-center gap-2 border-b-2 border-transparent pb-3 text-sm font-medium text-zinc-500 hover:text-black aria-pressed:border-orange-600 aria-pressed:text-zinc-950">
+            <Icon size={16} />{label}
+          </button>)}
+      </nav>
     </header>
     <main className="mx-auto max-w-7xl px-4 py-7 sm:px-8 sm:py-10">
+      {email ? <>
+        {error && <p role="alert" className="mb-4 text-sm text-red-700">{error}</p>}
+        <AdminEmail onExpired={() => { setPage(null); setError('登录已过期，请重新输入密码。'); }} />
+      </> : <>
       <div className="mb-6 flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">推文分析</h1>
@@ -215,6 +228,7 @@ function Admin() {
           </div>
         </footer>
       </section>
+      </>}
     </main>
   </>;
 }

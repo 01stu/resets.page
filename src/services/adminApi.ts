@@ -1,4 +1,4 @@
-import type { AIProviderId } from '../types/monitor';
+import type { AIProviderId, Locale } from '../types/monitor';
 
 export const filters = {
   reset: '是 Reset', unrelated: '非 Reset', uncertain: '判断不确定',
@@ -41,7 +41,7 @@ export interface ArchivePage {
 }
 
 export const firstPage = { provider: '', filter: '', cursors: [] as string[] };
-const base = (import.meta.env.VITE_API_BASE_URL ?? '').trim().replace(/\/+$/, '');
+const base = (import.meta.env?.VITE_API_BASE_URL ?? '').trim().replace(/\/+$/, '');
 
 async function call(path: string, init: RequestInit = {}) {
   const response = await fetch(`${base}/api/${path}`, {
@@ -68,5 +68,41 @@ export async function readArchive({ provider, filter, cursors }: typeof firstPag
   if (filter) query.set('filter', filter);
   if (cursors.length) query.set('before_id', cursors.at(-1)!);
   const response = await call(`x/analysis?${query}`);
+  return response.status === 401 ? null : response.json();
+}
+
+type EmailKind = 'regular' | 'banked' | 'scheduled';
+export interface EmailReport {
+  subscribers: { total: number; active: number };
+  quota: {
+    start: number; end: number; startedAt: number; budget: number; used: number;
+    verification: number; management: number; notifications: number;
+    level: 'normal' | 'warning' | 'critical' | 'exceeded'; dailyLimitAt: number | null; unknown: number;
+  };
+  batches: {
+    eventId: string; kind: EmailKind; eventAt: number; providerId: AIProviderId | null;
+    total: number; attempts: number; accepted: number; failed: number; retrying: number; unknown: number; errors: string | null;
+  }[];
+  hasMore: boolean;
+}
+
+export interface EmailSubscribers {
+  total: number;
+  hasMore: boolean;
+  data: {
+    email: string; createdAt: string; enabled: boolean; locale: Locale; timezone: string;
+    providerIds: AIProviderId[]; notificationTypes: EmailKind[];
+  }[];
+}
+
+export async function readEmailReport(page: number): Promise<EmailReport | null> {
+  const response = await call(`admin/email?page=${page}`);
+  return response.status === 401 ? null : response.json();
+}
+
+export async function readEmailSubscribers(page: number, search: string, status: string): Promise<EmailSubscribers | null> {
+  const response = await call(`admin/email/subscribers?page=${page}`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ search, status }),
+  });
   return response.status === 401 ? null : response.json();
 }
