@@ -224,3 +224,21 @@ test('hanging backend requests time out and return local demo', async () => {
   });
   assert.equal((await api.getSnapshot()).dataSource, 'local-adapter');
 });
+
+test('email actions never fall back to local demo storage', async () => {
+  const api = createMonitorApi({ baseUrl: '', fetcher: async () => { throw new TypeError('offline'); } });
+  await assert.rejects(api.requestEmail('test@example.com', {
+    locale: 'zh', timezone: 'America/Phoenix', providerIds: ['claude'], notificationTypes: ['regular'],
+  }, 'challenge'), /offline/);
+  await assert.rejects(api.editEmail('unsubscribe', 'test-token'), /offline/);
+  assert.deepEqual(api.getDemoSnapshot().subscriptions, []);
+});
+
+test('legacy demo email addresses are never presented as confirmed subscriptions', () => {
+  const saved = storage();
+  const initial = createLocalMonitor(() => saved).getSnapshot();
+  saved.setItem('ai_resets_monitor_state_v3', JSON.stringify({
+    ...initial, subscriptions: [{ channel: 'email', target: 'legacy@example.com', enabled: true }],
+  }));
+  assert.deepEqual(createLocalMonitor(() => saved).getSnapshot().subscriptions, []);
+});

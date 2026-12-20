@@ -86,7 +86,12 @@ export default function App() {
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
   const [notice, setNotice] = useState<string | null>(null);
 
-  const [subModalChannel, setSubModalChannel] = useState<SubscriptionDialogChannel | null>(null);
+  const [emailToken, setEmailToken] = useState(() => window.location.hash.match(/^#email=([a-f0-9-]{72})$/)?.[1]);
+  const [subModalChannel, setSubModalChannel] = useState<SubscriptionDialogChannel | null>(emailToken ? 'email' : null);
+
+  useEffect(() => {
+    if (emailToken) window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
+  }, [emailToken]);
 
   const [theme, setTheme] = useState<ThemeMode>(() => {
     try {
@@ -495,11 +500,13 @@ export default function App() {
       {subModalChannel && (
         <SubscriptionModal
           locale={locale}
+          emailToken={emailToken}
+          onEmailChange={() => { interactionVersion.current++; void loadSnapshot('auto'); }}
           channel={subModalChannel}
           onChangeChannel={setSubModalChannel}
           providers={providers}
           subscriptions={subscriptions}
-          onClose={() => setSubModalChannel(null)}
+          onClose={() => { setEmailToken(undefined); setSubModalChannel(null); }}
           onCreateSubscription={handleCreateSubscription}
           onDeleteSubscription={handleDeleteSubscription}
           onTestBrowserPush={() => monitorApi.sendTestPush().then(() => {})}

@@ -32,3 +32,18 @@ test('QQ and upcoming channels show information without a subscription form', ()
     assert.doesNotMatch(html, /<form|<input/);
   }
 });
+
+test('email is a separate localized form with time zone and optional advance notices', () => {
+  const html = renderDialog('email');
+  assert.match(html, /aria-current="true"[^>]*>.*?邮件/);
+  assert.match(html, /type="email"/);
+  assert.match(html, /邮件语言/);
+  assert.match(html, /时区/);
+  assert.match(html, /selected="">简体中文/);
+  assert.match(html, /重置预告/);
+  assert.doesNotMatch(html, /Web Push|即将支持/);
+  const toolbar = renderToStaticMarkup(createElement(SubscriptionChannels, {
+    locale: 'en', variant: 'toolbar', activeEmailCount: 1, onOpen() {},
+  }));
+  assert.match(toolbar, /Email<\/span><span[^>]*>\(1\)/);
+});

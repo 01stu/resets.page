@@ -35,6 +35,8 @@ export function createLocalMonitor(getStorage: () => StorageAdapter = () => wind
       ) {
         // Old demo totals included synthetic likes. Only this browser's votes are real here.
         parsed.beggedProviderIds ??= [];
+        // Legacy demo addresses never went through mailbox confirmation.
+        parsed.subscriptions = parsed.subscriptions.filter(sub => sub.channel !== 'email');
         for (const provider of parsed.providers) {
           provider.thanksCount = Number(parsed.thankedProviderIds.includes(provider.id));
           provider.begCount = Number(parsed.beggedProviderIds.includes(provider.id));

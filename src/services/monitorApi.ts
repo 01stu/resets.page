@@ -2,6 +2,8 @@ import type {
   AIProviderId,
   AlertSubscription,
   CreateSubscriptionPayload,
+  EmailLink,
+  EmailPreferences,
   MonitorSnapshot,
 } from '../types/monitor';
 import { createLocalMonitor } from './localMonitor';
@@ -35,7 +37,7 @@ function getClientId(): string {
   return clientId;
 }
 
-class ApiError extends Error {
+export class ApiError extends Error {
   constructor(message: string, readonly status: number) {
     super(message);
   }
@@ -81,7 +83,19 @@ export function createMonitorApi({
     }
   }
 
+  function emailPost<T>(action: string, body: object) {
+    return fetchJson<T>(`/api/email/${action}`, {
+      method: 'POST', body: JSON.stringify(body), signal: AbortSignal.timeout(20_000),
+    });
+  }
+
   return {
+    emailConfig: () => fetchJson<{ siteKey: string | null }>('/api/email/config'),
+    requestEmail: (email: string, prefs: EmailPreferences, challenge: string) =>
+      emailPost('request', { email, ...prefs, challenge }),
+    inspectEmail: (token: string) => emailPost<EmailLink>('inspect', { token }),
+    editEmail: (action: 'verify' | 'preferences' | 'unsubscribe', token: string, prefs?: EmailPreferences) =>
+      emailPost(action, { token, ...prefs }),
     getDemoSnapshot: () => local.getSnapshot(),
     isLocalMode: () => localMode,
 

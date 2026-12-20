@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Trash2, X } from 'lucide-react';
 import { SubscriptionChannels } from './SubscriptionChannels';
+import { EmailSubscriptionForm } from './EmailSubscriptionForm';
 import { QQ_GROUP } from '../seo/community';
 import { TRANSLATIONS } from '../i18n/translations';
 import type {
@@ -16,6 +17,8 @@ import { BROWSER_PUSH_TEXT } from '../i18n/browserPush';
 import { browserPushPermission } from '../services/browserPush';
 
 interface SubscriptionModalProps {
+  emailToken?: string;
+  onEmailChange?: () => void;
   locale: Locale;
   channel: SubscriptionDialogChannel;
   onChangeChannel: (channel: SubscriptionDialogChannel) => void;
@@ -30,7 +33,7 @@ interface SubscriptionModalProps {
 export function SubscriptionModal(props: SubscriptionModalProps) {
   const { locale, channel, onClose } = props;
   const { hero, subModal: t } = TRANSLATIONS[locale];
-  const hasForm = channel === 'browser';
+  const hasForm = channel === 'browser' || channel === 'email';
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -59,7 +62,7 @@ export function SubscriptionModal(props: SubscriptionModalProps) {
             >
               {hasForm ? t.title : hero.channels[channel]}
             </h2>
-            {hasForm && <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">{t.subtitle}</p>}
+            {channel === 'browser' && <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">{t.subtitle}</p>}
           </div>
           <button
             type="button"
@@ -71,8 +74,18 @@ export function SubscriptionModal(props: SubscriptionModalProps) {
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
-        {hasForm ? (
-          <BrowserSubscriptionForm {...props} />
+        {hasForm && !props.emailToken && (
+          <div className="px-6 pt-5">
+            <span className="block text-xs font-medium text-zinc-700 dark:text-zinc-300">{t.channelLabel}</span>
+            <div role="group" aria-label={t.channelLabel} className="mt-2 grid grid-cols-2 gap-1.5 rounded-lg border border-zinc-200/90 bg-zinc-100/70 p-1 sm:grid-cols-4 dark:border-[#242936] dark:bg-[#0D1016]">
+              <SubscriptionChannels variant="dialog" locale={locale} selected={channel} onOpen={props.onChangeChannel} />
+            </div>
+          </div>
+        )}
+        {channel === 'email' ? (
+          <EmailSubscriptionForm {...props} />
+        ) : channel === 'browser' ? (
+          <BrowserSubscriptionForm {...props} subscriptions={props.subscriptions.filter(sub => sub.channel !== 'email')} />
         ) : (
           <p className="px-6 py-6 text-center text-sm text-zinc-700 dark:text-zinc-300">
             {channel === 'qq' ? (
@@ -87,7 +100,6 @@ export function SubscriptionModal(props: SubscriptionModalProps) {
 
 function BrowserSubscriptionForm({
   locale,
-  onChangeChannel,
   providers,
   subscriptions,
   onClose,
@@ -159,13 +171,7 @@ function BrowserSubscriptionForm({
     <>
         <form onSubmit={handleSubmit} className="space-y-5 px-6 py-5" noValidate>
           <div>
-            <span className="block text-xs font-medium text-zinc-700 dark:text-zinc-300">
-              {t.channelLabel}
-            </span>
-            <div role="group" aria-label={t.channelLabel} className="mt-2 grid grid-cols-2 gap-1.5 rounded-lg border border-zinc-200/90 bg-zinc-100/70 p-1 sm:grid-cols-3 dark:border-[#242936] dark:bg-[#0D1016]">
-              <SubscriptionChannels variant="dialog" locale={locale} onOpen={onChangeChannel} />
-            </div>
-            <p className="mt-2 text-xs text-zinc-500 dark:text-zinc-400">
+            <p className="text-xs text-zinc-500 dark:text-zinc-400">
               {t.channels.browser.helper}
             </p>
             <div className="mt-3 space-y-2 rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2.5 text-xs dark:border-zinc-800 dark:bg-zinc-950/60">
@@ -264,7 +270,7 @@ function BrowserSubscriptionForm({
                 const names = sub.providerIds
                   .map((id) => providers.find((p) => p.id === id)?.name ?? id)
                   .join(' · ');
-                const channelLabel = t.channels[sub.channel]?.label ?? sub.channel;
+                const channelLabel = sub.channel === 'email' ? TRANSLATIONS[locale].hero.channels.email : t.channels[sub.channel]?.label ?? sub.channel;
                 return (
                   <li
                     key={sub.id}

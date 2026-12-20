@@ -7,7 +7,7 @@ export type ResetType = 'regular' | 'banked';
 export type TimeZoneMode = 'local' | 'source';
 
 export type NotificationChannel = 'browser' | 'telegram' | 'feishu' | 'dingtalk' | 'slack';
-export type SubscriptionOption = NotificationChannel | 'qq';
+export type SubscriptionOption = NotificationChannel | 'email' | 'qq';
 export type SubscriptionDialogChannel = Exclude<SubscriptionOption, 'telegram'>;
 
 export interface LocalizedString {
@@ -94,13 +94,23 @@ export interface HeatmapGridData {
 
 export interface AlertSubscription {
   id: string;
-  channel: NotificationChannel;
+  channel: NotificationChannel | 'email';
   target: string;
   providerIds: AIProviderId[];
   createdAt: string;
   enabled: boolean;
-  deliveryStatus?: 'active' | 'needs-setup';
+  deliveryStatus?: 'active' | 'needs-setup' | 'suppressed';
 }
+
+export interface EmailPreferences {
+  locale: Locale;
+  timezone: string;
+  providerIds: AIProviderId[];
+  notificationTypes: ('regular' | 'banked' | 'scheduled')[];
+}
+export type EmailLink = { target: string } & (
+  { purpose: 'unsubscribe' } | (EmailPreferences & { purpose: 'verify' | 'manage' })
+);
 
 export interface BrowserPushSubscription {
   endpoint: string;

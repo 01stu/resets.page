@@ -215,6 +215,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       resetAlerts: 'Reset Alerts',
       channels: {
         browser: 'Browser',
+        email: 'Email',
         telegram: 'Telegram',
         qq: 'QQ Group',
         feishu: 'Feishu',
@@ -405,6 +406,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       resetAlerts: '重置提醒',
       channels: {
         browser: '浏览器',
+        email: '邮件',
         telegram: 'Telegram',
         qq: 'QQ群',
         feishu: '飞书',
@@ -595,6 +597,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       resetAlerts: 'リセット通知',
       channels: {
         browser: 'ブラウザ',
+        email: 'メール',
         telegram: 'Telegram',
         qq: 'QQグループ',
         feishu: 'Feishu',

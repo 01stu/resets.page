@@ -1,9 +1,10 @@
-import { Bell, Hash, MessageSquare, Send, Users } from 'lucide-react';
+import { Bell, Hash, Mail, MessageSquare, Send, Users } from 'lucide-react';
 import { TRANSLATIONS } from '../i18n/translations';
 import type { Locale, SubscriptionDialogChannel, SubscriptionOption } from '../types/monitor';
 
 const CHANNEL_BUTTONS: { channel: SubscriptionOption; Icon: typeof Bell }[] = [
   { channel: 'browser', Icon: Bell },
+  { channel: 'email', Icon: Mail },
   { channel: 'telegram', Icon: Send },
   { channel: 'qq', Icon: Users },
   { channel: 'feishu', Icon: Send },
@@ -16,20 +17,22 @@ interface SubscriptionChannelsProps {
   onOpen: (channel: SubscriptionDialogChannel) => void;
   variant: 'toolbar' | 'dialog';
   activeBrowserCount?: number;
+  activeEmailCount?: number;
+  selected?: SubscriptionDialogChannel;
 }
 
 export function SubscriptionChannels({
-  locale, onOpen, variant, activeBrowserCount = 0,
+  locale, onOpen, variant, activeBrowserCount = 0, activeEmailCount = 0, selected = 'browser',
 }: SubscriptionChannelsProps) {
   const labels = TRANSLATIONS[locale].hero.channels;
   const inDialog = variant === 'dialog';
 
   return CHANNEL_BUTTONS.map(({ channel, Icon }) => {
-    const browser = channel === 'browser';
-    const count = browser ? activeBrowserCount : 0;
+    const current = channel === selected;
+    const count = channel === 'browser' ? activeBrowserCount : channel === 'email' ? activeEmailCount : 0;
     const className = inDialog
       ? `inline-flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
-          browser
+          current
             ? 'bg-white text-zinc-950 shadow-xs dark:bg-[#1A202B] dark:text-zinc-50'
             : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100'
         }`
@@ -64,7 +67,7 @@ export function SubscriptionChannels({
         key={channel}
         type="button"
         aria-haspopup={inDialog ? undefined : 'dialog'}
-        aria-current={inDialog && browser ? 'true' : undefined}
+        aria-current={inDialog && current ? 'true' : undefined}
         onClick={() => onOpen(channel)}
         className={className}
       >

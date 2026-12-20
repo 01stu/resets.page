@@ -120,6 +120,7 @@ export function LatestResetHero({
             variant="toolbar"
             locale={locale}
             activeBrowserCount={activeBrowserCount}
+            activeEmailCount={subscriptions.filter(sub => sub.channel === 'email' && sub.enabled).length}
             onOpen={onOpenSubscribeChannel}
           />
         </div>

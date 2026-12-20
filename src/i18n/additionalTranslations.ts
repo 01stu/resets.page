@@ -19,7 +19,7 @@ export const NEW_TRANSLATIONS = {
     hero: {
       sectionSuffix: '最新重設狀態',
       resetAlerts: '重設提醒',
-      channels: { browser: '瀏覽器', telegram: 'Telegram', qq: 'QQ群', feishu: '飛書', dingtalk: '釘釘', slack: 'Slack' },
+      channels: { browser: '瀏覽器', email: '郵件', telegram: 'Telegram', qq: 'QQ群', feishu: '飛書', dingtalk: '釘釘', slack: 'Slack' },
       timezoneGroupLabel: '時區顯示切換', sourceZonePrefix: '來源時區', localTimeLabel: '本地',
       syncButtonLabel: '同步最新資料', themeToDarkLabel: '切換至深色模式', themeToLightLabel: '切換至淺色模式',
       languageLabel: '介面語言', latestResetTitleSuffix: '最新重設', sourcePrefix: '來源',
@@ -97,7 +97,7 @@ export const NEW_TRANSLATIONS = {
     hero: {
       sectionSuffix: '최신 초기화 상태',
       resetAlerts: '초기화 알림',
-      channels: { browser: '브라우저', telegram: 'Telegram', qq: 'QQ 그룹', feishu: 'Feishu', dingtalk: 'DingTalk', slack: 'Slack' },
+      channels: { browser: '브라우저', email: '이메일', telegram: 'Telegram', qq: 'QQ 그룹', feishu: 'Feishu', dingtalk: 'DingTalk', slack: 'Slack' },
       timezoneGroupLabel: '시간대 전환', sourceZonePrefix: '원본', localTimeLabel: '현지',
       syncButtonLabel: '최신 데이터 동기화', themeToDarkLabel: '다크 모드로 전환', themeToLightLabel: '라이트 모드로 전환',
       languageLabel: '표시 언어', latestResetTitleSuffix: '최근 초기화', sourcePrefix: '출처',
@@ -175,7 +175,7 @@ export const NEW_TRANSLATIONS = {
     hero: {
       sectionSuffix: 'état de la dernière réinitialisation',
       resetAlerts: 'Alertes de réinitialisation',
-      channels: { browser: 'Navigateur', telegram: 'Telegram', qq: 'Groupe QQ', feishu: 'Feishu', dingtalk: 'DingTalk', slack: 'Slack' },
+      channels: { browser: 'Navigateur', email: 'E-mail', telegram: 'Telegram', qq: 'Groupe QQ', feishu: 'Feishu', dingtalk: 'DingTalk', slack: 'Slack' },
       timezoneGroupLabel: 'Choix du fuseau horaire', sourceZonePrefix: 'Source', localTimeLabel: 'Local',
       syncButtonLabel: 'Synchroniser les dernières données', themeToDarkLabel: 'Passer au mode sombre', themeToLightLabel: 'Passer au mode clair',
       languageLabel: 'Langue de l’interface', latestResetTitleSuffix: 'Dernière réinitialisation', sourcePrefix: 'Source',
@@ -253,7 +253,7 @@ export const NEW_TRANSLATIONS = {
     hero: {
       sectionSuffix: 'estado del último reinicio',
       resetAlerts: 'Alertas de reinicio',
-      channels: { browser: 'Navegador', telegram: 'Telegram', qq: 'Grupo de QQ', feishu: 'Feishu', dingtalk: 'DingTalk', slack: 'Slack' },
+      channels: { browser: 'Navegador', email: 'Correo', telegram: 'Telegram', qq: 'Grupo de QQ', feishu: 'Feishu', dingtalk: 'DingTalk', slack: 'Slack' },
       timezoneGroupLabel: 'Cambiar zona horaria', sourceZonePrefix: 'Origen', localTimeLabel: 'Local',
       syncButtonLabel: 'Sincronizar los últimos datos', themeToDarkLabel: 'Cambiar al modo oscuro', themeToLightLabel: 'Cambiar al modo claro',
       languageLabel: 'Idioma de la interfaz', latestResetTitleSuffix: 'Último reinicio', sourcePrefix: 'Fuente',
@@ -331,7 +331,7 @@ export const NEW_TRANSLATIONS = {
     hero: {
       sectionSuffix: 'estado da última reposição',
       resetAlerts: 'Alertas de reposição',
-      channels: { browser: 'Navegador', telegram: 'Telegram', qq: 'Grupo QQ', feishu: 'Feishu', dingtalk: 'DingTalk', slack: 'Slack' },
+      channels: { browser: 'Navegador', email: 'E-mail', telegram: 'Telegram', qq: 'Grupo QQ', feishu: 'Feishu', dingtalk: 'DingTalk', slack: 'Slack' },
       timezoneGroupLabel: 'Alterar fuso horário', sourceZonePrefix: 'Origem', localTimeLabel: 'Local',
       syncButtonLabel: 'Sincronizar os dados mais recentes', themeToDarkLabel: 'Mudar para o modo escuro', themeToLightLabel: 'Mudar para o modo claro',
       languageLabel: 'Idioma da interface', latestResetTitleSuffix: 'Última reposição', sourcePrefix: 'Fonte',
