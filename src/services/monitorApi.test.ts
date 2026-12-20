@@ -39,6 +39,36 @@ test('network failure shows demo data and persists local interactions across rel
   assert.equal((await api.toggleThanks('chatgpt')).thanksCount, originalCount);
 });
 
+test('demo nudges persist per channel and never toggle off', async () => {
+  const saved = storage();
+  const open = () => createMonitorApi({ local: createLocalMonitor(() => saved) });
+  const api = open();
+  assert.equal(await api.channelNudges('feishu', 'GET'), 0);
+  assert.equal(await api.channelNudges('feishu', 'POST'), 1);
+  assert.equal(await api.channelNudges('feishu', 'POST'), 2);
+  assert.equal(await api.channelNudges('dingtalk', 'POST'), 1);
+  const reload = open();
+  assert.equal(await reload.channelNudges('slack', 'GET'), 0);
+  assert.equal(await reload.channelNudges('feishu', 'GET'), 2);
+  assert.equal(await reload.channelNudges('dingtalk', 'GET'), 1);
+});
+
+test('live nudges use the server total and do not silently fall back on failure', async () => {
+  const api = createMonitorApi({
+    baseUrl: '',
+    fetcher: async (url, init) => {
+      if (url === '/api/monitor/snapshot') return Response.json(createLocalMonitor().getSnapshot());
+      assert.equal(url, '/api/channels/slack/nudges');
+      if (init?.method === 'GET') return Response.json({ count: 37 });
+      return Response.json({ error: 'Offline' }, { status: 503 });
+    },
+  });
+  await api.getSnapshot();
+  assert.equal(await api.channelNudges('slack', 'GET'), 37);
+  await assert.rejects(api.channelNudges('slack', 'POST'), /Offline/);
+  assert.equal(api.isLocalMode(), false);
+});
+
 test('beg toggles persist independently when upgrading a thanks-only demo', async () => {
   const saved = storage();
   const demo = createLocalMonitor(() => saved);

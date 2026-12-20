@@ -153,6 +153,8 @@ export interface TranslationDictionary {
     channelLabel: string;
     groupNumber: string;
     comingSoon: string;
+    nudge: string;
+    nudgeError: string;
     channels: Record<NotificationChannel, { label: string; helper: string; placeholder: string }>;
     targetLabels: Record<Exclude<NotificationChannel, 'browser'>, string>;
     providersLabel: string;
@@ -314,6 +316,8 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       subtitle: 'Browser alerts use Web Push.',
       groupNumber: 'Group ID',
       comingSoon: 'Coming soon',
+      nudge: 'Give us a nudge',
+      nudgeError: 'Couldn’t update the count. Try again.',
       closeLabel: 'Close subscription dialog',
       channelLabel: 'Delivery Channel',
       channels: {
@@ -505,6 +509,8 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       subtitle: '浏览器提醒通过 Web Push 发送。',
       groupNumber: '群号：',
       comingSoon: '即将支持',
+      nudge: '催促一下',
+      nudgeError: '计数更新失败，请重试。',
       closeLabel: '关闭订阅弹窗',
       channelLabel: '通知渠道',
       channels: {
@@ -696,6 +702,8 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       subtitle: 'ブラウザ通知は Web Push で配信します。',
       groupNumber: 'グループ番号',
       comingSoon: '近日対応予定',
+      nudge: '対応をリクエスト',
+      nudgeError: '件数を更新できませんでした。もう一度お試しください。',
       closeLabel: 'ダイアログを閉じる',
       channelLabel: '通知チャンネル',
       channels: {

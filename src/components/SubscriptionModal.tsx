@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Trash2, X } from 'lucide-react';
+import { Megaphone, Trash2, X } from 'lucide-react';
 import { SubscriptionChannels } from './SubscriptionChannels';
 import { EmailSubscriptionForm } from './EmailSubscriptionForm';
 import { QQ_GROUP } from '../seo/community';
-import { TRANSLATIONS } from '../i18n/translations';
+import { INTL_LOCALES, TRANSLATIONS } from '../i18n/translations';
 import type {
   AIProvider,
   AIProviderId,
@@ -11,10 +11,12 @@ import type {
   CreateSubscriptionPayload,
   Locale,
   SubscriptionDialogChannel,
+  UpcomingChannel,
 } from '../types/monitor';
 import { validateSubscriptionInput } from '../utils/resetAnalytics';
 import { BROWSER_PUSH_TEXT } from '../i18n/browserPush';
 import { browserPushPermission } from '../services/browserPush';
+import { monitorApi } from '../services/monitorApi';
 
 interface SubscriptionModalProps {
   emailToken?: string;
@@ -86,14 +88,55 @@ export function SubscriptionModal(props: SubscriptionModalProps) {
           <EmailSubscriptionForm {...props} />
         ) : channel === 'browser' ? (
           <BrowserSubscriptionForm {...props} subscriptions={props.subscriptions.filter(sub => sub.channel !== 'email')} />
-        ) : (
+        ) : channel === 'qq' ? (
           <p className="px-6 py-6 text-center text-sm text-zinc-700 dark:text-zinc-300">
-            {channel === 'qq' ? (
-              <>{t.groupNumber} <strong className="select-all font-mono-tabular text-lg text-zinc-950 dark:text-zinc-50">{QQ_GROUP}</strong></>
-            ) : t.comingSoon}
+            {t.groupNumber} <strong className="select-all font-mono-tabular text-lg text-zinc-950 dark:text-zinc-50">{QQ_GROUP}</strong>
           </p>
+        ) : (
+          <ChannelNudge key={channel} channel={channel} locale={locale} />
         )}
       </div>
+    </div>
+  );
+}
+
+function ChannelNudge({ channel, locale }: { channel: UpcomingChannel; locale: Locale }) {
+  const { subModal: t, notices } = TRANSLATIONS[locale];
+  const [count, setCount] = useState<number | null>(null);
+  const [pending, setPending] = useState(true);
+  const [failed, setFailed] = useState(false);
+
+  async function update(method: 'GET' | 'POST') {
+    setPending(true);
+    setFailed(false);
+    try {
+      setCount(await monitorApi.channelNudges(channel, method));
+    } catch {
+      setFailed(true);
+    } finally {
+      setPending(false);
+    }
+  }
+
+  useEffect(() => { void update('GET'); }, [channel]);
+
+  return (
+    <div className="space-y-4 px-6 py-6 text-center text-sm">
+      <p className="text-zinc-700 dark:text-zinc-300">{t.comingSoon}</p>
+      <button
+        type="button"
+        disabled={pending}
+        aria-busy={pending}
+        onClick={() => void update(failed ? 'GET' : 'POST')}
+        className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-xl bg-zinc-900 px-4 py-2 font-semibold text-white transition-colors hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 disabled:cursor-wait disabled:opacity-70 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200 dark:focus-visible:outline-zinc-100"
+      >
+        <Megaphone className="size-4 shrink-0" aria-hidden="true" />
+        {failed ? notices.retry : t.nudge}
+        <span aria-live="polite" className="border-l border-white/25 pl-2 font-mono-tabular dark:border-black/20">
+          {count === null ? '…' : count.toLocaleString(INTL_LOCALES[locale])}
+        </span>
+      </button>
+      {failed && <p role="alert" className="text-xs text-red-600 dark:text-red-400">{t.nudgeError}</p>}
     </div>
   );
 }

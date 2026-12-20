@@ -29,6 +29,8 @@ test('QQ and upcoming channels show information without a subscription form', ()
   for (const channel of ['qq', 'feishu', 'dingtalk', 'slack'] as const) {
     const html = renderDialog(channel);
     assert.match(html, channel === 'qq' ? /76342621/ : /即将支持/);
+    if (channel === 'qq') assert.doesNotMatch(html, /催促一下/);
+    else assert.match(html, /即将支持.*<button[^>]*disabled=""[^>]*>.*催促一下.*aria-live="polite"/s);
     assert.doesNotMatch(html, /<form|<input/);
   }
 });

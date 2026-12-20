@@ -4,11 +4,14 @@ import type {
   AlertSubscription,
   CreateSubscriptionPayload,
   MonitorSnapshot,
+  UpcomingChannel,
 } from '../types/monitor';
 
 // Reuse the original demo storage key so existing local preferences survive.
 const STORAGE_KEY = 'ai_resets_monitor_state_v3';
-type LocalState = Pick<MonitorSnapshot, 'providers' | 'events' | 'subscriptions' | 'thankedProviderIds' | 'beggedProviderIds'>;
+type LocalState = Pick<MonitorSnapshot, 'providers' | 'events' | 'subscriptions' | 'thankedProviderIds' | 'beggedProviderIds'> & {
+  channelNudges?: Partial<Record<UpcomingChannel, number>>;
+};
 type StorageAdapter = Pick<Storage, 'getItem' | 'setItem'>;
 
 export function createLocalMonitor(getStorage: () => StorageAdapter = () => window.localStorage) {
@@ -83,6 +86,14 @@ export function createLocalMonitor(getStorage: () => StorageAdapter = () => wind
         lastSyncedAt: new Date().toISOString(),
         dataSource: 'local-adapter' as const, demoMode: true,
       });
+    },
+
+    channelNudges(channel: UpcomingChannel, increment: boolean) {
+      const state = read();
+      const count = state.channelNudges?.[channel] ?? 0;
+      if (!increment) return { count };
+      save({ ...state, channelNudges: { ...state.channelNudges, [channel]: count + 1 } });
+      return { count: count + 1 };
     },
 
     toggleThanks(providerId: AIProviderId) {

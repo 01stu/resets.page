@@ -5,6 +5,7 @@ import type {
   EmailLink,
   EmailPreferences,
   MonitorSnapshot,
+  UpcomingChannel,
 } from '../types/monitor';
 import { createLocalMonitor } from './localMonitor';
 
@@ -12,6 +13,7 @@ export const BACKEND_API_ENDPOINTS = {
   snapshot: '/api/monitor/snapshot',
   thanks: (providerId: AIProviderId) => `/api/providers/${providerId}/thanks`,
   beg: (providerId: AIProviderId) => `/api/providers/${providerId}/beg`,
+  channelNudges: (channel: UpcomingChannel) => `/api/channels/${channel}/nudges`,
   subscriptions: '/api/subscriptions',
   deleteSubscription: (id: string) => `/api/subscriptions/${encodeURIComponent(id)}`,
 } as const;
@@ -124,6 +126,14 @@ export function createMonitorApi({
         localMode = true;
         return local.getSnapshot();
       }
+    },
+
+    async channelNudges(channel: UpcomingChannel, method: 'GET' | 'POST'): Promise<number> {
+      const { count } = localMode
+        ? local.channelNudges(channel, method === 'POST')
+        : await fetchJson<{ count: number }>(BACKEND_API_ENDPOINTS.channelNudges(channel), { method });
+      if (!Number.isSafeInteger(count) || count < 0) throw new Error('Invalid nudge count.');
+      return count;
     },
 
     async toggleThanks(

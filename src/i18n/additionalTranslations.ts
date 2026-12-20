@@ -58,6 +58,7 @@ export const NEW_TRANSLATIONS = {
     subModal: {
       title: '重設提醒訂閱', subtitle: '瀏覽器提醒透過 Web Push 傳送。',
       groupNumber: '群號：', comingSoon: '即將支援',
+      nudge: '催促一下', nudgeError: '計數更新失敗，請重試。',
       closeLabel: '關閉訂閱視窗', channelLabel: '通知管道',
       channels: {
         browser: { label: '瀏覽器通知', helper: '所選平台出現新的真實重設紀錄時，透過系統通知提醒。', placeholder: '' },
@@ -136,6 +137,7 @@ export const NEW_TRANSLATIONS = {
     subModal: {
       title: '초기화 알림 구독', subtitle: '브라우저 알림은 Web Push로 전송됩니다.',
       groupNumber: '그룹 번호', comingSoon: '지원 예정',
+      nudge: '지원 요청하기', nudgeError: '횟수를 업데이트하지 못했습니다. 다시 시도해 주세요.',
       closeLabel: '구독 창 닫기', channelLabel: '알림 채널',
       channels: {
         browser: { label: '브라우저', helper: '선택한 플랫폼에 실제 초기화 기록이 새로 추가되면 시스템 알림을 받습니다.', placeholder: '' },
@@ -214,6 +216,7 @@ export const NEW_TRANSLATIONS = {
     subModal: {
       title: 'Abonnements aux alertes', subtitle: 'Les alertes du navigateur utilisent Web Push.',
       groupNumber: 'Numéro du groupe', comingSoon: 'Bientôt disponible',
+      nudge: 'Je le veux aussi', nudgeError: 'Impossible de mettre à jour le compteur. Réessayez.',
       closeLabel: 'Fermer la fenêtre d’abonnement', channelLabel: 'Canal de notification',
       channels: {
         browser: { label: 'Navigateur', helper: 'Recevez des notifications système pour les nouveaux événements réels des plateformes choisies.', placeholder: '' },
@@ -292,6 +295,7 @@ export const NEW_TRANSLATIONS = {
     subModal: {
       title: 'Suscripciones a alertas', subtitle: 'Las alertas del navegador utilizan Web Push.',
       groupNumber: 'Número de grupo', comingSoon: 'Próximamente',
+      nudge: 'Lo quiero también', nudgeError: 'No se pudo actualizar el contador. Inténtalo de nuevo.',
       closeLabel: 'Cerrar ventana de suscripción', channelLabel: 'Canal de notificación',
       channels: {
         browser: { label: 'Navegador', helper: 'Recibe notificaciones del sistema cuando se registren nuevos reinicios reales en las plataformas elegidas.', placeholder: '' },
@@ -370,6 +374,7 @@ export const NEW_TRANSLATIONS = {
     subModal: {
       title: 'Subscrições de alertas', subtitle: 'Os alertas do navegador usam Web Push.',
       groupNumber: 'Número do grupo', comingSoon: 'Brevemente',
+      nudge: 'Também quero', nudgeError: 'Não foi possível atualizar o contador. Tente novamente.',
       closeLabel: 'Fechar janela de subscrição', channelLabel: 'Canal de notificação',
       channels: {
         browser: { label: 'Navegador', helper: 'Receba notificações do sistema sobre novos registos reais nas plataformas selecionadas.', placeholder: '' },
