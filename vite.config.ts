@@ -6,6 +6,9 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
+    build: {
+      rollupOptions: { input: { main: 'index.html', admin: 'admin.html' } },
+    },
     plugins: [
       react(),
       tailwindcss(),
