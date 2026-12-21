@@ -7,6 +7,7 @@ export type ResetType = 'regular' | 'banked';
 export type TimeZoneMode = 'local' | 'source';
 
 export type UpcomingChannel = 'feishu' | 'dingtalk' | 'slack';
+export type ChannelNudgeState = { count: number; nudged: boolean };
 export type NotificationChannel = 'browser' | 'telegram' | UpcomingChannel;
 export type SubscriptionOption = NotificationChannel | 'email' | 'qq';
 export type SubscriptionDialogChannel = Exclude<SubscriptionOption, 'telegram'>;

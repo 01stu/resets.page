@@ -154,6 +154,7 @@ export interface TranslationDictionary {
     groupNumber: string;
     comingSoon: string;
     nudge: string;
+    nudged: string;
     nudgeError: string;
     channels: Record<NotificationChannel, { label: string; helper: string; placeholder: string }>;
     targetLabels: Record<Exclude<NotificationChannel, 'browser'>, string>;
@@ -317,6 +318,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       groupNumber: 'Group ID',
       comingSoon: 'Coming soon',
       nudge: 'Give us a nudge',
+      nudged: 'Nudged',
       nudgeError: 'Couldn’t update the count. Try again.',
       closeLabel: 'Close subscription dialog',
       channelLabel: 'Delivery Channel',
@@ -510,6 +512,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       groupNumber: '群号：',
       comingSoon: '即将支持',
       nudge: '催促一下',
+      nudged: '已催促',
       nudgeError: '计数更新失败，请重试。',
       closeLabel: '关闭订阅弹窗',
       channelLabel: '通知渠道',
@@ -703,6 +706,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       groupNumber: 'グループ番号',
       comingSoon: '近日対応予定',
       nudge: '対応をリクエスト',
+      nudged: 'リクエスト済み',
       nudgeError: '件数を更新できませんでした。もう一度お試しください。',
       closeLabel: 'ダイアログを閉じる',
       channelLabel: '通知チャンネル',

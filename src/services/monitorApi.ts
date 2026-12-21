@@ -1,6 +1,7 @@
 import type {
   AIProviderId,
   AlertSubscription,
+  ChannelNudgeState,
   CreateSubscriptionPayload,
   EmailLink,
   EmailPreferences,
@@ -128,12 +129,14 @@ export function createMonitorApi({
       }
     },
 
-    async channelNudges(channel: UpcomingChannel, method: 'GET' | 'POST'): Promise<number> {
-      const { count } = localMode
+    async channelNudges(channel: UpcomingChannel, method: 'GET' | 'POST'): Promise<ChannelNudgeState> {
+      const { count, nudged } = localMode
         ? local.channelNudges(channel, method === 'POST')
-        : await fetchJson<{ count: number }>(BACKEND_API_ENDPOINTS.channelNudges(channel), { method });
-      if (!Number.isSafeInteger(count) || count < 0) throw new Error('Invalid nudge count.');
-      return count;
+        : await fetchJson<ChannelNudgeState>(BACKEND_API_ENDPOINTS.channelNudges(channel), { method });
+      if (!Number.isSafeInteger(count) || count < 0 || typeof nudged !== 'boolean') {
+        throw new Error('Invalid nudge state.');
+      }
+      return { count, nudged };
     },
 
     async toggleThanks(

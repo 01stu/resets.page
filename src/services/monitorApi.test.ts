@@ -39,18 +39,32 @@ test('network failure shows demo data and persists local interactions across rel
   assert.equal((await api.toggleThanks('chatgpt')).thanksCount, originalCount);
 });
 
-test('demo nudges persist per channel and never toggle off', async () => {
+test('demo nudges toggle independently and persist across reloads', async () => {
   const saved = storage();
   const open = () => createMonitorApi({ local: createLocalMonitor(() => saved) });
   const api = open();
-  assert.equal(await api.channelNudges('feishu', 'GET'), 0);
-  assert.equal(await api.channelNudges('feishu', 'POST'), 1);
-  assert.equal(await api.channelNudges('feishu', 'POST'), 2);
-  assert.equal(await api.channelNudges('dingtalk', 'POST'), 1);
+  const off = { count: 0, nudged: false };
+  const on = { count: 1, nudged: true };
+  assert.deepEqual(await api.channelNudges('feishu', 'GET'), off);
+  assert.deepEqual(await api.channelNudges('feishu', 'POST'), on);
+  assert.deepEqual(await api.channelNudges('dingtalk', 'POST'), on);
   const reload = open();
-  assert.equal(await reload.channelNudges('slack', 'GET'), 0);
-  assert.equal(await reload.channelNudges('feishu', 'GET'), 2);
-  assert.equal(await reload.channelNudges('dingtalk', 'GET'), 1);
+  assert.deepEqual(await reload.channelNudges('slack', 'GET'), off);
+  assert.deepEqual(await reload.channelNudges('feishu', 'GET'), on);
+  assert.deepEqual(await reload.channelNudges('feishu', 'POST'), off);
+  assert.deepEqual(await open().channelNudges('feishu', 'GET'), off);
+  assert.deepEqual(await reload.channelNudges('dingtalk', 'GET'), on);
+});
+
+test('old demo nudge clicks become a single removable vote', () => {
+  const saved = storage();
+  createLocalMonitor(() => saved).getSnapshot();
+  const key = 'ai_resets_monitor_state_v3';
+  const previous = JSON.parse(saved.getItem(key)!);
+  saved.setItem(key, JSON.stringify({ ...previous, channelNudges: { slack: 17 } }));
+  const local = createLocalMonitor(() => saved);
+  assert.deepEqual(local.channelNudges('slack', false), { count: 1, nudged: true });
+  assert.deepEqual(local.channelNudges('slack', true), { count: 0, nudged: false });
 });
 
 test('live nudges use the server total and do not silently fall back on failure', async () => {
@@ -59,12 +73,12 @@ test('live nudges use the server total and do not silently fall back on failure'
     fetcher: async (url, init) => {
       if (url === '/api/monitor/snapshot') return Response.json(createLocalMonitor().getSnapshot());
       assert.equal(url, '/api/channels/slack/nudges');
-      if (init?.method === 'GET') return Response.json({ count: 37 });
+      if (init?.method === 'GET') return Response.json({ count: 37, nudged: true });
       return Response.json({ error: 'Offline' }, { status: 503 });
     },
   });
   await api.getSnapshot();
-  assert.equal(await api.channelNudges('slack', 'GET'), 37);
+  assert.deepEqual(await api.channelNudges('slack', 'GET'), { count: 37, nudged: true });
   await assert.rejects(api.channelNudges('slack', 'POST'), /Offline/);
   assert.equal(api.isLocalMode(), false);
 });

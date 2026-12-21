@@ -88,12 +88,14 @@ export function createLocalMonitor(getStorage: () => StorageAdapter = () => wind
       });
     },
 
-    channelNudges(channel: UpcomingChannel, increment: boolean) {
+    channelNudges(channel: UpcomingChannel, toggle: boolean) {
       const state = read();
-      const count = state.channelNudges?.[channel] ?? 0;
-      if (!increment) return { count };
-      save({ ...state, channelNudges: { ...state.channelNudges, [channel]: count + 1 } });
-      return { count: count + 1 };
+      // Older demo data may contain multiple clicks from this browser.
+      const active = (state.channelNudges?.[channel] ?? 0) > 0;
+      const nudged = toggle ? !active : active;
+      const count = Number(nudged);
+      if (toggle) save({ ...state, channelNudges: { ...state.channelNudges, [channel]: count } });
+      return { count, nudged };
     },
 
     toggleThanks(providerId: AIProviderId) {

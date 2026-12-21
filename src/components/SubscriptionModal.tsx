@@ -8,6 +8,7 @@ import type {
   AIProvider,
   AIProviderId,
   AlertSubscription,
+  ChannelNudgeState,
   CreateSubscriptionPayload,
   Locale,
   SubscriptionDialogChannel,
@@ -102,15 +103,16 @@ export function SubscriptionModal(props: SubscriptionModalProps) {
 
 function ChannelNudge({ channel, locale }: { channel: UpcomingChannel; locale: Locale }) {
   const { subModal: t, notices } = TRANSLATIONS[locale];
-  const [count, setCount] = useState<number | null>(null);
+  const [state, setState] = useState<ChannelNudgeState | null>(null);
   const [pending, setPending] = useState(true);
   const [failed, setFailed] = useState(false);
+  const active = !failed && !!state?.nudged;
 
   async function update(method: 'GET' | 'POST') {
     setPending(true);
     setFailed(false);
     try {
-      setCount(await monitorApi.channelNudges(channel, method));
+      setState(await monitorApi.channelNudges(channel, method));
     } catch {
       setFailed(true);
     } finally {
@@ -127,13 +129,21 @@ function ChannelNudge({ channel, locale }: { channel: UpcomingChannel; locale: L
         type="button"
         disabled={pending}
         aria-busy={pending}
+        aria-pressed={failed ? undefined : active}
         onClick={() => void update(failed ? 'GET' : 'POST')}
-        className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-xl bg-zinc-900 px-4 py-2 font-semibold text-white transition-colors hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 disabled:cursor-wait disabled:opacity-70 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200 dark:focus-visible:outline-zinc-100"
+        className={`inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-xl border px-4 py-2 font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 disabled:cursor-wait disabled:opacity-70 dark:focus-visible:outline-zinc-100 ${
+          active
+            ? 'border-zinc-900 bg-zinc-900 text-white shadow-xs dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950'
+            : 'border-zinc-200/90 bg-zinc-50 text-zinc-800 hover:border-zinc-400 hover:bg-zinc-100 dark:border-[#2A303E] dark:bg-[#171C25] dark:text-zinc-100 dark:hover:border-zinc-500 dark:hover:bg-[#1D232F]'
+        }`}
       >
         <Megaphone className="size-4 shrink-0" aria-hidden="true" />
-        {failed ? notices.retry : t.nudge}
-        <span aria-live="polite" className="border-l border-white/25 pl-2 font-mono-tabular dark:border-black/20">
-          {count === null ? '…' : count.toLocaleString(INTL_LOCALES[locale])}
+        <span className="grid">
+          <span className="invisible col-start-1 row-start-1" aria-hidden="true">{active ? t.nudge : t.nudged}</span>
+          <span className="col-start-1 row-start-1">{failed ? notices.retry : active ? t.nudged : t.nudge}</span>
+        </span>
+        <span aria-live="polite" className="min-w-[2ch] border-l border-current/20 pl-2 font-mono-tabular">
+          {state ? state.count.toLocaleString(INTL_LOCALES[locale]) : '…'}
         </span>
       </button>
       {failed && <p role="alert" className="text-xs text-red-600 dark:text-red-400">{t.nudgeError}</p>}
