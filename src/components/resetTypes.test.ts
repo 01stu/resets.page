@@ -36,14 +36,46 @@ test('history renders both reset type badges and a type filter with manual credi
   assert.match(html, /Manual reset opportunity issued/);
 });
 
+function renderHeatmap(initialScope: AIProviderId | 'all', allEvents = events) {
+  return renderToStaticMarkup(createElement(ResetHeatmap, { ...props, initialScope, allEvents }));
+}
+
 test('heatmap renders a mixed day, accessible counts and both type badges', () => {
-  const html = renderToStaticMarkup(createElement(ResetHeatmap, props));
+  const html = renderHeatmap('gemini');
   assert.match(html, /data-reset-type="mixed"/);
-  assert.match(html, /linear-gradient/);
+  assert.match(html, /background:linear-gradient\(135deg, var\(--provider-gemini\).*?data-reset-type="mixed"/);
   assert.match(html, /立即重置: 1, 手动重置: 1/);
   assert.match(html, /data-reset-type="regular"/);
   assert.match(html, /data-reset-type="banked"/);
   assert.match(html, /两种都有/);
+});
+
+test('each provider uses its own solid and hollow marks for immediate and banked resets', () => {
+  for (const { id } of INITIAL_PROVIDERS) {
+    for (const event of events) {
+      const html = renderHeatmap(id, [{ ...event, providerId: id }]);
+      const cell = html.match(/<button [^>]*data-reset-type="(?:regular|banked)"[^>]*>/)?.[0];
+      assert.ok(cell);
+      assert.ok(cell.includes(`var(--provider-${id})`));
+      assert.equal(cell.includes('radial-gradient'), event.type === 'banked');
+    }
+  }
+});
+
+test('all platforms share a day equally in legend order, independent of duplicate events', () => {
+  const others = INITIAL_PROVIDERS.filter(p => p.id !== 'gemini');
+  for (const count of [1, 2, 3, 4]) {
+    const extra = others.slice(0, count - 1).map(({ id }) => ({ ...events[0], id, providerId: id }));
+    const html = renderHeatmap('all', [...events, ...extra.reverse()]);
+    const cell = html.match(/<button [^>]*data-reset-type="mixed"[^>]*>/)?.[0];
+    assert.ok(cell);
+    const expected = INITIAL_PROVIDERS.filter(p => p.id === 'gemini' || extra.some(e => e.providerId === p.id));
+    assert.deepEqual(cell.match(/var\(--provider-\w+\)/g), expected.map(p => `var(--provider-${p.id})`));
+    assert.ok(cell.includes(expected.map(p => p.name).join(', ')));
+    assert.ok(cell.includes(`(${count + 1} 条)`));
+    assert.equal(cell.includes('linear-gradient(90deg'), count > 1);
+    assert.match(html, /同日多家/);
+  }
 });
 
 test('capture delay follows the server, independent of time spent on the page or clock skew', () => {

@@ -1,6 +1,17 @@
 import { useId } from 'react';
 import type { AIProviderId } from '../types/monitor';
 
+export function providerColor(id: AIProviderId) {
+  return `var(--provider-${id})`;
+}
+
+export function ProviderDot({ providerId }: { providerId: AIProviderId }) {
+  return (
+    <span aria-hidden="true" className="size-2 shrink-0 rounded-full"
+      style={{ backgroundColor: providerColor(providerId) }} />
+  );
+}
+
 interface ProviderIconProps {
   providerId: AIProviderId;
   className?: string;

@@ -1,6 +1,8 @@
-import { useMemo, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import { TRANSLATIONS, pickLocalized } from '../i18n/translations';
 import { RESET_TYPE_LABELS } from '../i18n/resetTypes';
+import { PROVIDERS, PROVIDER_IDS } from '../seo/routes';
+import { ProviderDot, providerColor } from './ProviderIcons';
 import { ResetTypeBadge } from './ResetTypeBadge';
 import type {
   AIProvider,
@@ -16,9 +18,28 @@ import {
   formatTimestampForZone,
 } from '../utils/resetAnalytics';
 
+type Scope = AIProviderId | 'all';
+
+function providerFill(ids: AIProviderId[]) {
+  if (ids.length === 1) return providerColor(ids[0]);
+  const stops = ids.map((id, i) =>
+    `${providerColor(id)} ${(100 * i) / ids.length}% ${(100 * (i + 1)) / ids.length}%`
+  );
+  return `linear-gradient(90deg, ${stops.join(', ')})`;
+}
+
+function typeFill(id: AIProviderId, type: HeatmapDayCell['primaryType']) {
+  const color = providerColor(id);
+  if (type === 'banked') return `radial-gradient(circle, transparent 34%, ${color} 38%)`;
+  if (type === 'mixed') {
+    return `linear-gradient(135deg, ${color} 50%, color-mix(in srgb, ${color} 32%, transparent) 50%)`;
+  }
+  return color;
+}
+
 interface ResetHeatmapProps {
   locale: Locale;
-  selectedProvider: AIProvider;
+  initialScope: Scope;
   providersById: Record<AIProviderId, AIProvider>;
   allEvents: ResetEvent[];
   timeZoneMode: TimeZoneMode;
@@ -27,7 +48,7 @@ interface ResetHeatmapProps {
 
 export function ResetHeatmap({
   locale,
-  selectedProvider,
+  initialScope,
   providersById,
   allEvents,
   timeZoneMode,
@@ -35,14 +56,14 @@ export function ResetHeatmap({
 }: ResetHeatmapProps) {
   const t = TRANSLATIONS[locale].heatmap;
   const typeLabels = RESET_TYPE_LABELS[locale];
-  const [scope, setScope] = useState<'current' | 'all'>('current');
+  const [scope, setScope] = useState(initialScope);
   const [selectedCellKey, setSelectedCellKey] = useState<string | null>(null);
   const [hoveredCellKey, setHoveredCellKey] = useState<string | null>(null);
 
   const scopedEvents = useMemo(() => {
     if (scope === 'all') return allEvents;
-    return allEvents.filter((event) => event.providerId === selectedProvider.id);
-  }, [allEvents, scope, selectedProvider.id]);
+    return allEvents.filter((event) => event.providerId === scope);
+  }, [allEvents, scope]);
 
   const grid = useMemo(
     () => buildHeatmapGrid(scopedEvents, nowMs, 26, locale),
@@ -89,13 +110,7 @@ export function ResetHeatmap({
       return `bg-zinc-50/80 dark:bg-[#0D1016] border-transparent cursor-default ${ring}`;
     }
     if (cell.count > 0) {
-      if (cell.primaryType === 'mixed') {
-        return `bg-[linear-gradient(135deg,#EA580C_50%,#8B5CF6_50%)] border-violet-500/40 hover:opacity-90 cursor-pointer ${ring}`;
-      }
-      if (cell.primaryType === 'banked') {
-        return `bg-violet-500 border-violet-600/40 hover:opacity-90 dark:bg-violet-400 dark:border-violet-300/50 cursor-pointer ${ring}`;
-      }
-      return `bg-[#EA580C] border-[#C2410C]/40 hover:opacity-90 dark:bg-[#F97316] dark:border-[#FB923C]/50 cursor-pointer ${ring}`;
+      return `border-transparent hover:opacity-85 cursor-pointer ${ring}`;
     }
     return `bg-zinc-100 border-zinc-200/80 hover:border-zinc-400 dark:bg-[#181D27] dark:border-[#242B39] dark:hover:border-zinc-500 cursor-pointer ${ring}`;
   };
@@ -105,146 +120,139 @@ export function ResetHeatmap({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
           <h2 className="text-base font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
-            {scope === 'all' ? t.headingAll : `${selectedProvider.name} ${t.headingSuffix}`}
+            {t.sectionLabel}
           </h2>
           <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-xs text-zinc-600 dark:text-zinc-400">
+            {scope === 'all' ? (
+              <span className="inline-flex items-center gap-1.5">
+                <span className="size-3 rounded-[3px]" aria-hidden="true"
+                  style={{ background: providerFill(['chatgpt', 'gemini']) }} />
+                {t.legendMultiple}
+              </span>
+            ) : (['regular', 'banked', 'mixed'] as const).map(type => (
+              <span key={type} className="inline-flex items-center gap-1.5"
+                title={type === 'banked' ? typeLabels.bankedHint : undefined}>
+                <span className="size-3 rounded-[3px]" aria-hidden="true"
+                  style={{ background: typeFill(scope, type) }} />
+                {typeLabels[type]}
+              </span>
+            ))}
             <span className="inline-flex items-center gap-1.5">
-              <span
-                className="h-2.5 w-2.5 rounded-[3px] bg-[#EA580C] dark:bg-[#F97316]"
-                aria-hidden="true"
-              />
-              {typeLabels.regular}
-            </span>
-            <span className="inline-flex items-center gap-1.5" title={typeLabels.bankedHint}>
-              <span className="h-2.5 w-2.5 rounded-[3px] bg-violet-500 dark:bg-violet-400" aria-hidden="true" />
-              {typeLabels.banked}
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-[3px] bg-[linear-gradient(135deg,#EA580C_50%,#8B5CF6_50%)]" aria-hidden="true" />
-              {typeLabels.mixed}
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span
-                className="h-2.5 w-2.5 rounded-[3px] border border-zinc-200 bg-zinc-100 dark:border-[#242B39] dark:bg-[#181D27]"
-                aria-hidden="true"
-              />
+              <span className="size-3 rounded-[3px] border border-zinc-200 bg-zinc-100 dark:border-[#242B39] dark:bg-[#181D27]"
+                aria-hidden="true" />
               {t.legendNone}
             </span>
           </div>
         </div>
 
-        <div
-          role="group"
-          aria-label={t.scopeGroupLabel}
-          className="inline-flex items-center rounded-lg border border-zinc-200/90 bg-zinc-100/80 p-0.5 dark:border-[#242936] dark:bg-[#0D1016]"
-        >
-          <button
-            type="button"
-            onClick={() => setScope('current')}
-            aria-pressed={scope === 'current'}
-            className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-              scope === 'current'
-                ? 'bg-white text-zinc-950 shadow-xs dark:bg-[#1A202B] dark:text-zinc-50'
-                : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100'
-            }`}
-          >
-            {t.scopeCurrent}
-          </button>
-          <button
-            type="button"
-            onClick={() => setScope('all')}
-            aria-pressed={scope === 'all'}
-            className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-              scope === 'all'
-                ? 'bg-white text-zinc-950 shadow-xs dark:bg-[#1A202B] dark:text-zinc-50'
-                : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100'
-            }`}
-          >
-            {t.scopeAll}
-          </button>
+        <div role="group" aria-label={t.scopeGroupLabel}
+          className="inline-flex w-full flex-wrap items-center gap-0.5 rounded-lg border border-zinc-200/90 bg-zinc-100/80 p-0.5 sm:w-auto dark:border-[#242936] dark:bg-[#0D1016]">
+          {(['all', ...PROVIDER_IDS] as const).map(id => {
+            if (id !== 'all' && !providersById[id]) return null;
+            return (
+              <button key={id} type="button" aria-pressed={scope === id}
+                onClick={() => {
+                  if (id === scope) return;
+                  setScope(id);
+                  setSelectedCellKey(null);
+                  setHoveredCellKey(null);
+                }}
+                className={`inline-flex grow items-center justify-center gap-1 rounded-md px-1 py-2 text-xs font-medium whitespace-nowrap cursor-pointer transition-colors sm:gap-1.5 sm:px-2.5 sm:py-1.5 ${
+                  scope === id
+                    ? 'bg-white text-zinc-950 shadow-xs dark:bg-[#1A202B] dark:text-zinc-50'
+                    : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100'
+                }`}>
+                {id !== 'all' && <ProviderDot providerId={id} />}
+                {id === 'all' ? t.scopeAll : (
+                  <>
+                    <span className="sm:hidden">{PROVIDERS[id].name}</span>
+                    <span className="hidden sm:inline">{providersById[id].name}</span>
+                  </>
+                )}
+              </button>
+            );
+          })}
         </div>
       </div>
 
       <div className="rounded-2xl border border-zinc-200/90 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.04)] transition-colors duration-200 dark:border-[#222733] dark:bg-[#11141A] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]">
         <div className="flex flex-col lg:flex-row lg:items-stretch">
-          <div className="overflow-x-auto px-4 py-3.5 sm:px-5 sm:py-4 lg:shrink-0">
-            <div className="w-max">
-              <div className="mb-1.5 flex items-center pl-9">
-                <div className="grid grid-cols-[repeat(26,14px)] gap-1">
-                  {grid.weeks.map((_, weekIdx) => (
-                    <div
-                      key={weekIdx}
-                      className="h-3.5 text-[10px] leading-none font-medium text-zinc-500 dark:text-zinc-400 whitespace-nowrap"
-                    >
+          <div className="px-3 py-3.5 sm:px-5 sm:py-4 lg:shrink-0">
+            <div data-testid="heatmap-grid"
+              className="mx-auto grid max-w-[500px] grid-cols-[28px_repeat(13,minmax(0,1fr))] gap-x-1 gap-y-3 sm:grid-cols-[28px_repeat(26,14px)]">
+              {grid.weeks.map((week, weekIdx) => (
+                <Fragment key={weekIdx}>
+                  {/* Narrow screens stack two 13-week rows, each with its own weekday labels. */}
+                  {(weekIdx === 0 || weekIdx === 13) && (
+                    <div className={`mt-5 grid grid-rows-7 gap-1 pr-1 text-[10px] text-zinc-500 dark:text-zinc-400 ${weekIdx === 13 ? 'sm:hidden' : ''}`}>
+                      {week.map(cell => (
+                        <div key={cell.dayOfWeek} className="flex items-center justify-end leading-none whitespace-nowrap">
+                          {t.weekdays[cell.dayOfWeek] ?? ''}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  <div className="grid min-w-0 grid-cols-1 gap-1">
+                    <div className={`flex h-4 text-[10px] leading-none font-medium text-zinc-500 dark:text-zinc-400 whitespace-nowrap ${
+                      weekIdx === 25 ? 'justify-end' : weekIdx === 12 ? 'justify-end sm:justify-start' : ''
+                    }`}>
                       {monthLabelByWeek.get(weekIdx) ?? ''}
                     </div>
-                  ))}
-                </div>
-              </div>
+                    {week.map((cell) => {
+                      const isSelected = selectedCellKey === cell.dateKey;
+                      // A provider gets one equal-width stripe regardless of event count or order.
+                      const ids = cell.count ? PROVIDER_IDS.filter(id =>
+                        cell.events.some(event => event.providerId === id)
+                      ) : [];
+                      const background = ids.length === 0 ? undefined
+                        : scope === 'all' ? providerFill(ids) : typeFill(scope, cell.primaryType);
+                      const names = ids.map(id => providersById[id]?.name ?? id).join(', ');
+                      const statusLabel = cell.count > 0
+                        ? `${names}, ${typeLabels.regular}: ${cell.regularCount}, ${typeLabels.banked}: ${cell.bankedCount}`
+                        : t.legendNone;
+                      const dateLabel = formatFullDateLabel(cell.date, locale);
+                      const ariaLabel = cell.isFuture
+                        ? `${dateLabel} (${t.futureLabel})`
+                        : `${dateLabel}, ${statusLabel}${
+                            cell.count > 0 ? ` (${cell.count} ${t.recordsUnit})` : ''
+                          }`;
 
-              <div className="flex items-start gap-2">
-                <div className="grid w-7 shrink-0 grid-rows-[repeat(7,14px)] gap-1 text-right text-[10px] text-zinc-400 dark:text-zinc-500">
-                  {[0, 1, 2, 3, 4, 5, 6].map((dayIdx) => (
-                    <div key={dayIdx} className="flex items-center justify-end leading-none">
-                      {t.weekdays[dayIdx] ?? ''}
-                    </div>
-                  ))}
-                </div>
-
-                <div
-                  data-testid="heatmap-grid"
-                  className="grid grid-cols-[repeat(26,14px)] gap-1"
-                >
-                  {grid.weeks.map((week, weekIdx) => (
-                    <div key={weekIdx} className="grid grid-rows-[repeat(7,14px)] gap-1">
-                      {week.map((cell) => {
-                        const isSelected = selectedCellKey === cell.dateKey;
-                        const statusLabel = cell.count > 0
-                          ? `${typeLabels.regular}: ${cell.regularCount}, ${typeLabels.banked}: ${cell.bankedCount}`
-                          : t.legendNone;
-                        const dateLabel = formatFullDateLabel(cell.date, locale);
-                        const ariaLabel = cell.isFuture
-                          ? `${dateLabel} (${t.futureLabel})`
-                          : `${dateLabel}, ${statusLabel}${
-                              cell.count > 0 ? ` (${cell.count} ${t.recordsUnit})` : ''
-                            }`;
-
-                        return (
-                          <button
-                            key={cell.dateKey}
-                            type="button"
-                            disabled={cell.isFuture}
-                            aria-label={ariaLabel}
-                            title={ariaLabel}
-                            data-reset-type={cell.primaryType}
-                            aria-pressed={isSelected}
-                            onMouseEnter={() => !cell.isFuture && setHoveredCellKey(cell.dateKey)}
-                            onMouseLeave={() => setHoveredCellKey(null)}
-                            onFocus={() => !cell.isFuture && setHoveredCellKey(cell.dateKey)}
-                            onBlur={() => setHoveredCellKey(null)}
-                            onClick={() =>
-                              !cell.isFuture &&
-                              setSelectedCellKey((prev) =>
-                                prev === cell.dateKey ? null : cell.dateKey
-                              )
-                            }
-                            className={`h-3.5 w-3.5 rounded-[3px] border transition-transform duration-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-zinc-900 dark:focus-visible:outline-zinc-100 ${cellStyleClass(
-                              cell,
-                              isSelected
-                            )}`}
-                          />
-                        );
-                      })}
-                    </div>
-                  ))}
-                </div>
-              </div>
+                      return (
+                        <button
+                          key={cell.dateKey}
+                          type="button"
+                          disabled={cell.isFuture}
+                          aria-label={ariaLabel}
+                          title={ariaLabel}
+                          style={{ background }}
+                          data-reset-type={cell.primaryType}
+                          aria-pressed={isSelected}
+                          onMouseEnter={() => !cell.isFuture && setHoveredCellKey(cell.dateKey)}
+                          onMouseLeave={() => setHoveredCellKey(null)}
+                          onFocus={() => !cell.isFuture && setHoveredCellKey(cell.dateKey)}
+                          onBlur={() => setHoveredCellKey(null)}
+                          onClick={() =>
+                            !cell.isFuture &&
+                            setSelectedCellKey((prev) =>
+                              prev === cell.dateKey ? null : cell.dateKey
+                            )
+                          }
+                          className={`aspect-square w-full rounded-[3px] border focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-zinc-900 dark:focus-visible:outline-zinc-100 ${cellStyleClass(
+                            cell,
+                            isSelected
+                          )}`}
+                        />
+                      );
+                    })}
+                  </div>
+                </Fragment>
+              ))}
             </div>
           </div>
 
           <div
             data-testid="heatmap-detail"
-            className="flex flex-1 flex-col justify-between gap-2.5 rounded-b-2xl border-t border-zinc-100 bg-zinc-50/40 px-4 py-3 text-xs sm:px-5 lg:rounded-r-2xl lg:rounded-bl-none lg:border-t-0 lg:border-l lg:py-4 dark:border-[#1E232E] dark:bg-[#0D1016]/50"
+            className="flex min-w-0 flex-1 flex-col justify-between gap-2.5 rounded-b-2xl border-t border-zinc-100 bg-zinc-50/40 px-4 py-3 text-xs sm:px-5 lg:rounded-r-2xl lg:rounded-bl-none lg:border-t-0 lg:border-l lg:py-4 dark:border-[#1E232E] dark:bg-[#0D1016]/50"
           >
             {activeCell ? (
               <div className="space-y-1.5 text-zinc-700 dark:text-zinc-300">
@@ -273,7 +281,8 @@ export function ResetHeatmap({
                       return (
                         <div key={ev.id} className="leading-snug">
                           <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                            <span className="font-medium text-zinc-900 dark:text-zinc-100">
+                            <span className="inline-flex items-center gap-1.5 font-medium text-zinc-900 dark:text-zinc-100">
+                              <ProviderDot providerId={ev.providerId} />
                               {p?.name ?? ev.providerId}
                             </span>
                             <ResetTypeBadge type={ev.type} locale={locale} />

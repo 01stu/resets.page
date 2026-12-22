@@ -470,7 +470,7 @@ export default function App() {
                 <ResetHeatmap
                   key={`heatmap-${page}`}
                   locale={locale}
-                  selectedProvider={selectedProvider}
+                  initialScope={page ?? 'all'}
                   providersById={providersById}
                   allEvents={events}
                   timeZoneMode={timeZoneMode}

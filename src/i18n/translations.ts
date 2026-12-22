@@ -105,12 +105,9 @@ export interface TranslationDictionary {
   };
   heatmap: {
     sectionLabel: string;
-    headingAll: string;
-    headingSuffix: string;
-    legendReset: string;
+    legendMultiple: string;
     legendNone: string;
     scopeGroupLabel: string;
-    scopeCurrent: string;
     scopeAll: string;
     futureLabel: string;
     recordsUnit: string;
@@ -250,12 +247,9 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
     },
     heatmap: {
       sectionLabel: 'Historical reset heatmap',
-      headingAll: 'All Platforms',
-      headingSuffix: 'History',
-      legendReset: 'Reset',
+      legendMultiple: 'Multiple platforms on one day',
       legendNone: 'None',
       scopeGroupLabel: 'Heatmap scope',
-      scopeCurrent: 'Selected',
       scopeAll: 'All',
       futureLabel: 'upcoming date',
       recordsUnit: 'events',
@@ -444,12 +438,9 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
     },
     heatmap: {
       sectionLabel: '历史重置热力图',
-      headingAll: '全部平台',
-      headingSuffix: '历史',
-      legendReset: '有重置',
+      legendMultiple: '同日多家',
       legendNone: '无',
       scopeGroupLabel: '热力图展示范围',
-      scopeCurrent: '当前',
       scopeAll: '全部',
       futureLabel: '未来日期',
       recordsUnit: '条',
@@ -638,12 +629,9 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
     },
     heatmap: {
       sectionLabel: 'リセット履歴ヒートマップ',
-      headingAll: '全プラットフォーム',
-      headingSuffix: '履歴',
-      legendReset: 'リセットあり',
+      legendMultiple: '同日に複数のサービス',
       legendNone: 'なし',
       scopeGroupLabel: '表示範囲',
-      scopeCurrent: '選択中',
       scopeAll: 'すべて',
       futureLabel: '将来の日付',
       recordsUnit: '件',

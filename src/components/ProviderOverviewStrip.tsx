@@ -2,7 +2,7 @@ import { TRANSLATIONS } from '../i18n/translations';
 import type { AIProvider, AIProviderId, Locale, ProviderStats } from '../types/monitor';
 import type { ResetDisplay } from '../utils/resetSchedule';
 import { SCHEDULE_TEXT } from '../i18n/resetSchedule';
-import { ProviderIcon } from './ProviderIcons';
+import { ProviderDot, ProviderIcon } from './ProviderIcons';
 import { ProviderDataBadge } from './ProviderDataBadge';
 import { pagePath, type PageId } from '../seo/routes';
 import { GUIDES } from '../seo/guides';
@@ -67,13 +67,16 @@ export function ProviderOverviewStrip({
               <div className="flex flex-wrap items-center justify-between gap-1">
                 <div className="flex items-center gap-2 min-w-0">
                   <span
-                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-colors ${
+                    className={`relative flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-colors ${
                       isSelected
                         ? 'border-zinc-900/20 bg-zinc-100 text-zinc-950 dark:border-zinc-300/25 dark:bg-[#1D2330] dark:text-zinc-50'
                         : 'border-zinc-200/90 bg-zinc-50 text-zinc-800 dark:border-[#2A303E] dark:bg-[#171C25] dark:text-zinc-200'
                     }`}
                   >
                     <ProviderIcon providerId={provider.id} className="h-[18px] w-[18px]" />
+                    <span className="absolute -right-1 -bottom-1 flex rounded-full bg-white p-0.5 dark:bg-[#11141A]">
+                      <ProviderDot providerId={provider.id} />
+                    </span>
                   </span>
                   <div className="min-w-0">
                     <div className="truncate text-sm font-semibold text-zinc-950 dark:text-zinc-50">
