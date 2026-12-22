@@ -41,10 +41,11 @@ export function publicArchive(snapshot: MonitorSnapshot, now = Date.now()): Arch
   }
   events.sort((a, b) => b.timestamp.localeCompare(a.timestamp));
   const checked: Archive['checked'] = {};
-  for (const { providerId, lastSuccessAt } of snapshot.monitorSync?.accounts ?? []) {
-    if (PROVIDER_IDS.includes(providerId) && lastSuccessAt && Number.isFinite(Date.parse(lastSuccessAt))) {
-      checked[providerId] = new Date(lastSuccessAt).toISOString();
-    }
+  // A provider's sources have all been checked only through the oldest successful check.
+  for (const id of PROVIDER_IDS) {
+    const times = (snapshot.monitorSync?.accounts ?? []).filter(account => account.providerId === id)
+      .map(account => Date.parse(account.lastSuccessAt ?? ''));
+    if (times.length && times.every(Number.isFinite)) checked[id] = new Date(Math.min(...times)).toISOString();
   }
   return { events, checked };
 }

@@ -77,13 +77,17 @@ function Sources({ locale, archive }: { locale: Locale; archive: Archive | null 
   return <>
     <ul className={`${panel} ${divided} px-5`}>
       {PROVIDER_IDS.map(id => {
-        const { handle } = PROVIDERS[id];
+        const { handles } = PROVIDERS[id];
         const checked = archive?.checked[id];
         return <li key={id} className="grid items-center gap-2 py-5 sm:grid-cols-[7rem_9rem_1fr] lg:grid-cols-[8rem_10rem_1fr_auto]">
           <Provider id={id} locale={locale} />
-          <a className={`${link} w-fit`} href={`https://x.com/${handle}`} target="_blank" rel="noreferrer">
-            @{handle}<ArrowUpRight className="size-3.5" />
-          </a>
+          <div className="flex flex-col gap-1">
+            {handles.map(handle => (
+              <a key={handle} className={`${link} w-fit`} href={`https://x.com/${handle}`} target="_blank" rel="noreferrer">
+                @{handle}<ArrowUpRight className="size-3.5" />
+              </a>
+            ))}
+          </div>
           <div className={`flex flex-wrap gap-x-4 text-xs ${muted}`}>
             {REFERENCES[id].map(([title, href]) =>
               <a className={link} key={href} href={href} target="_blank" rel="noreferrer">{title}<ArrowUpRight className="size-3" /></a>)}

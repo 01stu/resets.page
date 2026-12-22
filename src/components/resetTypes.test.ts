@@ -60,6 +60,20 @@ test('capture delay follows the server, independent of time spent on the page or
   assert.doesNotMatch(render(true, 240_000, false), /同步延迟/);
 });
 
+test('Claude warns about the second source when the primary account is healthy', () => {
+  const html = renderToStaticMarkup(createElement(ResetMonitorPanel, {
+    locale: 'zh', providerId: 'claude',
+    status: { source: 'x-llm', captureEnabled: true, analysisEnabled: true, analysisBacklog: 0,
+      analysisReason: null, analysisFailed: false, lastAnalysisAt: null,
+      accounts: ['lydiahallie', 'ClaudeDevs'].map(username => ({
+        providerId: 'claude' as const, username, lastSuccessAt: null, stale: username === 'ClaudeDevs',
+        error: null, nextRetryAt: null,
+      })) },
+  }));
+  assert.match(html, /@ClaudeDevs 同步延迟/);
+  assert.doesNotMatch(html, /@lydiahallie/);
+});
+
 const plan: ResetAnnouncement = {
   id: 'future', providerId: 'gemini', product: 'Gemini', resetType: 'regular',
   status: 'scheduled', announcedAt: new Date(nowMs - 1000).toISOString(), text: 'English source',

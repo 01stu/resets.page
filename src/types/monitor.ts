@@ -50,6 +50,7 @@ export interface AIProvider {
   description: string;
   descriptionI18n?: LocalizedString;
   sourceHandle: string;
+  additionalSourceHandles?: string[];
   sourceLabel: string;
   sourceTimeZone: string;
   sourceTimeZoneLabel: string;

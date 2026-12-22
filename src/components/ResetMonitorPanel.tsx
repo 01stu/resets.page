@@ -26,24 +26,24 @@ export function ResetMonitorPanel({ status, providerId, locale }: {
 }) {
   const t = COPY[locale];
   const labels = DATA_LABELS[locale];
-  const account = status.accounts.find((item) => item.providerId === providerId);
+  const accounts = status.accounts.filter((item) => item.providerId === providerId);
   // Only the server knows whether a newer capture has succeeded since this snapshot.
-  const stale = status.captureEnabled && account?.stale;
+  const warnings = accounts.filter(account => account.error || (status.captureEnabled && account.stale));
   const disabled = !status.captureEnabled || !status.analysisEnabled;
-  const syncWarning = account?.error || stale;
-  if (!disabled && !syncWarning && !status.analysisFailed && !status.analysisBacklog) return null;
+  if (!disabled && !warnings.length && !status.analysisFailed && !status.analysisBacklog) return null;
 
   const timestamp = (value: string) => new Date(value).toLocaleString(INTL_LOCALES[locale],
     { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
   return (
     <aside aria-label={t.title} className="space-y-3 rounded-xl border border-zinc-200 bg-white p-4 text-xs text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300">
       {disabled && <p role="status" className="text-amber-700 dark:text-amber-300">{t.off}</p>}
-      {syncWarning && (
-        <p role="status" className="text-amber-700 dark:text-amber-300">
-          {account?.error ? labels.failed : labels.stale}
-          {account?.nextRetryAt && <> {labels.retry}: {timestamp(account.nextRetryAt)}</>}
+      {warnings.map(account => (
+        <p key={account.username} role="status" className="text-amber-700 dark:text-amber-300">
+          {accounts.length > 1 && `@${account.username} `}
+          {account.error ? labels.failed : labels.stale}
+          {account.nextRetryAt && <> {labels.retry}: {timestamp(account.nextRetryAt)}</>}
         </p>
-      )}
+      ))}
       {status.analysisFailed && <p role="status" className="text-amber-700 dark:text-amber-300">{t.failed}</p>}
       {status.analysisBacklog > 0 && <p role="status">{t.queue}: {status.analysisBacklog}</p>}
     </aside>

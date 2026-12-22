@@ -79,8 +79,10 @@ export function ProviderOverviewStrip({
                     <div className="truncate text-sm font-semibold text-zinc-950 dark:text-zinc-50">
                       {provider.id === 'chatgpt' ? <><span className="sm:hidden">Codex</span><span className="hidden sm:inline">{provider.name}</span></> : provider.name}
                     </div>
-                    <div className="truncate text-xs text-zinc-500 dark:text-zinc-400">
-                      {provider.sourceHandle}
+                    <div className="flex flex-wrap gap-x-2 text-xs text-zinc-500 dark:text-zinc-400">
+                      {[provider.sourceHandle, ...(provider.additionalSourceHandles ?? [])].map(handle => (
+                        <span className="truncate" key={handle}>{handle}</span>
+                      ))}
                     </div>
                     {!planned && <ProviderDataBadge provider={provider} locale={locale} />}
                   </div>

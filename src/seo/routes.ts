@@ -2,10 +2,10 @@ import type { AIProviderId, Locale } from '../types/monitor';
 
 export const SITE_ORIGIN = 'https://resets.page';
 export const PROVIDERS = {
-  chatgpt: { path: '/codex-reset', name: 'Codex', handle: 'thsottiaux' },
-  claude: { path: '/claude-reset', name: 'Claude', handle: 'lydiahallie' },
-  gemini: { path: '/gemini-reset', name: 'Gemini', handle: '_mohansolo' },
-  grok: { path: '/grok-reset', name: 'Grok', handle: 'bot' },
+  chatgpt: { path: '/codex-reset', name: 'Codex', handles: ['thsottiaux'] },
+  claude: { path: '/claude-reset', name: 'Claude', handles: ['lydiahallie', 'ClaudeDevs'] },
+  gemini: { path: '/gemini-reset', name: 'Gemini', handles: ['_mohansolo'] },
+  grok: { path: '/grok-reset', name: 'Grok', handles: ['bot'] },
 } as const satisfies Record<AIProviderId, object>;
 export const PROVIDER_IDS = Object.keys(PROVIDERS) as AIProviderId[];
 export type PageId = AIProviderId | null;

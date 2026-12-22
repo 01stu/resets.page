@@ -40,9 +40,11 @@ export function PageHeading({ page, locale, latest, nowMs }: GuideProps & { late
               {label}<ArrowUpRight className="size-3" aria-hidden="true" />
             </a>
           ))}
-          <a href={`https://x.com/${PROVIDERS[page].handle}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 hover:text-orange-600">
-            @{PROVIDERS[page].handle}<ArrowUpRight className="size-3" aria-hidden="true" />
-          </a>
+          {PROVIDERS[page].handles.map(handle => (
+            <a key={handle} href={`https://x.com/${handle}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 hover:text-orange-600">
+              @{handle}<ArrowUpRight className="size-3" aria-hidden="true" />
+            </a>
+          ))}
         </div>
       </>}
     </div>

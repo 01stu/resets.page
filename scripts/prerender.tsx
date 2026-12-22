@@ -105,7 +105,7 @@ ${RESOURCES_TEXT.en.selection}
 ${RESOURCES_TEXT.en.calculation}
 ` + PROVIDER_IDS.map(id => {
   const { title, summary } = GUIDES.en[id];
-  const { handle } = PROVIDERS[id];
-  return `\n## [${title}](${SITE_ORIGIN}${pagePath(id, 'en')})\n\n${summary}\n\n${faqMarkdown(id)}\n\n- [@${handle}](https://x.com/${handle})\n${REFERENCES[id].map(([label, url]) => `- [${label}](${url})`).join('\n')}\n`;
+  const accounts = PROVIDERS[id].handles.map(handle => `- [@${handle}](https://x.com/${handle})`).join('\n');
+  return `\n## [${title}](${SITE_ORIGIN}${pagePath(id, 'en')})\n\n${summary}\n\n${faqMarkdown(id)}\n\n${accounts}\n${REFERENCES[id].map(([label, url]) => `- [${label}](${url})`).join('\n')}\n`;
 }).join(''));
 console.log(`Rendered ${pages.length * LOCALE_OPTIONS.length} pages, sitemap and LLM references. Monthly pages render on demand.`);

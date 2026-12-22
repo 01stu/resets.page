@@ -102,6 +102,26 @@ function snapshot(events: ResetEvent[]): MonitorSnapshot {
 
 const template = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
 
+test('Claude and Sources link both accounts and show the last check covering both', () => {
+  const data = snapshot([]);
+  data.monitorSync = {
+    source: 'x-llm', captureEnabled: true, analysisEnabled: true, analysisBacklog: 0,
+    analysisReason: null, analysisFailed: false, lastAnalysisAt: null,
+    accounts: ['lydiahallie', 'ClaudeDevs'].map((username, i) => ({
+      providerId: 'claude', username, lastSuccessAt: `2026-05-01T00:0${i}:00Z`,
+      stale: false, error: null, nextRetryAt: null,
+    })),
+  };
+  const archive = publicArchive(data)!;
+  assert.equal(archive.checked.claude, '2026-05-01T00:00:00.000Z');
+  const heading = renderToStaticMarkup(createElement(PageHeading, { page: 'claude', locale: 'zh' }));
+  const sources = resourceHtml(template, 'sources', 'zh', archive);
+  for (const html of [heading, sources]) {
+    assert.ok(html.includes('href="https://x.com/lydiahallie"'));
+    assert.ok(html.includes('href="https://x.com/ClaudeDevs"'));
+  }
+});
+
 test('all resource documents include localized navigation, one heading and matching structured data', () => {
   const archive = publicArchive(snapshot([post(1), post(2, { type: 'banked' })]))!;
   for (const page of [...RESOURCES, 'history/2026-05'] as const) {

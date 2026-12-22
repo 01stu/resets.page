@@ -178,7 +178,8 @@ export function LatestResetHero({
               {provider.name}
             </span>
             <span aria-hidden="true">·</span>
-            <span>{plan?.sourceHandle ?? (latest?.sourceType === 'observed' ? DATA_LABELS[locale].observed : latest?.sourceHandle ?? provider.sourceHandle)}</span>
+            <span>{plan?.sourceHandle ?? (latest?.sourceType === 'observed' ? DATA_LABELS[locale].observed :
+              latest?.sourceHandle ?? [provider.sourceHandle, ...(provider.additionalSourceHandles ?? [])].join(' · '))}</span>
             {plan && !display.progress ? (
               <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-2 py-1 text-[11px] font-semibold text-amber-900 dark:bg-orange-400/15 dark:text-[#ffbc70]">
                 <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
