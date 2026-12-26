@@ -14,6 +14,10 @@ import { ResetMonitorPanel } from './components/ResetMonitorPanel';
 import { DEFAULT_LOCALE, TRANSLATIONS, resolveLocale } from './i18n/translations';
 import { monitorApi } from './services/monitorApi';
 import { startSnapshotPolling } from './services/snapshotPolling';
+import { savedPosts, savePosts } from './services/savedPosts';
+import { DATA_LABELS } from './i18n/dataLabels';
+import { RESOURCES_TEXT } from './i18n/resources';
+import { INITIAL_PROVIDERS } from './data/seedProviders';
 import { requestBrowserPushPermission, subscribeBrowserPush, updateBrowserPushWorker } from './services/browserPush';
 import { BROWSER_PUSH_TEXT } from './i18n/browserPush';
 import type {
@@ -30,8 +34,8 @@ import type {
 } from './types/monitor';
 import { computeProviderStats } from './utils/resetAnalytics';
 import { resetDisplay, type ResetDisplay } from './utils/resetSchedule';
-import { pagePath, providerFromPath, resourceFromPath, type PageId } from './seo/routes';
-import { publicArchive, type Archive } from './seo/archive';
+import { pagePath, providerFromPath, resourceFromPath, PROVIDERS, PROVIDER_IDS, type PageId } from './seo/routes';
+import { publicArchive, recentAnnouncements, type Archive } from './seo/archive';
 
 const THEME_STORAGE_KEY = 'ai_resets_theme_mode';
 const LOCALE_STORAGE_KEY = 'ai_resets_locale_v1';
@@ -58,15 +62,15 @@ export default function App() {
   const resource = resourceFromPath(window.location.pathname);
   const [archive, setArchive] = useState<Archive | null>(() => {
     const data = document.getElementById('public-archive')?.textContent;
-    return data ? JSON.parse(data) : null;
+    return data ? JSON.parse(data) : resource ? null : savedPosts();
   });
-  const [initialSnapshot] = useState(() => monitorApi.getDemoSnapshot());
   const [locale, setLocale] = useState<Locale>(getInitialLocale);
-  const [providers, setProviders] = useState<AIProvider[]>(initialSnapshot.providers);
-  const [events, setEvents] = useState<ResetEvent[]>(initialSnapshot.events);
-  const [subscriptions, setSubscriptions] = useState<AlertSubscription[]>(initialSnapshot.subscriptions);
-  const [thankedIds, setThankedIds] = useState<AIProviderId[]>(initialSnapshot.thankedProviderIds);
-  const [beggedIds, setBeggedIds] = useState<AIProviderId[]>(initialSnapshot.beggedProviderIds);
+  const [providers, setProviders] = useState<AIProvider[]>([]);
+  const [events, setEvents] = useState<ResetEvent[]>([]);
+  const [subscriptions, setSubscriptions] = useState<AlertSubscription[]>([]);
+  const [thankedIds, setThankedIds] = useState<AIProviderId[]>([]);
+  const [beggedIds, setBeggedIds] = useState<AIProviderId[]>([]);
+  const [lastSync, setLastSync] = useState<string>();
   const [page, setPage] = useState<PageId>(() => providerFromPath(window.location.pathname));
   const selectedProviderId = page ?? 'chatgpt';
   const [timeZoneMode, setTimeZoneMode] = useState<TimeZoneMode>('local');
@@ -74,12 +78,11 @@ export default function App() {
   const [isSyncing, setIsSyncing] = useState(false);
   const [isThanking, setIsThanking] = useState(false);
   const [isBegging, setIsBegging] = useState(false);
-  const [demoMode, setDemoMode] = useState(true);
-  const [isLocalMode, setIsLocalMode] = useState(true);
+  const [demoMode, setDemoMode] = useState(false);
+  const [isLocalMode, setIsLocalMode] = useState(false);
   const [codexSync, setCodexSync] = useState<MonitorSnapshot['codexSync']>();
   const [monitorSync, setMonitorSync] = useState<MonitorSnapshot['monitorSync']>();
   const [announcements, setAnnouncements] = useState<NonNullable<MonitorSnapshot['announcements']>>([]);
-  const [loadError, setLoadError] = useState<string | null>(null);
   const [refreshFailed, setRefreshFailed] = useState(false);
   const snapshotPending = useRef(false);
   const interactionVersion = useRef(0);
@@ -114,11 +117,11 @@ export default function App() {
   }, [locale]);
 
   useEffect(() => {
-    if (isLoading || loadError) return;
+    if (isLoading || !lastSync) return;
     // The dashboard replaces the initial document after the snapshot arrives.
     const target = window.location.hash.slice(1);
     if (target) document.getElementById(target)?.scrollIntoView();
-  }, [isLoading, loadError]);
+  }, [isLoading, !!lastSync]);
 
   function selectProvider(id: AIProviderId) {
     if (id === page) return;
@@ -171,7 +174,11 @@ export default function App() {
     if (resource && resource !== 'guides') {
       const next = publicArchive(snapshot);
       if (next) setArchive(next);
+    } else if (!resource && !snapshot.demoMode) {
+      const next = publicArchive(snapshot);
+      if (next) savePosts(next);
     }
+    setLastSync(snapshot.lastSyncedAt);
     setRefreshFailed(false);
     setProviders(snapshot.providers);
     setEvents(snapshot.events);
@@ -197,22 +204,15 @@ export default function App() {
       if (snapshotPending.current) return false;
       snapshotPending.current = true;
       const version = interactionVersion.current;
-      if (mode === 'retry') {
-        setIsLoading(true);
-      } else {
-        setIsSyncing(true);
-      }
-      if (mode !== 'auto') setLoadError(null);
+      setIsSyncing(true);
       try {
         const snapshot = await monitorApi.getSnapshot({ allowDemoFallback: mode !== 'auto' });
         // A completed interaction may be newer than the response we just received.
         if (mode === 'auto' && version !== interactionVersion.current) return false;
-        setLoadError(null);
         applySnapshot(snapshot);
         return snapshot.dataSource === 'remote-api';
-      } catch (err) {
-        if (mode === 'auto') setRefreshFailed(true);
-        else setLoadError(err instanceof Error ? err.message : t.notices.loadErrorFallback);
+      } catch {
+        setRefreshFailed(true);
         return false;
       } finally {
         snapshotPending.current = false;
@@ -220,7 +220,7 @@ export default function App() {
         setIsSyncing(false);
       }
     },
-    [applySnapshot, t.notices.loadErrorFallback]
+    [applySnapshot]
   );
 
   useEffect(() => {
@@ -355,8 +355,12 @@ export default function App() {
 
   const handleRefreshSync = async () => {
     const remote = await loadSnapshot();
-    showNotice(remote ? t.notices.synced : t.notices.localDemoNotice);
+    if (remote) showNotice(t.notices.synced);
+    else if (monitorApi.isLocalMode()) showNotice(t.notices.localDemoNotice);
   };
+
+  const fallbackPosts = !resource && !lastSync ? recentAnnouncements(archive?.events ?? [], page) : [];
+  const savedAt = lastSync ?? archive?.syncedAt;
 
   return (
     <div className="min-h-screen text-zinc-950 dark:text-zinc-100">
@@ -378,7 +382,14 @@ export default function App() {
           </p>
         )}
         {!resource && refreshFailed && !isLocalMode && (
-          <p role="status" className="text-xs text-amber-700 dark:text-amber-300">{t.notices.loadErrorFallback}</p>
+          <div role="status" data-nosnippet="" className="flex flex-wrap items-center gap-3 text-sm text-amber-800 dark:text-amber-300">
+            <span>{lastSync || fallbackPosts.length ? DATA_LABELS[locale].failed : t.notices.loadErrorFallback}</span>
+            {savedAt && (lastSync || fallbackPosts.length > 0) && <span>{RESOURCES_TEXT[locale].checked} <time dateTime={savedAt}>
+              {savedAt.slice(0, 16).replace('T', ' ')} UTC
+            </time></span>}
+            <button type="button" disabled={isSyncing} onClick={() => void loadSnapshot('retry')}
+              className="cursor-pointer font-medium underline underline-offset-4 disabled:opacity-50">{t.notices.retry}</button>
+          </div>
         )}
         {notice && (
           <div
@@ -413,18 +424,23 @@ export default function App() {
             <div className="h-64 animate-pulse rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900" />
             <div className="h-56 animate-pulse rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900" />
           </div>
-        ) : loadError ? (
-          <div className="rounded-2xl border border-red-200 bg-white p-8 text-center dark:border-red-900/50 dark:bg-zinc-900">
+        ) : !lastSync ? (
+          <section id="overview" className="space-y-5">
             <PageHeading page={page} locale={locale} />
-            <p className="text-sm font-medium text-red-700 dark:text-red-400">{loadError}</p>
-            <button
-              type="button"
-              onClick={() => void loadSnapshot('retry')}
-              className="mt-4 rounded-lg bg-zinc-900 px-4 py-2 text-xs font-medium text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 cursor-pointer"
-            >
-              {t.notices.retry}
-            </button>
-          </div>
+            <nav className="flex flex-wrap gap-4 text-sm underline" aria-label={t.overview.sectionLabel}>
+              {PROVIDER_IDS.map(id => <a key={id} href={pagePath(id, locale)}>{PROVIDERS[id].name}</a>)}
+            </nav>
+            {fallbackPosts.length > 0 && <section id="history">
+              <h2 className="font-semibold">{t.history.heading}</h2>
+              <ol className="divide-y divide-zinc-200 text-sm dark:divide-zinc-800">
+                {fallbackPosts.map(post => <li key={post.providerId + post.sourceUrl} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3">
+                  <time dateTime={post.timestamp} className="font-mono-tabular text-xs">{post.timestamp.slice(0, 16).replace('T', ' ')} UTC</time>
+                  <span>{post.titles[locale]}</span>
+                  <a className="underline" href={post.sourceUrl}>{DATA_LABELS[locale].sourcePost}</a>
+                </li>)}
+              </ol>
+            </section>}
+          </section>
         ) : (
           <>
             <ProviderOverviewStrip
@@ -504,7 +520,7 @@ export default function App() {
           onEmailChange={() => { interactionVersion.current++; void loadSnapshot('auto'); }}
           channel={subModalChannel}
           onChangeChannel={setSubModalChannel}
-          providers={providers}
+          providers={providers.length ? providers : INITIAL_PROVIDERS}
           subscriptions={subscriptions}
           onClose={() => { setEmailToken(undefined); setSubModalChannel(null); }}
           onCreateSubscription={handleCreateSubscription}

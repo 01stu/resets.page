@@ -15,6 +15,7 @@ import { escapeHtml } from './html';
 import { headTags, pageInfo } from './pageInfo';
 import { postStatus } from './posts';
 import { assetPath, pagePath, PROVIDER_IDS, providerFromPath, RESOURCES, resourceFromPath, SITE_ORIGIN } from './routes';
+import { savedPosts, savePosts } from '../services/savedPosts';
 
 test('all 64 fixed pages have distinct titles, canonical URLs, assets and reciprocal language links', () => {
   const canonicalUrls = new Set<string>();
@@ -101,6 +102,34 @@ function snapshot(events: ResetEvent[]): MonitorSnapshot {
 }
 
 const template = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+
+test('saved public announcements expire after a day and exclude visitor details and observations', () => {
+  const data = snapshot([...Array.from({ length: 6 }, (_, i) => post(i + 1)), post(7, { sourceType: 'observed' })]);
+  let raw = '';
+  const store = { setItem: (_key: string, value: string) => { raw = value; }, getItem: () => raw };
+  savePosts(publicArchive(data)!, store);
+  const now = Date.parse(data.lastSyncedAt);
+  assert.equal(savedPosts(store, now + 1)?.events.length, 5);
+  assert.doesNotMatch(raw, /not for caching|subscriptions|thankedProviderIds|reset 7|reset 1/);
+  assert.equal(savedPosts(store, now + 86400000), null);
+  assert.equal(savedPosts({ getItem: () => '{broken' }), null);
+  assert.equal(savedPosts({ getItem: () => { throw new Error('blocked'); } }), null);
+});
+
+test('dashboard fallback preserves localized posts and safely embeds only public fields', async t => {
+  mockCache(t);
+  const data = snapshot([post(1, { title: '</script><script>test()</script>' }), post(2, { sourceType: 'observed' })]);
+  t.mock.method(globalThis, 'fetch', async () => Response.json(data));
+  const env = { ASSETS: { fetch: async () => new Response('<section data-feed="https://api.example.org"><div id="recent-posts"></div></section>') } };
+  const response = await worker.fetch(new Request(`${SITE_ORIGIN}/codex-reset?lang=zh`), env, { waitUntil() {} });
+  const html = await response.text();
+  assert.match(html, /查看原文/);
+  assert.doesNotMatch(html, /<script>test|reset 2|subscriptions|not for caching|thankedProviderIds/);
+  const initial = JSON.parse(html.match(/id="public-archive" type="application\/json">(.+?)<\/script>/)![1]);
+  assert.equal(initial.syncedAt, new Date(data.lastSyncedAt).toISOString());
+  assert.equal(initial.events.length, 1);
+  assert.equal(initial.events[0].titles.en, data.events[0].title);
+});
 
 test('Claude and Sources link both accounts and show the last check covering both', () => {
   const data = snapshot([]);

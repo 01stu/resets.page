@@ -1,6 +1,6 @@
 import { DATA_LABELS } from './i18n/dataLabels';
 import { resolveLocale } from './i18n/translations';
-import { monthOf, monthsOf, publicArchive, type Archive, type ArchiveEvent } from './seo/archive';
+import { monthOf, monthsOf, publicArchive, recentAnnouncements, type Archive, type ArchiveEvent } from './seo/archive';
 import { resourceHtml, sitemapEntries } from './seo/document';
 import { escapeHtml } from './seo/html';
 import { postStatus } from './seo/posts';
@@ -34,9 +34,7 @@ async function readArchive(origin: string, api: string, ctx: Context): Promise<A
 
 export function recentPosts(events: ArchiveEvent[], page: PageId, locale: Locale): string {
   // Community observations are labeled in the archive, never presented as announcements.
-  const posts = events.filter((event): event is ArchiveEvent & { sourceUrl: string } => !event.observed && !!event.sourceUrl);
-  const items = page ? posts.filter(event => event.providerId === page).slice(0, 5)
-    : posts.filter((event, i) => posts.findIndex(item => item.providerId === event.providerId) === i);
+  const items = recentAnnouncements(events, page);
   if (!items.length) return '';
   const rows = items.map(({ timestamp, titles, sourceUrl }) => {
     const date = timestamp.slice(0, 16).replace('T', ' ');
@@ -104,7 +102,10 @@ export default {
     const api = html.match(/data-feed="(https:\/\/[a-z0-9.:-]+)"/)?.[1];
     if (!api || page === 'guides') return new Response(html, { headers: htmlHeaders });
     const archive = await readArchive(url.origin, api, ctx);
-    const history = recentPosts(archive?.events ?? [], page, locale);
+    const events = recentAnnouncements(archive?.events ?? [], page);
+    const fallback = { events, checked: {}, syncedAt: archive?.syncedAt };
+    const history = recentPosts(events, page, locale) + (events.length
+      ? `<script id="public-archive" type="application/json">${JSON.stringify(fallback).replaceAll('<', '\\u003c')}</script>` : '');
     return new Response(html.replace('<div id="recent-posts"></div>', () => history), { headers: htmlHeaders });
   },
 };

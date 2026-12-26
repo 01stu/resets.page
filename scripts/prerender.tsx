@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { loadEnv } from 'vite';
@@ -18,6 +18,14 @@ const template = readFileSync('dist/index.html', 'utf8');
 const headSlot = '<meta name="page-template" />';
 const rootSlot = '<div id="root"></div>';
 if (!template.includes(headSlot) || !template.includes(rootSlot)) throw new Error('Missing prerender slots in the Vite template');
+
+// Only versioned files may use the immutable /assets/* response policy.
+for (const file of readdirSync('dist/assets')) {
+  if (!/-[\w-]{8,}\.[^.]+$/.test(file)) throw new Error(`Unversioned asset: ${file}`);
+}
+for (const font of ['plus-jakarta-sans', 'jetbrains-mono']) {
+  copyFileSync(`node_modules/@fontsource-variable/${font}/LICENSE`, `dist/${font}-license.txt`);
+}
 
 // Use the same public origin as the browser. A same-origin dev proxy has no edge feed.
 const base = loadEnv('production', process.cwd()).VITE_API_BASE_URL?.trim();

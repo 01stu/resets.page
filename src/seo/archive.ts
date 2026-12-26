@@ -11,6 +11,7 @@ export type ArchiveEvent = Pick<ResetEvent, 'providerId' | 'timestamp' | 'type' 
 export interface Archive {
   events: ArchiveEvent[];
   checked: Partial<Record<AIProviderId, string>>;
+  syncedAt?: string;
 }
 
 // The snapshot also contains a visitor's preferences. Only these public fields
@@ -47,7 +48,15 @@ export function publicArchive(snapshot: MonitorSnapshot, now = Date.now()): Arch
       .map(account => Date.parse(account.lastSuccessAt ?? ''));
     if (times.length && times.every(Number.isFinite)) checked[id] = new Date(Math.min(...times)).toISOString();
   }
-  return { events, checked };
+  const syncedAt = Date.parse(snapshot.lastSyncedAt);
+  return { events, checked, syncedAt: Number.isFinite(syncedAt) ? new Date(syncedAt).toISOString() : undefined };
+}
+
+export function recentAnnouncements(events: ArchiveEvent[], page: AIProviderId | null) {
+  const posts = events.filter((event): event is ArchiveEvent & { sourceUrl: string } =>
+    !event.observed && isPostUrl(event.sourceUrl));
+  return page ? posts.filter(event => event.providerId === page).slice(0, 5)
+    : posts.filter((event, i) => posts.findIndex(item => item.providerId === event.providerId) === i);
 }
 
 export function monthsOf(events: ArchiveEvent[]) {

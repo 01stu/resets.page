@@ -4,6 +4,36 @@ import { createLocalMonitor } from './localMonitor';
 import { createMonitorApi } from './monitorApi';
 import { startSnapshotPolling } from './snapshotPolling';
 
+test('production never loads a demo snapshot or saves failed writes as local successes', async () => {
+  const demo = createLocalMonitor(() => storage());
+  const api = createMonitorApi({ allowDemo: false, local: demo, fetcher: async () => new Response('', { status: 503 }) });
+  assert.throws(() => api.getDemoSnapshot(), /disabled/);
+  await assert.rejects(api.getSnapshot({ allowDemoFallback: true }), /503/);
+  await assert.rejects(api.toggleThanks('claude'), /503/);
+  await assert.rejects(api.toggleBeg('grok'), /503/);
+  await assert.rejects(api.channelNudges('slack', 'POST'), /503/);
+  await assert.rejects(api.createSubscription({ channel: 'slack', target: 'test', providerIds: ['claude'] }), /503/);
+  await assert.rejects(api.deleteSubscription('test'), /503/);
+  assert.equal(api.isLocalMode(), false);
+  assert.deepEqual(demo.getSnapshot().subscriptions, []);
+  assert.deepEqual(demo.getSnapshot().thankedProviderIds, []);
+});
+
+test('production rejects demo payloads and recovers after a failed sync', async () => {
+  const demo = createLocalMonitor(() => storage()).getSnapshot();
+  const live = { ...demo, demoMode: false, dataSource: 'remote-api', events: [],
+    providers: demo.providers.map(p => ({ ...p, dataMode: 'pending' })) };
+  const queue = [Response.json(demo), Response.json({ ...live, providers: demo.providers }),
+    Response.json(live), new Response('', { status: 503 }), Response.json(live)];
+  const api = createMonitorApi({ allowDemo: false, fetcher: async () => queue.shift()! });
+  await assert.rejects(api.getSnapshot(), /Invalid/);
+  await assert.rejects(api.getSnapshot(), /Invalid/);
+  assert.equal((await api.getSnapshot()).demoMode, false);
+  await assert.rejects(api.getSnapshot(), /503/);
+  assert.equal((await api.getSnapshot()).dataSource, 'remote-api');
+  assert.equal(api.isLocalMode(), false);
+});
+
 function storage() {
   const values = new Map<string, string>();
   return {

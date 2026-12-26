@@ -49,13 +49,15 @@ export class ApiError extends Error {
 export function createMonitorApi({
   fetcher = fetch,
   baseUrl = (import.meta.env?.VITE_API_BASE_URL ?? '').trim().replace(/\/+$/, ''),
+  allowDemo = !import.meta.env?.PROD,
   local = createLocalMonitor(),
 }: {
   fetcher?: typeof fetch;
   baseUrl?: string;
+  allowDemo?: boolean;
   local?: ReturnType<typeof createLocalMonitor>;
 } = {}) {
-  let localMode = true;
+  let localMode = allowDemo;
 
   async function fetchJson<T>(path: string, init?: RequestInit): Promise<T> {
     // Empty base uses the Vite proxy locally or a same-origin /api route in production.
@@ -75,6 +77,7 @@ export function createMonitorApi({
   }
 
   async function mutate<T>(remote: () => Promise<T>, fallback: () => T): Promise<T> {
+    if (!allowDemo) return remote();
     if (localMode) return fallback();
     try {
       return await remote();
@@ -99,7 +102,10 @@ export function createMonitorApi({
     inspectEmail: (token: string) => emailPost<EmailLink>('inspect', { token }),
     editEmail: (action: 'verify' | 'preferences' | 'unsubscribe', token: string, prefs?: EmailPreferences) =>
       emailPost(action, { token, ...prefs }),
-    getDemoSnapshot: () => local.getSnapshot(),
+    getDemoSnapshot: () => {
+      if (!allowDemo) throw new Error('Demo data is disabled.');
+      return local.getSnapshot();
+    },
     isLocalMode: () => localMode,
 
     async getPushConfig(): Promise<{ enabled: boolean; publicKey: string | null }> {
@@ -116,14 +122,17 @@ export function createMonitorApi({
         if (
           !snapshot || !Array.isArray(snapshot.providers) || snapshot.providers.length === 0 ||
           !Array.isArray(snapshot.events) || !Array.isArray(snapshot.subscriptions) ||
-          !Array.isArray(snapshot.thankedProviderIds)
+          !Array.isArray(snapshot.thankedProviderIds) ||
+          (!allowDemo && (snapshot.demoMode !== false || snapshot.dataSource !== 'remote-api' ||
+            !Number.isFinite(Date.parse(snapshot.lastSyncedAt)) ||
+            snapshot.providers.some(provider => provider.dataMode === 'demo')))
         ) throw new Error('Invalid monitor snapshot.');
         snapshot.beggedProviderIds ??= [];
         for (const provider of snapshot.providers) provider.begCount ??= 0;
         localMode = false;
         return { ...snapshot, dataSource: 'remote-api' };
       } catch (cause) {
-        if (!allowDemoFallback) throw cause;
+        if (!allowDemo || !allowDemoFallback) throw cause;
         localMode = true;
         return local.getSnapshot();
       }

@@ -20,20 +20,22 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="https://resets.page/og-cover.svg" />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
     <script>
       var _hmt = _hmt || [];
-      (function() {
-        var hm = document.createElement("script");
-        hm.src = "https://hm.baidu.com/hm.js?51bfba482cb559ba050d5886e063cf60";
-        var s = document.getElementsByTagName("script")[0];
-        s.parentNode.insertBefore(hm, s);
-      })();
+      window.addEventListener("load", function() {
+        function loadAnalytics() {
+          var hm = document.createElement("script");
+          hm.async = true;
+          hm.fetchPriority = "low";
+          hm.src = "https://hm.baidu.com/hm.js?51bfba482cb559ba050d5886e063cf60";
+          document.head.appendChild(hm);
+        }
+        if (window.requestIdleCallback) {
+          window.requestIdleCallback(loadAnalytics, { timeout: 1500 });
+        } else {
+          window.setTimeout(loadAnalytics, 0);
+        }
+      }, { once: true });
     </script>
   </head>
   <body class="bg-[#F7F8FA] text-zinc-950 antialiased dark:bg-[#090B0F] dark:text-zinc-100">

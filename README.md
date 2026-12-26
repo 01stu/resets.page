@@ -29,7 +29,7 @@ React + TypeScript frontend.
 - **Languages and themes:** English by default, Simplified Chinese, Traditional Chinese,
   Japanese, Korean, French, Spanish, and Portuguese,
   with light and dark themes.
-- **Demo fallback:** explore the UI without a backend using built-in sample data
+- **Development demo:** explore the UI locally without a backend using sample data
   and browser-local preferences.
 
 ## How to use the website
@@ -129,7 +129,15 @@ Production builds use the public API origin in [`.env.production`](./.env.produc
 `https://api.resets.page`. For your own deployment, override `VITE_API_BASE_URL`
 with your backend origin before building. This value is embedded at build time,
 so changing it requires a rebuild. An empty value uses same-origin `/api` paths;
-without a compatible API, the UI uses demo data.
+production builds never substitute demo data or simulate successful writes.
+On a failed refresh the dashboard keeps its last successful result. On a fresh
+visit it uses public posts from the HTML or a browser copy synced within the last
+24 hours (up to five announcements per platform). No personal settings are saved
+in that copy. With no verified data the page shows a retry option.
+
+Only versioned files belong in `/assets/`. They are cached for one year.
+The build bundles Latin variable fonts and their licenses. Other scripts use
+system fonts. Baidu analytics loads during idle time after the page load event.
 
 ## Public pages and indexing
 
