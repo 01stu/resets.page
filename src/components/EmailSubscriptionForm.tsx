@@ -12,6 +12,13 @@ export function detectTimeZone(locale: Locale) {
   return locale.startsWith('zh') ? 'Asia/Shanghai' : 'UTC';
 }
 
+export function defaultEmailPreferences(locale: Locale, providers: AIProvider[]): EmailPreferences {
+  return {
+    locale, timezone: detectTimeZone(locale), providerIds: providers.map(item => item.id),
+    notificationTypes: ['regular', 'banked', 'scheduled'],
+  };
+}
+
 interface Turnstile {
   render(el: HTMLElement, options: Record<string, unknown>): string;
   remove(id: string): void;
@@ -69,8 +76,7 @@ export function EmailSubscriptionForm({ locale, providers, subscriptions, emailT
   const t = EMAIL_TEXT[locale];
   const ui = TRANSLATIONS[locale];
   const [address, setAddress] = useState('');
-  const [prefs, setPrefs] = useState<EmailPreferences>(() => ({ locale, timezone: detectTimeZone(locale),
-    providerIds: providers.map(item => item.id), notificationTypes: ['regular', 'banked'] }));
+  const [prefs, setPrefs] = useState(() => defaultEmailPreferences(locale, providers));
   const [zones] = useState(() => Intl.supportedValuesOf?.('timeZone') ?? ['Asia/Shanghai', 'Asia/Tokyo', 'America/New_York', 'America/Los_Angeles', 'Europe/London']);
   const [siteKey, setSiteKey] = useState('');
   const [challenge, setChallenge] = useState<string | null>('');
@@ -132,7 +138,7 @@ export function EmailSubscriptionForm({ locale, providers, subscriptions, emailT
   if (emailToken && !link) return <p role="status" className="p-6 text-sm">{error || '…'}</p>;
   const cancelOnly = link?.purpose === 'unsubscribe';
   const verify = link?.purpose === 'verify';
-  const disabled = busy || (!link && (!challenge || !!cooldown)) || !prefs.providerIds.length || !prefs.notificationTypes.length;
+  const disabled = busy || (!link && (!challenge || !!cooldown)) || !prefs.providerIds.length;
   return (
     <form className="space-y-4 px-6 py-5 text-xs text-zinc-800 dark:text-zinc-200" onSubmit={event => { event.preventDefault(); if (!disabled && !cancelOnly) void submit(); }}>
       {link ? <p className="break-all text-sm font-medium">{link.target}</p> : <>
@@ -159,11 +165,6 @@ export function EmailSubscriptionForm({ locale, providers, subscriptions, emailT
         <fieldset><legend className="mb-2">{ui.subModal.providersLabel}</legend>
           <div className="grid grid-cols-2 gap-2">{providers.map(({ id, name }) => <label className={option} key={id}>
             <input type="checkbox" checked={prefs.providerIds.includes(id)} onChange={() => setPrefs({ ...prefs, providerIds: toggle(prefs.providerIds, id) })} />{name}
-          </label>)}</div>
-        </fieldset>
-        <fieldset><legend className="mb-2">{t.types}</legend>
-          <div className="flex flex-wrap gap-2">{(['regular', 'banked', 'scheduled'] as const).map(kind => <label key={kind} className={option}>
-            <input type="checkbox" checked={prefs.notificationTypes.includes(kind)} onChange={() => setPrefs({ ...prefs, notificationTypes: toggle(prefs.notificationTypes, kind) })} />{t[kind]}
           </label>)}</div>
         </fieldset>
       </fieldset>}

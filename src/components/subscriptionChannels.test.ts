@@ -4,6 +4,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { SubscriptionChannels } from './SubscriptionChannels';
 import { SubscriptionModal } from './SubscriptionModal';
+import { defaultEmailPreferences } from './EmailSubscriptionForm';
 import type { SubscriptionDialogChannel } from '../types/monitor';
 
 function renderDialog(channel: SubscriptionDialogChannel) {
@@ -35,14 +36,15 @@ test('QQ and upcoming channels show information without a subscription form', ()
   }
 });
 
-test('email is a separate localized form with time zone and optional advance notices', () => {
+test('email subscriptions default to all notification types without a type selector', () => {
+  assert.deepEqual(defaultEmailPreferences('zh', []).notificationTypes, ['regular', 'banked', 'scheduled']);
   const html = renderDialog('email');
   assert.match(html, /aria-current="true"[^>]*>.*?邮件/);
   assert.match(html, /type="email"/);
   assert.match(html, /邮件语言/);
   assert.match(html, /时区/);
   assert.match(html, /selected="">简体中文/);
-  assert.match(html, /重置预告/);
+  assert.doesNotMatch(html, /通知类型|额度重置|手动重置机会发放|重置预告/);
   assert.doesNotMatch(html, /Web Push|即将支持/);
   const toolbar = renderToStaticMarkup(createElement(SubscriptionChannels, {
     locale: 'en', variant: 'toolbar', activeEmailCount: 1, onOpen() {},
