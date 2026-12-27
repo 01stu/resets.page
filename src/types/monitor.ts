@@ -1,4 +1,4 @@
-export type Locale = 'en' | 'zh' | 'zh-TW' | 'ja' | 'ko' | 'fr' | 'es' | 'pt';
+export type Locale = 'en' | 'zh' | 'zh-TW' | 'ja' | 'ko' | 'fr' | 'es' | 'pt' | 'ru';
 
 export type AIProviderId = 'chatgpt' | 'claude' | 'gemini' | 'grok';
 
@@ -21,6 +21,7 @@ export interface LocalizedString {
   fr?: string;
   es?: string;
   pt?: string;
+  ru?: string;
 }
 
 export interface ResetEvent {

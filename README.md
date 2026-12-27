@@ -27,7 +27,7 @@ React + TypeScript frontend.
 - **Browser alerts:** subscribe to new real reset records through Web Push when
   a compatible backend is configured.
 - **Languages and themes:** English by default, Simplified Chinese, Traditional Chinese,
-  Japanese, Korean, French, Spanish, and Portuguese,
+  Japanese, Korean, French, Spanish, Portuguese, and Russian,
   with light and dark themes.
 - **Development demo:** explore the UI locally without a backend using sample data
   and browser-local preferences.
@@ -143,7 +143,7 @@ system fonts. Baidu analytics loads during idle time after the page load event.
 
 `npm run build` pre-renders the homepage, four product pages (`/codex-reset`,
 `/claude-reset`, `/gemini-reset`, `/grok-reset`), `/history`, `/guides` and
-`/sources` in eight languages. English uses the bare path. Other languages
+`/sources` in nine languages. English uses the bare path. Other languages
 use a query parameter such as `/history?lang=zh`. Use `npm run preview` to
 inspect the HTML with JavaScript disabled.
 
@@ -197,7 +197,7 @@ Allow your deployed frontend origin in the backend's CORS configuration.
 src/
   components/    Dashboard, heatmap, history, SEO metadata, and alert controls
   data/          Built-in demo providers and events
-  i18n/          Translations for all eight supported languages
+  i18n/          Translations for all nine supported languages
   seo/           Routes, localized guides, metadata and search tests
   services/      API client, local demo adapter, and browser push
   types/         Shared TypeScript data types

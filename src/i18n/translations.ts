@@ -19,11 +19,12 @@ export const LOCALE_OPTIONS: {
   { id: 'fr', label: 'Français', nativeLabel: 'Français', shortCode: 'FR', htmlLang: 'fr', ogLocale: 'fr_FR' },
   { id: 'es', label: 'Español', nativeLabel: 'Español', shortCode: 'ES', htmlLang: 'es', ogLocale: 'es_ES' },
   { id: 'pt', label: 'Português', nativeLabel: 'Português', shortCode: 'PT', htmlLang: 'pt', ogLocale: 'pt_PT' },
+  { id: 'ru', label: 'Русский', nativeLabel: 'Русский', shortCode: 'RU', htmlLang: 'ru', ogLocale: 'ru_RU' },
 ];
 
 export const INTL_LOCALES: Record<Locale, string> = {
   en: 'en-US', zh: 'zh-CN', 'zh-TW': 'zh-TW', ja: 'ja-JP',
-  ko: 'ko-KR', fr: 'fr-FR', es: 'es-ES', pt: 'pt-PT',
+  ko: 'ko-KR', fr: 'fr-FR', es: 'es-ES', pt: 'pt-PT', ru: 'ru-RU',
 };
 
 export function resolveLocale(input?: string | null): Locale {

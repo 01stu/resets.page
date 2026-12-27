@@ -283,7 +283,7 @@ export function LatestResetHero({
                   data-testid={`stat-${id}`}
                   className="font-mono-tabular text-lg font-semibold tracking-tight text-zinc-950 sm:text-2xl dark:text-zinc-50"
                 >
-                  {value ?? '--'}
+                  {value?.toLocaleString(INTL_LOCALES[locale]) ?? '--'}
                 </span>
                 {unit && <span className="text-xs text-zinc-500 dark:text-zinc-400">{unit}</span>}
               </dd>

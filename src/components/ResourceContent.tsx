@@ -5,7 +5,7 @@ import { RESET_TYPE_LABELS } from '../i18n/resetTypes';
 import { INTL_LOCALES, TRANSLATIONS } from '../i18n/translations';
 import { monthLabel, monthOf, monthsOf, type Archive, type ArchiveEvent } from '../seo/archive';
 import { QQ_GROUP } from '../seo/community';
-import { GUIDES, REFERENCES } from '../seo/guides';
+import { GUIDES, REFERENCES, referenceLabel } from '../seo/guides';
 import { pageContent } from '../seo/pageInfo';
 import { pagePath, PROVIDERS, PROVIDER_IDS, type ResourceId } from '../seo/routes';
 import type { AIProviderId, Locale } from '../types/monitor';
@@ -90,7 +90,7 @@ function Sources({ locale, archive }: { locale: Locale; archive: Archive | null 
           </div>
           <div className={`flex flex-wrap gap-x-4 text-xs ${muted}`}>
             {REFERENCES[id].map(([title, href]) =>
-              <a className={link} key={href} href={href} target="_blank" rel="noreferrer">{title}<ArrowUpRight className="size-3" /></a>)}
+              <a className={link} key={href} href={href} target="_blank" rel="noreferrer">{referenceLabel(title, locale)}<ArrowUpRight className="size-3" /></a>)}
           </div>
           <div className={`flex flex-wrap gap-x-2 text-xs sm:col-span-3 lg:col-span-1 lg:flex-col lg:items-end ${muted}`}>
             {t.checked}{checked ? <Timestamp value={checked} /> : ' —'}

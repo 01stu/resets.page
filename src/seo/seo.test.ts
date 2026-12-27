@@ -17,7 +17,7 @@ import { postStatus } from './posts';
 import { assetPath, pagePath, PROVIDER_IDS, providerFromPath, RESOURCES, resourceFromPath, SITE_ORIGIN } from './routes';
 import { savedPosts, savePosts } from '../services/savedPosts';
 
-test('all 64 fixed pages have distinct titles, canonical URLs, assets and reciprocal language links', () => {
+test('all fixed pages have distinct titles, canonical URLs, assets and reciprocal language links', () => {
   const canonicalUrls = new Set<string>();
   const titles = new Set<string>();
   const assets = new Set<string>();
@@ -32,7 +32,7 @@ test('all 64 fixed pages have distinct titles, canonical URLs, assets and recipr
       assert.equal(resourceFromPath(url.pathname) ?? providerFromPath(url.pathname), page);
       assert.equal(url.searchParams.get('lang') ?? 'en', locale);
       assert.equal(info.lang.htmlLang, htmlLang);
-      assert.equal(info.alternates.length, 9);
+      assert.equal(info.alternates.length, LOCALE_OPTIONS.length + 1);
       for (const alt of LOCALE_OPTIONS) {
         assert.equal(info.alternates.find(a => a.hrefLang === alt.htmlLang)?.href, SITE_ORIGIN + pagePath(page, alt.id));
       }
@@ -43,9 +43,10 @@ test('all 64 fixed pages have distinct titles, canonical URLs, assets and recipr
     }
   }
   assert.equal(pagePath('chatgpt', 'en'), '/codex-reset');
-  assert.equal(canonicalUrls.size, 64);
-  assert.equal(titles.size, 64);
-  assert.equal(assets.size, 64);
+  const total = (1 + PROVIDER_IDS.length + RESOURCES.length) * LOCALE_OPTIONS.length;
+  assert.equal(canonicalUrls.size, total);
+  assert.equal(titles.size, total);
+  assert.equal(assets.size, total);
 });
 
 test('page titles, cited links and structured answers match visible content in every language', () => {

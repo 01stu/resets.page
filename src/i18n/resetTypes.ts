@@ -11,6 +11,12 @@ interface ResetTypeLabels {
 }
 
 export const RESET_TYPE_LABELS: Record<Locale, ResetTypeLabels> = {
+  ru: {
+    regular: 'Автосброс', banked: 'Сброс вручную',
+    regularHint: 'Сервис восстанавливает доступный лимит автоматически. От вас ничего не требуется.',
+    bankedHint: 'Вы получаете право на разовый сброс лимита (Banked Reset) и сами выбираете, когда им воспользоваться. Мы учитываем его в день выдачи.',
+    mixed: 'Оба типа', filter: 'Тип сброса', all: 'Все типы сбросов',
+  },
   en: {
     regular: 'Immediate reset', banked: 'Banked Reset',
     regularHint: 'The provider resets usage without requiring you to redeem a credit.',

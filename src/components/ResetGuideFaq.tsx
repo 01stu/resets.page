@@ -2,7 +2,7 @@ import { ChevronDown, ArrowUpRight } from 'lucide-react';
 import { pickLocalized, TRANSLATIONS } from '../i18n/translations';
 import { DATA_LABELS } from '../i18n/dataLabels';
 import { pageContent } from '../seo/pageInfo';
-import { REFERENCES } from '../seo/guides';
+import { REFERENCES, referenceLabel } from '../seo/guides';
 import { isPublicPost, postStatus } from '../seo/posts';
 import { pagePath, PROVIDERS, type PageId } from '../seo/routes';
 import type { Locale, ResetEvent } from '../types/monitor';
@@ -37,7 +37,7 @@ export function PageHeading({ page, locale, latest, nowMs }: GuideProps & { late
           </a>
           {REFERENCES[page].map(([label, href]) => (
             <a key={href} href={href} target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 hover:text-orange-600">
-              {label}<ArrowUpRight className="size-3" aria-hidden="true" />
+              {referenceLabel(label, locale)}<ArrowUpRight className="size-3" aria-hidden="true" />
             </a>
           ))}
           {PROVIDERS[page].handles.map(handle => (
@@ -69,7 +69,7 @@ export function ResetGuideFaq({ locale, page }: GuideProps) {
               {item.source && (
                 <a href={item.source[1]} target="_blank" rel="noreferrer"
                   className="inline-flex items-center gap-1 text-xs font-medium underline underline-offset-4 hover:text-orange-700 dark:hover:text-orange-400">
-                  {item.source[0]}<ArrowUpRight className="size-3 shrink-0" aria-hidden="true" />
+                  {referenceLabel(item.source[0], locale)}<ArrowUpRight className="size-3 shrink-0" aria-hidden="true" />
                 </a>
               )}
             </div>

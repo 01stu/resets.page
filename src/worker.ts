@@ -15,7 +15,7 @@ const htmlHeaders = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control
 async function readArchive(origin: string, api: string, ctx: Context): Promise<Archive | null> {
   if (!api) return null;
   try {
-    const cache = await caches.open('public-reset-archive-v1');
+    const cache = await caches.open('public-reset-archive-v2');
     const key = `${origin}/_public-archive?api=${encodeURIComponent(api)}`;
     const cached = await cache.match(key);
     if (cached) return await cached.json();

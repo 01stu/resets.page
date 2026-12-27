@@ -1,6 +1,7 @@
 import { Fragment, useMemo, useState } from 'react';
 import { TRANSLATIONS, pickLocalized } from '../i18n/translations';
 import { RESET_TYPE_LABELS } from '../i18n/resetTypes';
+import { heatmapUnit } from '../i18n/formatting';
 import { PROVIDERS, PROVIDER_IDS } from '../seo/routes';
 import { ProviderDot, providerColor } from './ProviderIcons';
 import { ResetTypeBadge } from './ResetTypeBadge';
@@ -70,6 +71,7 @@ export function ResetHeatmap({
     [scopedEvents, nowMs, locale]
   );
 
+  const rangeUnit = heatmapUnit(locale, grid.totalEventsInRange, 'resets', t.rangeSummarySuffix);
   const cellsByKey = useMemo(() => {
     const map = new Map<string, HeatmapDayCell>();
     for (const week of grid.weeks) {
@@ -214,7 +216,7 @@ export function ResetHeatmap({
                       const ariaLabel = cell.isFuture
                         ? `${dateLabel} (${t.futureLabel})`
                         : `${dateLabel}, ${statusLabel}${
-                            cell.count > 0 ? ` (${cell.count} ${t.recordsUnit})` : ''
+                            cell.count > 0 ? ` (${cell.count} ${heatmapUnit(locale, cell.count, 'events', t.recordsUnit)})` : ''
                           }`;
 
                       return (
@@ -261,7 +263,7 @@ export function ResetHeatmap({
                     {formatFullDateLabel(activeCell.date, locale)}
                   </span>
                   <span className="font-mono-tabular text-[11px] text-zinc-500 dark:text-zinc-400">
-                    {t.rangeSummaryPrefix} {grid.totalEventsInRange} {t.rangeSummarySuffix}
+                    {t.rangeSummaryPrefix} {grid.totalEventsInRange} {rangeUnit}
                   </span>
                 </div>
                 {activeCell.events.length === 0 ? (
@@ -303,7 +305,7 @@ export function ResetHeatmap({
               <div className="flex flex-col justify-between gap-2 h-full">
                 <span className="text-zinc-500 dark:text-zinc-400">{t.hoverPrompt}</span>
                 <span className="font-mono-tabular text-[11px] text-zinc-500 dark:text-zinc-400">
-                  {t.rangeSummaryPrefix} {grid.totalEventsInRange} {t.rangeSummarySuffix}
+                  {t.rangeSummaryPrefix} {grid.totalEventsInRange} {rangeUnit}
                 </span>
               </div>
             )}

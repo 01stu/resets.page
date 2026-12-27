@@ -8,6 +8,12 @@ interface ScheduleText {
 }
 
 export const SCHEDULE_TEXT: Record<Locale, ScheduleText> = {
+  ru: {
+    badge: 'По плану', planned: 'Плановый сброс', waiting: 'Ждём подтверждения', pending: 'Не подтверждено',
+    progress: 'Идёт сброс…', by: 'До {time}', expected: 'Ожидается к {time}', at: 'Запланировано на {time}',
+    resetIn: 'До сброса', announced: 'Объявлено', tomorrow: 'Сброс ожидается завтра',
+    more: 'Другие объявления', units: ['ч', 'мин', 'с'],
+  },
   en: {
     badge: 'Planned', planned: 'Planned reset', waiting: 'Awaiting confirmation', pending: 'Unconfirmed',
     progress: 'Resetting…', by: 'By {time}', expected: 'Expected by {time}', at: 'Scheduled for {time}',

@@ -19,7 +19,7 @@
 - 页脚提供重置归档、重置指南、数据来源和 `llms.txt` 四个入口。
 - **时区切换：** 按本地时区或来源时区显示事件时间。
 - **浏览器提醒：** 配置兼容后端后，通过 Web Push 订阅新的真实重置记录。
-- **多语言和主题：** 默认英文，支持简体中文、繁体中文、日语、韩语、法语、西班牙语、葡萄牙语，以及浅色和深色主题。
+- **多语言和主题：** 默认英文，支持简体中文、繁体中文、日语、韩语、法语、西班牙语、葡萄牙语、俄语，以及浅色和深色主题。
 - **本地开发演示：** 无需后端即可使用内置示例数据浏览界面，并在浏览器中保存本地偏好。
 
 ## 推文管理后台
@@ -113,7 +113,7 @@ npm run preview
 
 ## 公开页面与搜索收录
 
-`npm run build` 预渲染首页、四个产品页（`/codex-reset`、`/claude-reset`、`/gemini-reset`、`/grok-reset`）、重置归档 `/history`、重置指南 `/guides` 和数据来源 `/sources` 的八种语言版本。英文使用无参数的路径，其他语言沿用 `?lang=zh` 等参数。构建后运行 `npm run preview`，即可在关闭 JavaScript 的情况下检查页面。
+`npm run build` 预渲染首页、四个产品页（`/codex-reset`、`/claude-reset`、`/gemini-reset`、`/grok-reset`）、重置归档 `/history`、重置指南 `/guides` 和数据来源 `/sources` 的九种语言版本。英文使用无参数的路径，其他语言沿用 `?lang=zh`、`?lang=ru` 等参数。构建后运行 `npm run preview`，即可在关闭 JavaScript 的情况下检查页面。
 
 配置公开的 HTTPS API 地址后，Worker 会在 HTML 中加入近期公告，按 UTC 为有记录的月份动态生成 `/history/YYYY-MM`，并将链接加入 `sitemap.xml`、`llms.txt` 和 `llms-full.txt`。新增月份无需重新构建。归档单独标注社区观察，手动重置机会在发放时计入。没有记录的月份返回 404。接口暂时不可用时，归档返回 503 和 `Retry-After`，指南仍可阅读。
 
@@ -153,7 +153,7 @@ npm run deploy
 src/
   components/    总览、热力图、历史记录、SEO 元数据和提醒组件
   data/          内置演示平台和事件数据
-  i18n/          八种语言的翻译
+  i18n/          九种语言的翻译
   seo/           产品路径、多语言指南、元数据及相关测试
   services/      API 客户端、本地演示适配器和浏览器推送
   types/         共用 TypeScript 数据类型

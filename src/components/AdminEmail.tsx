@@ -9,7 +9,7 @@ const muted = 'text-xs leading-5 text-zinc-500';
 const empty = 'border-y border-zinc-100 px-5 py-14 text-center text-sm text-zinc-500';
 const companies = { chatgpt: 'OpenAI', claude: 'Anthropic', gemini: 'Google', grok: 'xAI' };
 const kinds = { regular: '额度重置', banked: '手动机会', scheduled: '重置预告' };
-const languages = { zh: '简体中文', 'zh-TW': '繁体中文', en: '英语', ja: '日语', ko: '韩语', es: '西班牙语', fr: '法语', pt: '葡萄牙语' };
+const languages = { zh: '简体中文', 'zh-TW': '繁体中文', en: '英语', ja: '日语', ko: '韩语', es: '西班牙语', fr: '法语', pt: '葡萄牙语', ru: '俄语' };
 const localTime = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'medium', timeStyle: 'short', hour12: false });
 const utcDay = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 const number = (n: number) => n.toLocaleString('zh-CN');

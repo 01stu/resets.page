@@ -1,5 +1,14 @@
 import type { Locale } from '../types/monitor';
 
+const ruPlurals = new Intl.PluralRules('ru');
+
+export function heatmapUnit(locale: Locale, count: number, unit: 'events' | 'resets', fallback: string) {
+  if (locale !== 'ru') return fallback;
+  const form = ruPlurals.select(count);
+  if (unit === 'events') return form === 'one' ? 'событие' : form === 'few' ? 'события' : 'событий';
+  return form === 'one' ? 'сброс' : form === 'few' ? 'сброса' : 'сбросов';
+}
+
 interface FormattingText {
   unknown: string;
   justNow: string;
@@ -15,6 +24,17 @@ interface FormattingText {
 }
 
 export const FORMATTING_TEXT = {
+  ru: {
+    unknown: 'Время неизвестно', justNow: 'Только что', localTime: 'Местное время',
+    validation: {
+      providers: 'Выберите хотя бы одну платформу ИИ.',
+      telegramRequired: 'Введите имя пользователя Telegram (@username) или ID чата.',
+      telegramInvalid: 'Укажите имя пользователя с @ (от 4 символов) или числовой ID чата.',
+      webhookRequired: 'Введите URL вебхука (https://…).',
+      webhookProtocol: 'URL вебхука должен начинаться с http:// или https://.',
+      urlInvalid: 'Введите корректный URL.',
+    },
+  },
   en: {
     unknown: 'Unknown', justNow: 'Just now', localTime: 'Local time',
     validation: {

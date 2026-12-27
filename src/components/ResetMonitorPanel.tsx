@@ -3,6 +3,8 @@ import { INTL_LOCALES } from '../i18n/translations';
 import type { AIProviderId, Locale, ResetMonitorSync } from '../types/monitor';
 
 const COPY = {
+  ru: { title: 'Объявления в X',
+    off: 'Мониторинг или анализ отключён.', queue: 'Публикаций в очереди на анализ', failed: 'Некоторые результаты анализа требуют проверки.' },
   en: { title: 'X announcements',
     off: 'Monitoring or analysis is not enabled.', queue: 'Posts awaiting analysis', failed: 'Some analyses need attention.' },
   zh: { title: 'X 公告监控',

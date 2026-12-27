@@ -396,4 +396,96 @@ export const NEW_TRANSLATIONS = {
     },
     footer: { tagline: 'Monitor independente de reposições de quotas de IA' },
   },
-} satisfies Record<'zh-TW' | 'ko' | 'fr' | 'es' | 'pt', TranslationDictionary>;
+  ru: {
+    seo: {
+      title: 'Сброс лимитов Codex, Claude, Gemini и Grok | Resets.Page',
+      description: 'Следите за объявлениями о сбросе лимитов Codex, Claude, Gemini и Grok. Получайте уведомления в браузере, по электронной почте, в Telegram или в группе QQ.',
+    },
+    nav: {
+      overview: 'Обзор', heatmap: 'Карта', history: 'История', faq: 'Вопросы', alerts: 'Уведомления',
+      ariaMainNav: 'Основная навигация', ariaSkipToContent: 'Перейти к содержимому',
+      themeGroupLabel: 'Оформление', themeLight: 'Светлая тема', themeDark: 'Тёмная тема',
+      themeSystem: 'Как в системе', themeAuto: 'Авто',
+    },
+    overview: {
+      sectionLabel: 'Обзор сбросов лимитов ИИ в реальном времени', heading: 'Сброс лимитов ИИ',
+      subtitle: 'Все сбросы на одной странице', activeBadge: 'Выбрано', noRecord: 'Нет записей', watchingSuffix: '',
+    },
+    hero: {
+      sectionSuffix: 'последний сброс лимитов', resetAlerts: 'Уведомления о сбросе',
+      channels: { browser: 'Браузер', email: 'Почта', telegram: 'Telegram', qq: 'Группа QQ', feishu: 'Feishu', dingtalk: 'DingTalk', slack: 'Slack' },
+      timezoneGroupLabel: 'Часовой пояс', sourceZonePrefix: 'Источник', localTimeLabel: 'Местное',
+      syncButtonLabel: 'Обновить данные о сбросах', themeToDarkLabel: 'Включить тёмную тему',
+      themeToLightLabel: 'Включить светлую тему', languageLabel: 'Язык интерфейса',
+      latestResetTitleSuffix: 'Последний сброс', sourcePrefix: 'Источник', watchingText: 'следят',
+      viewOfficialSource: 'Источник', noRecordYet: 'Пока нет записей о сбросах',
+      thankedLabel: 'Спасибо!', thanksLabel: 'Спасибо', begLabel: 'Прошу сброс', beggedLabel: 'Запрос учтён',
+      plansPrefix: '', cadencePrefix: '', kpiTotalResets: 'Всего сбросов',
+      kpiAvgInterval: 'Средний интервал', kpiLongestWait: 'Макс. ожидание', daysUnit: 'дн.',
+    },
+    heatmap: {
+      sectionLabel: 'Тепловая карта сбросов', legendMultiple: 'Несколько платформ за день', legendNone: 'Нет',
+      scopeGroupLabel: 'Платформы на карте', scopeAll: 'Все', futureLabel: 'будущая дата',
+      recordsUnit: 'событий', noResetDay: 'В этот день сбросов не было',
+      hoverPrompt: 'Выберите день, чтобы посмотреть события', rangeSummaryPrefix: 'За 26 нед.', rangeSummarySuffix: 'сбросов',
+      weekdays: { 1: 'Пн', 3: 'Ср', 5: 'Пт' },
+    },
+    history: {
+      sectionLabel: 'История сбросов лимитов', heading: 'Последние сбросы', countPrefix: '', countSuffix: '',
+      providerGroupLabel: 'Фильтр по платформе', allAi: 'Все', onlyPrefix: 'Только ',
+      searchPlaceholder: 'Поиск…', searchAriaLabel: 'Поиск по истории сбросов', clearSearchLabel: 'Очистить поиск',
+      emptyTitle: 'Сбросов не найдено', emptyDesc: 'Измените фильтры или поисковый запрос.',
+      clearFiltersBtn: 'Сбросить фильтры', colPlatform: 'Платформа', colDetails: 'Событие', colTime: 'Время',
+      collapseRows: 'Свернуть', expandPrefix: 'Показать все (', expandSuffix: ')',
+    },
+    faq: {
+      sectionLabel: 'Часто задаваемые вопросы', heading: 'Вопросы и ответы',
+      items: [
+        {
+          question: 'Совпадает ли время сброса на Resets.Page со временем обновления моего лимита?',
+          answer: 'Мы показываем, когда сервис опубликовал объявление или пользователи заметили сброс. Время обновления ваших лимитов можно узнать в разделе статистики использования вашего аккаунта.',
+        },
+        {
+          question: 'Как получать уведомления только об одной платформе?',
+          answer: 'В разделе «Уведомления о сбросе» выберите «Браузер», отметьте нужную платформу и разрешите уведомления. Чтобы следить за всеми четырьмя платформами, подпишитесь на канал в Telegram или вступите в группу QQ.',
+        },
+        {
+          question: 'Был ли сегодня сброс лимитов Codex, Claude, Gemini или Grok?',
+          answer: 'Выберите платформу, чтобы узнать, зафиксировали ли мы сегодня по UTC новое объявление. В исходной публикации указано, каких тарифов оно касается. Ваш лимит может обновиться и без публичного объявления.',
+        },
+        {
+          question: 'Чем автоматический сброс отличается от сброса вручную (Banked Reset)?',
+          answer: 'При автоматическом сбросе доступный объём восстанавливается без вашего участия. Banked Reset даёт право один раз сбросить лимит вручную. Мы учитываем его в день выдачи, даже если вы воспользуетесь им позже.',
+        },
+        {
+          question: 'Можно ли по тепловой карте предсказать следующий сброс?',
+          answer: 'Нет. На карте показаны события за последние 26 недель. В архиве по месяцам можно сравнить интервалы между сбросами одной платформы. По ним нельзя узнать, когда сервис объявит следующий сброс.',
+        },
+      ],
+    },
+    subModal: {
+      title: 'Подписка на уведомления о сбросе', subtitle: 'Браузерные уведомления работают через Web Push.',
+      closeLabel: 'Закрыть окно подписки', channelLabel: 'Канал уведомлений', groupNumber: 'Номер группы',
+      comingSoon: 'Скоро', nudge: 'Жду эту функцию', nudged: 'Голос учтён', nudgeError: 'Не удалось учесть голос. Попробуйте ещё раз.',
+      channels: {
+        browser: { label: 'Браузер', helper: 'Получайте системные уведомления о новых сбросах на выбранных платформах.', placeholder: '' },
+        telegram: { label: 'Telegram', helper: 'Получайте уведомления в личных сообщениях или в группе Telegram.', placeholder: 'Например, @your_handle или 123456789' },
+        feishu: { label: 'Feishu', helper: 'Укажите URL вебхука бота Feishu для уведомлений о сбросе.', placeholder: 'https://open.feishu.cn/open-apis/bot/v2/hook/...' },
+        dingtalk: { label: 'DingTalk', helper: 'Укажите URL вебхука бота DingTalk для уведомлений о сбросе.', placeholder: 'https://oapi.dingtalk.com/robot/send?access_token=...' },
+        slack: { label: 'Slack', helper: 'Укажите URL входящего вебхука Slack для уведомлений о сбросе.', placeholder: 'https://hooks.slack.com/services/...' },
+      },
+      targetLabels: { telegram: 'Имя пользователя или ID чата Telegram', feishu: 'URL вебхука бота Feishu', dingtalk: 'URL вебхука бота DingTalk', slack: 'URL входящего вебхука Slack' },
+      providersLabel: 'Платформы ИИ для отслеживания', cancel: 'Отмена', saving: 'Сохранение…', save: 'Сохранить подписку',
+      activeListTitle: 'Активные подписки', browserTargetName: 'Уведомления в браузере', deleteLabelPrefix: 'Удалить подписку',
+    },
+    notices: {
+      subscribedPrefix: 'Подписка сохранена. Платформ в подписке — ', subscribedSuffix: '.',
+      unsubscribed: 'Подписка удалена.', synced: 'Данные о сбросах на всех платформах обновлены.',
+      dismiss: 'Закрыть', loadingLabel: 'Загрузка данных о сбросах лимитов ИИ',
+      demoNotice: 'Демонстрационный режим. Записи о сбросах и число посетителей приведены для примера. Уведомления о таких сбросах не отправляются.',
+      localDemoNotice: 'Локальный деморежим с примерами данных. Реакции и настройки других каналов сохраняются в браузере. Для Web Push нужна связь с сервером. Обновите данные, чтобы подключиться снова.',
+      loadErrorFallback: 'Не удалось загрузить данные. Попробуйте ещё раз.', retry: 'Повторить',
+    },
+    footer: { tagline: 'Независимый сервис отслеживания сбросов лимитов ИИ' },
+  },
+} satisfies Record<'zh-TW' | 'ko' | 'fr' | 'es' | 'pt' | 'ru', TranslationDictionary>;

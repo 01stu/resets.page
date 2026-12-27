@@ -7,6 +7,16 @@ interface DataLabels {
 }
 
 export const DATA_LABELS = {
+  ru: {
+    demo: 'Демо', pending: 'Ожидание', syncStatus: 'Состояние синхронизации',
+    stale: 'Обновление задерживается. Сохранённые записи доступны.',
+    importing: 'Идёт импорт истории. Пока показаны сохранённые записи.',
+    failed: 'Обновить данные не удалось. Показаны сохранённые записи.', retry: 'Следующая попытка',
+    scheduled: 'Сброс объявлен, ждём выполнения', scheduledFor: 'Объявленное время',
+    scheduledNote: 'Даже если указанное время прошло, сброс ещё требует подтверждения.',
+    watch: 'Прогноз без гарантий со стороны OpenAI', expires: 'Действует до',
+    sourcePost: 'Открыть объявление', observed: 'По данным сообщества',
+  },
   en: {
     demo: 'Demo', pending: 'Awaiting confirmed reset',
     syncStatus: 'Sync status',

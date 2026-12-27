@@ -12,7 +12,7 @@ import {
 import { DEFAULT_LOCALE, INTL_LOCALES, LOCALE_OPTIONS, TRANSLATIONS, pickLocalized, resolveLocale } from '../i18n/translations';
 import { BROWSER_PUSH_TEXT } from '../i18n/browserPush';
 import { DATA_LABELS } from '../i18n/dataLabels';
-import { FORMATTING_TEXT } from '../i18n/formatting';
+import { FORMATTING_TEXT, heatmapUnit } from '../i18n/formatting';
 import { RESET_TYPE_LABELS } from '../i18n/resetTypes';
 import { INITIAL_PROVIDERS, generateSeedEvents } from '../data/seedProviders';
 import type { ResetEvent } from '../types/monitor';
@@ -70,6 +70,7 @@ test('resolveLocale supports language and region tags while distinguishing Chine
   assert.equal(resolveLocale('zh-Hans-HK'), 'zh');
   for (const [tag, expected] of [
     ['ko-KR', 'ko'], [' fr-CA ', 'fr'], ['es-MX', 'es'], ['pt-BR', 'pt'], ['pt-PT', 'pt'],
+    ['ru-RU', 'ru'], [' RU_ru ', 'ru'], ['ru-KZ', 'ru'],
   ] as const) {
     assert.equal(resolveLocale(tag), expected);
   }
@@ -80,14 +81,14 @@ test('resolveLocale supports language and region tags while distinguishing Chine
   assert.ok(LOCALE_OPTIONS.every((opt) => opt.nativeLabel.length > 0 && opt.shortCode.length >= 2));
 });
 
-test('all eight languages have complete interface dictionaries and localized helpers', () => {
+test('all nine languages have complete interface dictionaries and localized helpers', () => {
   function paths(value: unknown, prefix = ''): string[] {
     if (typeof value === 'string') return [prefix];
     return Object.entries(value as Record<string, unknown>)
       .flatMap(([key, item]) => paths(item, `${prefix}.${key}`)).sort();
   }
-  assert.equal(LOCALE_OPTIONS.length, 8);
-  assert.equal(new Set(LOCALE_OPTIONS.map((option) => option.id)).size, 8);
+  assert.equal(LOCALE_OPTIONS.length, 9);
+  assert.equal(new Set(LOCALE_OPTIONS.map((option) => option.id)).size, 9);
   for (const { id, htmlLang } of LOCALE_OPTIONS) {
     assert.deepEqual(paths(TRANSLATIONS[id]), paths(TRANSLATIONS.en), id);
     assert.deepEqual(paths(BROWSER_PUSH_TEXT[id]), paths(BROWSER_PUSH_TEXT.en), id);
@@ -98,8 +99,14 @@ test('all eight languages have complete interface dictionaries and localized hel
   }
 });
 
+test('Russian heatmap counts use the correct noun forms, including teens', () => {
+  const counts = [1, 2, 5, 11, 14, 21, 22];
+  assert.deepEqual(counts.map(n => heatmapUnit('ru', n, 'events', '')), ['событие', 'события', 'событий', 'событий', 'событий', 'событие', 'события']);
+  assert.deepEqual(counts.map(n => heatmapUnit('ru', n, 'resets', '')), ['сброс', 'сброса', 'сбросов', 'сбросов', 'сбросов', 'сброс', 'сброса']);
+});
+
 test('new languages localize durations, dates, calendar months and validation errors', () => {
-  for (const locale of ['zh-TW', 'ko', 'fr', 'es', 'pt'] as const) {
+  for (const locale of ['zh-TW', 'ko', 'fr', 'es', 'pt', 'ru'] as const) {
     const text = FORMATTING_TEXT[locale];
     assert.equal(formatRelativeDuration('invalid', NOW, locale), text.unknown);
     assert.equal(formatRelativeDuration(new Date(NOW + 1000).toISOString(), NOW, locale), text.justNow);
@@ -133,10 +140,10 @@ test('new languages localize durations, dates, calendar months and validation er
 test('localized event selection falls back to English and search includes every language', () => {
   const titleI18n = {
     en: 'Reset', zh: '重置', ja: 'リセット', 'zh-TW': '重設',
-    ko: '초기화', fr: 'Réinitialisation', es: 'Reinicio', pt: 'Reposição',
+    ko: '초기화', fr: 'Réinitialisation', es: 'Reinicio', pt: 'Reposição', ru: 'Сброс',
   };
   const event = { ...SAMPLE_EVENTS[0], titleI18n, noteI18n: { ...titleI18n, fr: 'Détails uniques' } };
-  for (const locale of ['zh-TW', 'ko', 'fr', 'es', 'pt'] as const) {
+  for (const locale of ['zh-TW', 'ko', 'fr', 'es', 'pt', 'ru'] as const) {
     assert.equal(pickLocalized('fallback', titleI18n, locale), titleI18n[locale]);
     assert.equal(pickLocalized('fallback', SAMPLE_EVENTS[0].titleI18n, locale), SAMPLE_EVENTS[0].titleI18n!.en);
     assert.equal(filterResetEvents([event], { providerId: 'all', query: titleI18n[locale] }).length, 1);

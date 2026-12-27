@@ -12,6 +12,7 @@ export function isPublicPost(event: ResetEvent): event is ResetEvent & { sourceU
 
 // These statements describe only the posts recorded here, never a personal reset.
 const dailyStatus: Record<Locale, [string, string]> = {
+  ru: ['Сегодня по UTC новых объявлений о сбросе пока нет', 'Сегодня по UTC зафиксировано объявление о сбросе'],
   en: ['No new reset post recorded today (UTC)', 'Reset post recorded today (UTC)'],
   zh: ['今天（UTC）尚未收录新重置公告', '今天（UTC）已收录重置公告'],
   'zh-TW': ['今天（UTC）尚未收錄新的重設公告', '今天（UTC）已收錄重設公告'],

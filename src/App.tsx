@@ -435,7 +435,7 @@ export default function App() {
               <ol className="divide-y divide-zinc-200 text-sm dark:divide-zinc-800">
                 {fallbackPosts.map(post => <li key={post.providerId + post.sourceUrl} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3">
                   <time dateTime={post.timestamp} className="font-mono-tabular text-xs">{post.timestamp.slice(0, 16).replace('T', ' ')} UTC</time>
-                  <span>{post.titles[locale]}</span>
+                  <span>{post.titles[locale] ?? post.titles.en}</span>
                   <a className="underline" href={post.sourceUrl}>{DATA_LABELS[locale].sourcePost}</a>
                 </li>)}
               </ol>
