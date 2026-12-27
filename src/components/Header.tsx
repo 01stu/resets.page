@@ -75,7 +75,7 @@ function HeaderDropdown<T extends string>({ name, label, value, options, onChang
           id={listId}
           role="listbox"
           aria-label={label}
-          className="absolute right-0 top-full z-40 mt-2 max-h-72 w-max min-w-36 space-y-0.5 overflow-y-auto rounded-xl border border-zinc-200 bg-white p-1.5 shadow-xl dark:border-[#242936] dark:bg-[#141820]"
+          className="absolute right-0 top-full z-40 mt-2 max-h-[calc(100dvh-4rem)] w-max min-w-36 space-y-0.5 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden rounded-xl border border-zinc-200 bg-white p-1.5 shadow-xl dark:border-[#242936] dark:bg-[#141820]"
           onKeyDown={event => {
             const items = event.currentTarget.querySelectorAll('button');
             const index = Array.from(items).indexOf(event.target as HTMLButtonElement);
@@ -104,7 +104,7 @@ function HeaderDropdown<T extends string>({ name, label, value, options, onChang
                 onChange(id);
                 closeMenu();
               }}
-              className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-zinc-700 hover:bg-zinc-50 focus-visible:outline-offset-[-2px] aria-selected:bg-zinc-100 aria-selected:font-semibold aria-selected:text-zinc-950 dark:text-zinc-300 dark:hover:bg-[#191E29] dark:aria-selected:bg-[#1D2330] dark:aria-selected:text-zinc-50"
+              className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 [@media(max-height:400px)]:py-1 text-left text-xs font-medium text-zinc-700 hover:bg-zinc-50 focus-visible:outline-offset-[-2px] aria-selected:bg-zinc-100 aria-selected:font-semibold aria-selected:text-zinc-950 dark:text-zinc-300 dark:hover:bg-[#191E29] dark:aria-selected:bg-[#1D2330] dark:aria-selected:text-zinc-50"
             >
               {OptionIcon && <OptionIcon className="size-4" aria-hidden="true" />}
               <span className="flex-1">{label}</span>

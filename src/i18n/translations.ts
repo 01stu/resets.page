@@ -14,12 +14,12 @@ export const LOCALE_OPTIONS: {
   { id: 'en', label: 'EN', nativeLabel: 'English', shortCode: 'EN', htmlLang: 'en', ogLocale: 'en_US' },
   { id: 'zh', label: '中文', nativeLabel: '简体中文', shortCode: 'ZH', htmlLang: 'zh-Hans', ogLocale: 'zh_CN' },
   { id: 'zh-TW', label: '繁體中文', nativeLabel: '繁體中文', shortCode: 'TW', htmlLang: 'zh-Hant', ogLocale: 'zh_TW' },
+  { id: 'ru', label: 'Русский', nativeLabel: 'Русский', shortCode: 'RU', htmlLang: 'ru', ogLocale: 'ru_RU' },
   { id: 'ja', label: '日本語', nativeLabel: '日本語', shortCode: 'JA', htmlLang: 'ja', ogLocale: 'ja_JP' },
   { id: 'ko', label: '한국어', nativeLabel: '한국어', shortCode: 'KO', htmlLang: 'ko', ogLocale: 'ko_KR' },
   { id: 'fr', label: 'Français', nativeLabel: 'Français', shortCode: 'FR', htmlLang: 'fr', ogLocale: 'fr_FR' },
   { id: 'es', label: 'Español', nativeLabel: 'Español', shortCode: 'ES', htmlLang: 'es', ogLocale: 'es_ES' },
   { id: 'pt', label: 'Português', nativeLabel: 'Português', shortCode: 'PT', htmlLang: 'pt', ogLocale: 'pt_PT' },
-  { id: 'ru', label: 'Русский', nativeLabel: 'Русский', shortCode: 'RU', htmlLang: 'ru', ogLocale: 'ru_RU' },
 ];
 
 export const INTL_LOCALES: Record<Locale, string> = {
