@@ -23,9 +23,11 @@ export function resetDisplay(provider: AIProvider, latest: ResetEvent | null, an
   const newest = pending[0];
   const eventTime = latest?.completedAt ?? latest?.timestamp;
   const age = eventTime ? nowMs - Date.parse(eventTime) : Infinity;
-  // A newer execution takes visual priority without resolving unrelated plans.
+  // A single post can confirm a reset and schedule the next one at the same instant.
+  const samePost = latest?.executionStatus === 'completed' && newest?.status === 'scheduled' &&
+    !!latest.sourceUrl && latest.sourceUrl === newest.sourceUrl && Date.parse(newest.announcedAt) === Date.parse(eventTime!);
   const plan = newest && (!latest || (newest.resetType ?? 'regular') !== latest.type ||
-    Date.parse(newest.announcedAt) > Date.parse(eventTime!)) ? newest : undefined;
+    samePost || Date.parse(newest.announcedAt) > Date.parse(eventTime!)) ? newest : undefined;
   const progress = plan?.status === 'in_progress' || (!plan && latest?.executionStatus === 'in_progress' && age < DAY);
   const recent = !plan && latest?.executionStatus === 'completed' && age >= 0 && age < 60_000;
   const target = plan?.scheduledFor ? Date.parse(plan.scheduledFor) : NaN;

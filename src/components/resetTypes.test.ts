@@ -196,6 +196,23 @@ test('hero replaces the historical post with a countdown, then waits for confirm
   assert.match(renderHero({ ...vague, scheduledDate: 'invalid' }, 'en'), /Planned reset/);
 });
 
+test('a completion and next plan from the same post show the next deadline in overview and hero', () => {
+  const announcedAt = '2026-12-27T01:21:52.000Z';
+  const now = Date.parse('2026-12-27T02:00:00Z');
+  const scheduledFor = '2026-12-28T00:00:00.000Z';
+  const next = { ...plan, announcedAt, scheduledFor, id: 'next:original' };
+  const done = { ...events[0], id: 'original', timestamp: announcedAt, sourceUrl: plan.sourceUrl, executionStatus: 'completed' as const };
+  const display = resetDisplay(providersById.gemini, done, [next], now, 'en', 'source');
+  assert.equal(display.compact, 'By Dec 27, 4 PM');
+  assert.equal(display.timestamp, scheduledFor);
+  const hero = renderHero(next, 'en', now, [done]);
+  assert.match(hero, /22h 00m 00s/);
+  assert.match(hero, /Expected by Dec 27, 4:00 PM \(PST\)/);
+  assert.match(renderHero(next, 'zh', Date.parse(scheduledFor), [done]), /等待确认/);
+  assert.equal(resetDisplay(providersById.gemini, { ...done, sourceUrl: 'other' }, [next], now, 'en', 'source').plan, undefined);
+  assert.equal(resetDisplay(providersById.gemini, { ...done, timestamp: new Date(now).toISOString() }, [next], now, 'en', 'source').plan, undefined);
+});
+
 test('overview and hero prioritize newer execution updates and keep other providers separate', () => {
   const display = (event: ResetEvent | null, at = nowMs) =>
     resetDisplay(providersById.gemini, event, [plan], at, 'en', 'source');
