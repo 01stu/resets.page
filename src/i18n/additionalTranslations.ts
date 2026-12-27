@@ -4,7 +4,7 @@ export const NEW_TRANSLATIONS = {
   'zh-TW': {
     seo: {
       title: 'AI 額度重設追蹤與歷史紀錄 | Codex、Claude、Gemini、Grok',
-      description: '追蹤 Codex、Claude、Gemini 和 Grok 的公開額度重設公告，你也可以透過瀏覽器、Telegram、QQ 群組等管道訂閱通知。',
+      description: '追蹤 Codex、Claude、Gemini 和 Grok 的公開額度重設公告，你也可以透過瀏覽器、郵件、Telegram、QQ 等管道訂閱通知。',
     },
     nav: {
       overview: '總覽', heatmap: '熱力圖', history: '紀錄', faq: '問答', alerts: '訂閱',
@@ -83,7 +83,7 @@ export const NEW_TRANSLATIONS = {
   ko: {
     seo: {
       title: 'AI 한도 초기화 기록 | Codex, Claude, Gemini, Grok',
-      description: 'Codex, Claude, Gemini, Grok의 사용 한도 초기화에 관한 공개 공지를 확인하세요. 브라우저, Telegram, QQ 그룹 등에서 알림을 구독할 수도 있습니다.',
+      description: 'Codex, Claude, Gemini, Grok의 사용 한도 초기화에 관한 공개 공지를 확인하세요. 브라우저, 이메일, Telegram, QQ 등으로 알림을 받아볼 수도 있습니다.',
     },
     nav: {
       overview: '개요', heatmap: '히트맵', history: '기록', faq: 'FAQ', alerts: '알림',
@@ -162,7 +162,7 @@ export const NEW_TRANSLATIONS = {
   fr: {
     seo: {
       title: 'Suivi des quotas IA | Codex, Claude, Gemini et Grok',
-      description: 'Suivez les annonces publiques de réinitialisation des quotas de Codex, Claude, Gemini et Grok. Abonnez-vous aux alertes via votre navigateur, Telegram, les groupes QQ ou d’autres canaux.',
+      description: 'Suivez les annonces publiques de réinitialisation des quotas de Codex, Claude, Gemini et Grok. Abonnez-vous pour recevoir les alertes dans votre navigateur, par e-mail, sur Telegram, sur QQ ou via d’autres canaux.',
     },
     nav: {
       overview: 'Aperçu', heatmap: 'Carte', history: 'Historique', faq: 'FAQ', alerts: 'Alertes',
@@ -241,7 +241,7 @@ export const NEW_TRANSLATIONS = {
   es: {
     seo: {
       title: 'Historial de reinicios de IA | Codex, Claude, Gemini y Grok',
-      description: 'Sigue los anuncios públicos de reinicio de cuotas de Codex, Claude, Gemini y Grok. Suscríbete para recibir alertas en tu navegador, Telegram, grupos de QQ y otros canales.',
+      description: 'Sigue los anuncios públicos de reinicio de cuotas de Codex, Claude, Gemini y Grok. Suscríbete para recibir alertas en tu navegador, por correo electrónico, en Telegram, en QQ y por otros canales.',
     },
     nav: {
       overview: 'Resumen', heatmap: 'Mapa', history: 'Historial', faq: 'FAQ', alerts: 'Alertas',
@@ -320,7 +320,7 @@ export const NEW_TRANSLATIONS = {
   pt: {
     seo: {
       title: 'Histórico de reposições de IA | Codex, Claude, Gemini e Grok',
-      description: 'Acompanhe os anúncios públicos de reposição de quotas do Codex, Claude, Gemini e Grok. Inscreva-se para receber alertas pelo navegador, pelo Telegram, em grupos do QQ e por outros canais.',
+      description: 'Acompanhe os anúncios públicos de reposição de quotas do Codex, Claude, Gemini e Grok. Inscreva-se para receber alertas no navegador, por e-mail, no Telegram, no QQ e por outros canais.',
     },
     nav: {
       overview: 'Resumo', heatmap: 'Mapa', history: 'Histórico', faq: 'FAQ', alerts: 'Alertas',
@@ -399,7 +399,7 @@ export const NEW_TRANSLATIONS = {
   ru: {
     seo: {
       title: 'Сброс лимитов Codex, Claude, Gemini и Grok | Resets.Page',
-      description: 'Следите за объявлениями о сбросе лимитов Codex, Claude, Gemini и Grok. Получайте уведомления в браузере, по электронной почте, в Telegram или в группе QQ.',
+      description: 'Следите за объявлениями о сбросе лимитов Codex, Claude, Gemini и Grok. Получайте уведомления в браузере, по электронной почте, в Telegram, в QQ и по другим каналам.',
     },
     nav: {
       overview: 'Обзор', heatmap: 'Карта', history: 'История', faq: 'Вопросы', alerts: 'Уведомления',
