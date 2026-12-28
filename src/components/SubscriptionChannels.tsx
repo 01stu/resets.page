@@ -1,10 +1,11 @@
-import { Bell, Hash, Mail, MessageSquare, Send, Users } from 'lucide-react';
+import { Bell, ExternalLink, Hash, Mail, MessageSquare, Send, Users } from 'lucide-react';
 import { TRANSLATIONS } from '../i18n/translations';
 import type { Locale, SubscriptionDialogChannel, SubscriptionOption } from '../types/monitor';
 
-const CHANNEL_BUTTONS: { channel: SubscriptionOption; Icon: typeof Bell }[] = [
+const CHANNEL_BUTTONS: { channel: SubscriptionOption | 'x'; Icon: typeof Bell }[] = [
   { channel: 'browser', Icon: Bell },
   { channel: 'email', Icon: Mail },
+  { channel: 'x', Icon: ExternalLink },
   { channel: 'telegram', Icon: Send },
   { channel: 'qq', Icon: Users },
   { channel: 'feishu', Icon: Send },
@@ -13,6 +14,7 @@ const CHANNEL_BUTTONS: { channel: SubscriptionOption; Icon: typeof Bell }[] = [
 ];
 
 interface SubscriptionChannelsProps {
+  xUsername?: string;
   locale: Locale;
   onOpen: (channel: SubscriptionDialogChannel) => void;
   variant: 'toolbar' | 'dialog';
@@ -22,12 +24,13 @@ interface SubscriptionChannelsProps {
 }
 
 export function SubscriptionChannels({
-  locale, onOpen, variant, activeBrowserCount = 0, activeEmailCount = 0, selected = 'browser',
+  locale, onOpen, variant, xUsername, activeBrowserCount = 0, activeEmailCount = 0, selected = 'browser',
 }: SubscriptionChannelsProps) {
   const labels = TRANSLATIONS[locale].hero.channels;
   const inDialog = variant === 'dialog';
 
   return CHANNEL_BUTTONS.map(({ channel, Icon }) => {
+    if (channel === 'x' && (!xUsername || !/^\w{1,15}$/.test(xUsername))) return null;
     const current = channel === selected;
     const count = channel === 'browser' ? activeBrowserCount : channel === 'email' ? activeEmailCount : 0;
     const className = inDialog
@@ -44,18 +47,20 @@ export function SubscriptionChannels({
     const label = (
       <>
         <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-        <span>{labels[channel]}</span>
+        <span>{channel === 'x' ? 'X' : labels[channel]}</span>
         {count > 0 && <span className="font-mono-tabular opacity-80">({count})</span>}
       </>
     );
 
-    if (channel === 'telegram') {
+    if (channel === 'telegram' || channel === 'x') {
       return (
         <a
           key={channel}
-          href="https://t.me/+OLc0kUFNOe4wNWQ1"
+          href={channel === 'x' ? `https://x.com/${xUsername}` : 'https://t.me/+OLc0kUFNOe4wNWQ1'}
           target="_blank"
           rel="noopener noreferrer"
+          title={channel === 'x' ? `X · @${xUsername}` : undefined}
+          aria-label={channel === 'x' ? `X · @${xUsername}` : undefined}
           className={className}
         >
           {label}

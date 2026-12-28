@@ -20,6 +20,7 @@ import { browserPushPermission } from '../services/browserPush';
 import { monitorApi } from '../services/monitorApi';
 
 interface SubscriptionModalProps {
+  xUsername?: string;
   emailToken?: string;
   onEmailChange?: () => void;
   locale: Locale;
@@ -81,7 +82,7 @@ export function SubscriptionModal(props: SubscriptionModalProps) {
           <div className="px-6 pt-5">
             <span className="block text-xs font-medium text-zinc-700 dark:text-zinc-300">{t.channelLabel}</span>
             <div role="group" aria-label={t.channelLabel} className="mt-2 grid grid-cols-2 gap-1.5 rounded-lg border border-zinc-200/90 bg-zinc-100/70 p-1 sm:grid-cols-4 dark:border-[#242936] dark:bg-[#0D1016]">
-              <SubscriptionChannels variant="dialog" locale={locale} selected={channel} onOpen={props.onChangeChannel} />
+              <SubscriptionChannels variant="dialog" locale={locale} xUsername={props.xUsername} selected={channel} onOpen={props.onChangeChannel} />
             </div>
           </div>
         )}

@@ -82,6 +82,7 @@ export default function App() {
   const [isLocalMode, setIsLocalMode] = useState(false);
   const [codexSync, setCodexSync] = useState<MonitorSnapshot['codexSync']>();
   const [monitorSync, setMonitorSync] = useState<MonitorSnapshot['monitorSync']>();
+  const [xUsername, setXUsername] = useState<string>();
   const [announcements, setAnnouncements] = useState<NonNullable<MonitorSnapshot['announcements']>>([]);
   const [refreshFailed, setRefreshFailed] = useState(false);
   const snapshotPending = useRef(false);
@@ -189,6 +190,7 @@ export default function App() {
     setIsLocalMode(snapshot.dataSource === 'local-adapter');
     setCodexSync(snapshot.codexSync);
     setMonitorSync(snapshot.monitorSync);
+    setXUsername(snapshot.xUsername);
     setAnnouncements(snapshot.announcements ?? []);
     setNowMs(Date.now());
   }, [resource]);
@@ -464,6 +466,7 @@ export default function App() {
                   <CodexStatusPanel status={codexSync} locale={locale} nowMs={nowMs} />
                 )}
                 <LatestResetHero
+                  xUsername={xUsername}
                   locale={locale}
                   provider={selectedProvider}
                   stats={selectedStats}
@@ -515,6 +518,7 @@ export default function App() {
 
       {subModalChannel && (
         <SubscriptionModal
+          xUsername={xUsername}
           locale={locale}
           emailToken={emailToken}
           onEmailChange={() => { interactionVersion.current++; void loadSnapshot('auto'); }}

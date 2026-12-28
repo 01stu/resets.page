@@ -7,13 +7,25 @@ import { SubscriptionModal } from './SubscriptionModal';
 import { defaultEmailPreferences } from './EmailSubscriptionForm';
 import type { SubscriptionDialogChannel } from '../types/monitor';
 
-function renderDialog(channel: SubscriptionDialogChannel) {
+function renderDialog(channel: SubscriptionDialogChannel, xUsername?: string) {
   return renderToStaticMarkup(createElement(SubscriptionModal, {
-    locale: 'zh', channel, providers: [], subscriptions: [],
+    locale: 'zh', channel, providers: [], subscriptions: [], xUsername,
     onClose() {}, onChangeChannel() {},
     async onCreateSubscription() {}, async onDeleteSubscription() {}, async onTestBrowserPush() {},
   }));
 }
+
+test('only a configured X handle adds an external link to both channel lists', () => {
+  const toolbar = renderToStaticMarkup(createElement(SubscriptionChannels, {
+    locale: 'en', variant: 'toolbar', xUsername: 'reset_alerts', onOpen() {},
+  }));
+  for (const html of [toolbar, renderDialog('browser', 'reset_alerts')]) {
+    assert.match(html, /href="https:\/\/x.com\/reset_alerts" target="_blank" rel="noopener noreferrer"[^>]*aria-label="X · @reset_alerts"/);
+  }
+  for (const invalid of [undefined, '', 'user/other', 'https://example.com']) {
+    assert.doesNotMatch(renderDialog('browser', invalid), /href="https:\/\/x\.com\//);
+  }
+});
 
 test('toolbar and subscription dialog link to the same Telegram channel in a new tab', () => {
   const toolbar = renderToStaticMarkup(createElement(SubscriptionChannels, {

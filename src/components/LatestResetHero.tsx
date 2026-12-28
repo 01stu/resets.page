@@ -25,6 +25,7 @@ import { ProviderDataBadge } from './ProviderDataBadge';
 import { DATA_LABELS } from '../i18n/dataLabels';
 
 interface LatestResetHeroProps {
+  xUsername?: string;
   locale: Locale;
   provider: AIProvider;
   stats: ProviderStats;
@@ -64,6 +65,7 @@ function announcementBody(plan: ResetAnnouncement, locale: Locale) {
 }
 
 export function LatestResetHero({
+  xUsername,
   locale,
   provider,
   stats,
@@ -113,6 +115,7 @@ export function LatestResetHero({
             {t.resetAlerts}
           </span>
           <SubscriptionChannels
+            xUsername={xUsername}
             variant="toolbar"
             locale={locale}
             activeBrowserCount={activeBrowserCount}

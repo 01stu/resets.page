@@ -131,6 +131,7 @@ export interface CreateSubscriptionPayload {
 }
 
 export interface MonitorSnapshot {
+  xUsername?: string;
   providers: AIProvider[];
   events: ResetEvent[];
   subscriptions: AlertSubscription[];
