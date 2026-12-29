@@ -7,7 +7,7 @@ import {
 import { BrandLogo } from './components/BrandLogo';
 import { AdminEmail } from './components/AdminEmail';
 import { ProviderIcon } from './components/ProviderIcons';
-import { filters, firstPage, login, logout, readArchive, type ArchivePage, type Post } from './services/adminApi';
+import { filters, firstPage, isQueued, login, logout, readArchive, retryAnalysis, type ArchivePage, type Post } from './services/adminApi';
 import './index.css';
 
 const button = 'inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm font-medium shadow-xs hover:bg-zinc-50 disabled:cursor-default disabled:opacity-50';
@@ -83,8 +83,13 @@ function Verdict({ post }: { post: Post }) {
   </span>;
 }
 
-function Tweet({ post, company }: { post: Post; company: string }) {
+function Tweet({ post, company, busy, onRetry }: {
+  post: Post; company: string; busy: boolean; onRetry: (id: string) => Promise<void>;
+}) {
   const { result } = post;
+  const [sending, setSending] = useState(false);
+  const queued = isQueued(post);
+  const processing = post.state === 'processing';
   const link = 'inline-flex items-center gap-1 font-medium text-orange-800 hover:underline';
   return <details className="group border-b border-zinc-100 text-sm [overflow-wrap:anywhere] open:bg-orange-50/30">
     <summary className={`relative flex cursor-pointer list-none flex-col gap-3 px-5 py-5 hover:bg-zinc-50/70 [&::-webkit-details-marker]:hidden ${columns}`}>
@@ -99,7 +104,19 @@ function Tweet({ post, company }: { post: Post; company: string }) {
       <span className="line-clamp-3 whitespace-pre-line text-zinc-800 leading-6 group-open:line-clamp-none" dir="auto">
         {post.text || '（无文字内容）'}
       </span>
-      <Verdict post={post} />
+      <span className="flex flex-wrap items-center gap-2 lg:flex-col lg:items-start">
+        <Verdict post={post} />
+        {!result && <button type="button" disabled={busy || sending || queued || processing}
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-orange-200 bg-white px-2 py-1 text-xs font-medium text-orange-800 hover:bg-orange-50 disabled:cursor-default disabled:border-zinc-200 disabled:text-zinc-500"
+          onClick={async event => {
+            event.preventDefault();
+            setSending(true);
+            try { await onRetry(post.id); } finally { setSending(false); }
+          }}>
+          <RefreshCw size={13} className={sending || processing ? 'animate-spin' : ''} />
+          {sending ? '提交中…' : processing ? '分析中…' : queued ? '已排队' : '重试'}
+        </button>}
+      </span>
       <span className="line-clamp-3 text-zinc-600 leading-6 group-open:line-clamp-none">
         {result?.summary || result?.reason || post.lastError || <span className="hidden text-zinc-400 lg:inline">—</span>}
       </span>
@@ -110,7 +127,7 @@ function Tweet({ post, company }: { post: Post; company: string }) {
       {result?.reason && <p><b>判断理由　</b>{result.reason}</p>}
       {result?.evidence && <p><b>{result.evidence_source === 'quote' ? '引用帖证据' : '原文证据'}　</b>“{result.evidence}”</p>}
       {result && <p><b>涉及产品　</b>{result.product || '未明确'}　<b>适用套餐　</b>{result.affected_plans.join('、') || '未明确'}</p>}
-      {post.nextRetryAt && <p>下次重试时间　{time(post.nextRetryAt)}</p>}
+      {post.nextRetryAt && !queued && <p>下次重试时间　{time(post.nextRetryAt)}</p>}
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-zinc-500">
         <a className={link} href={post.url} target="_blank" rel="noreferrer">查看原帖 <ArrowUpRight size={14} /></a>
         {post.quotedTweetId && <a className={link} href={`https://x.com/i/status/${post.quotedTweetId}`} target="_blank" rel="noreferrer">查看引用帖 <ArrowUpRight size={14} /></a>}
@@ -128,9 +145,11 @@ function Admin() {
   const [query, setQuery] = useState(firstPage);
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
   async function run(action: () => Promise<void>) {
     setBusy(true);
     setError('');
+    setNotice('');
     try { await action(); }
     catch (cause) {
       setError(cause instanceof Error && !(cause instanceof TypeError || cause instanceof DOMException)
@@ -151,6 +170,22 @@ function Admin() {
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
   useEffect(() => { void run(() => load(firstPage)); }, []);
+  useEffect(() => {
+    if (busy || email || !page?.data.some(post => isQueued(post) || post.state === 'processing')) return;
+    let cancelled = false;
+    const timer = window.setTimeout(async () => {
+      try {
+        const updated = await readArchive(query);
+        if (cancelled) return;
+        setPage(updated);
+        if (!updated) setError('登录已过期，请重新输入密码。');
+        setNotice('');
+      } catch {
+        if (!cancelled) setError('自动更新失败，请刷新查看分析状态。');
+      }
+    }, 10000);
+    return () => { cancelled = true; window.clearTimeout(timer); };
+  }, [page, query, busy, email]);
   if (page === undefined && busy) return <p className="mt-32 text-center text-sm text-zinc-500">正在检查登录状态…</p>;
   if (!page) return <Login busy={busy} error={error} onLogin={password => run(() => load(firstPage, password))} />;
 
@@ -158,6 +193,14 @@ function Admin() {
   const { provider, filter, cursors } = query;
   const tabs = [{ id: '' as const, company: '全部厂商', total: providers.reduce((n, p) => n + p.total, 0) }, ...providers];
   const navigate = (next: typeof query) => run(() => load(next));
+  const retry = (id: string) => run(async () => {
+    const state = await retryAnalysis(id);
+    const updated = state && await readArchive(query);
+    setPage(updated);
+    if (!updated) setError('登录已过期，请重新输入密码。');
+    else setNotice(state === 'queued' ? '已优先排队，等待下一轮分析。'
+      : state === 'processing' ? '这条推文正在分析中。' : '这条推文已有分析结果。');
+  });
   return <>
     <header className="border-b border-zinc-200 bg-white">
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-8">
@@ -208,10 +251,12 @@ function Admin() {
           </label>
         </div>
         {error && <p role="alert" className="px-5 pb-4 text-sm text-red-700">{error}</p>}
+        {notice && <p role="status" className="px-5 pb-4 text-sm text-emerald-800">{notice}</p>}
         <div className={`hidden border-y border-zinc-200 bg-zinc-50 px-5 py-3 text-xs font-medium text-zinc-500 ${columns}`}>
           <span>厂商 / 发布时间</span><span>推文原文</span><span>Reset 判定</span><span>分析摘要</span>
         </div>
-        {data.map(post => <Tweet key={post.id} post={post} company={providers.find(p => p.id === post.providerId)?.company ?? post.providerId} />)}
+        {data.map(post => <Tweet key={post.id} post={post} busy={busy} onRetry={retry}
+          company={providers.find(p => p.id === post.providerId)?.company ?? post.providerId} />)}
         {!data.length && <div className="grid justify-items-center gap-3 py-20 text-sm text-zinc-500">
           <Inbox size={28} />{filter ? '没有符合筛选条件的推文' : '暂无归档推文'}
           {filter && <button className={button} onClick={() => navigate({ ...firstPage, provider })} disabled={busy}>清除分析筛选</button>}

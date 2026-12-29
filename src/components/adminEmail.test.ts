@@ -3,7 +3,24 @@ import test from 'node:test';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Batches, Quota, Subscribers } from './AdminEmail';
-import { readEmailReport, readEmailSubscribers } from '../services/adminApi';
+import { isQueued, readEmailReport, readEmailSubscribers, retryAnalysis } from '../services/adminApi';
+
+test('admin analysis retry keeps tweet IDs intact and handles auth and configuration failures', async t => {
+  const id = '2137685978311720999';
+  const responses = [Response.json({ state: 'queued' }, { status: 202 }), new Response(null, { status: 401 }),
+    new Response(null, { status: 409 })];
+  const calls = t.mock.method(globalThis, 'fetch', async () => responses.shift()!);
+  assert.equal(await retryAnalysis(id), 'queued');
+  const [url, init] = calls.mock.calls[0].arguments;
+  assert.equal(url, '/api/admin/analysis/retry');
+  assert.equal(init?.method, 'POST');
+  assert.equal(init?.credentials, 'include');
+  assert.equal(init?.body, JSON.stringify({ id }));
+  assert.equal(await retryAnalysis(id), null);
+  await assert.rejects(retryAnalysis(id), /LLM 分析未启用/);
+  assert.ok(isQueued({ state: 'pending', nextRetryAt: '2026-12-29T00:00:00Z' }));
+  assert.ok(!isQueued({ state: 'retry', nextRetryAt: '2026-12-29T00:00:00Z' }));
+});
 
 test('budget alerts show remaining or excess, daily limit and incomplete coverage', () => {
   const quota = {

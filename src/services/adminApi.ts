@@ -48,6 +48,7 @@ async function call(path: string, init: RequestInit = {}) {
     credentials: 'include', cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(15000), ...init,
   });
   if (response.status === 429) throw new Error('尝试次数过多，请一分钟后再试。');
+  if (response.status === 409 && path === 'admin/analysis/retry') throw new Error('LLM 分析未启用或配置不完整。');
   if (response.status === 503) throw new Error('后台尚未配置管理密码，请检查后端 ADMIN_PASSWORD。');
   if (!response.ok && response.status !== 401) throw new Error('服务暂时不可用，请稍后重试。');
   return response;
@@ -61,6 +62,17 @@ export async function login(password: string) {
 }
 
 export const logout = () => call('admin/session', { method: 'DELETE' });
+
+export async function retryAnalysis(id: string): Promise<'queued' | 'processing' | 'done' | null> {
+  const response = await call('admin/analysis/retry', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }),
+  });
+  return response.status === 401 ? null : (await response.json()).state;
+}
+
+export function isQueued(post: Pick<Post, 'state' | 'nextRetryAt'>) {
+  return post.state === 'pending' && !!post.nextRetryAt;
+}
 
 export async function readArchive({ provider, filter, cursors }: typeof firstPage): Promise<ArchivePage | null> {
   const query = new URLSearchParams({ limit: '20' });
