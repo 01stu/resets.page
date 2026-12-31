@@ -354,10 +354,10 @@ export interface EventFilterOptions {
   query: string;
 }
 
-export function filterResetEvents(
-  events: ResetEvent[],
+export function filterResetEvents<T extends ResetEvent>(
+  events: T[],
   options: EventFilterOptions
-): ResetEvent[] {
+): T[] {
   const normalizedQuery = options.query.trim().toLowerCase();
 
   return [...events]

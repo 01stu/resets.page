@@ -150,13 +150,46 @@ test('community observations stay unquoted in the hero and history', () => {
   assert.match(history, />Usage cleared<\/p>/);
 });
 
-test('announcements use a single pair of quotes, including additional posts', () => {
+test('the hero keeps the latest announcement and history lists older posts by publication time', () => {
   const first = { ...plan, textI18n: undefined, text: '“First post”' };
-  const other = { ...first, id: 'other', announcedAt: new Date(nowMs - 2000).toISOString(), text: '"Second post"' };
+  const other = { ...first, id: 'other', sourceUrl: 'https://x.com/test/status/2',
+    announcedAt: new Date(nowMs - 2000).toISOString(), text: '"Second post"' };
   const hero = renderHero([first, other], 'en');
-  assert.match(visibleText(hero), /“First post”.* · “Second post”/s);
-  assert.equal(visibleText(hero).match(/[“”]/g)?.length, 4);
+  assert.match(visibleText(hero), /“First post”/);
+  assert.doesNotMatch(hero, /Second post|Other announcements|<details/);
+  const history = renderToStaticMarkup(createElement(EventHistoryTable, {
+    ...props, locale: 'en', announcements: [other, first], featuredPlanId: first.id,
+  }));
+  assert.doesNotMatch(history, /First post/);
+  assert.match(history, /<span>Gemini reset<\/span><span class="[^"]*rounded-md[^"]*">Planned reset<\/span>/);
+  assert.match(visibleText(history), /Gemini resetPlanned reset“Second post”[\s\S]*Manual reset opportunity issued/);
+  assert.match(history, /text-zinc-400 dark:text-zinc-500[^"]*">“<\/span>Second post/);
+  assert.equal(history.match(/data-reset-type="regular"/g)?.length, 1);
+  assert.ok(history.includes(`dateTime="${other.announcedAt}"`));
+  assert.ok(history.includes(`href="${other.sourceUrl}"`));
+  assert.equal(visibleText(history).match(/[“”]/g)?.length, 2);
   assert.doesNotMatch(visibleText(renderHero({ ...first, text: ' ' }, 'en')), /“\s*”/);
+});
+
+test('history filters plans by platform, uses translated text and keeps combined posts in one row', () => {
+  const done = { ...events[0], sourceType: 'x_post' as const, sourceUrl: 'https://x.com/test/status/4' };
+  const combined = { ...plan, id: 'next:immediate', sourceUrl: done.sourceUrl };
+  const other = { ...plan, id: 'other', sourceUrl: 'https://x.com/test/status/5', providerId: 'claude' as const };
+  const history = renderToStaticMarkup(createElement(EventHistoryTable, {
+    ...props, allEvents: [done], initialScope: 'current', announcements: [combined, other, plan],
+  }));
+  assert.equal(history.split(done.sourceUrl).length - 1, 1);
+  assert.ok(!history.includes(other.sourceUrl));
+  assert.match(visibleText(history), /Gemini 额度重置计划重置“明天发放机会。”/);
+  assert.equal(history.match(/data-reset-type="regular"/g)?.length, 1);
+});
+
+test('scheduled manual resets retain both the planned and manual badges', () => {
+  const history = renderToStaticMarkup(createElement(EventHistoryTable, {
+    ...props, allEvents: [], announcements: [{ ...plan, resetType: 'banked' }],
+  }));
+  assert.match(visibleText(history), /Gemini 额度重置计划重置手动重置“明天发放机会。”/);
+  assert.doesNotMatch(history, /data-reset-type="regular"/);
 });
 
 test('planned reset keeps one source link below the post without previous reset or deadline labels', () => {
@@ -194,6 +227,17 @@ test('hero replaces the historical post with a countdown, then waits for confirm
   const vague = { ...plan, scheduledFor: null, scheduleType: 'approximate' as const };
   assert.match(renderHero({ ...vague, scheduledDate: '2026-12-14' }, 'en'), /Reset expected tomorrow/);
   assert.match(renderHero({ ...vague, scheduledDate: 'invalid' }, 'en'), /Planned reset/);
+});
+
+test('an estimated repeat shows a labelled countdown and waits for confirmation after the estimate', () => {
+  const repeat = { ...plan, scheduleType: 'approximate' as const, scheduledFor: '2026-12-30T00:00:00.000Z' };
+  const target = Date.parse(repeat.scheduledFor);
+  const display = resetDisplay(providersById.gemini, null, [repeat], target - 60000, 'zh', 'source');
+  assert.match(display.exact, /预计重置时间/);
+  assert.match(display.compact!, /^≈ /);
+  assert.equal(display.countdown, target);
+  assert.match(renderHero(repeat, 'en', target - 60000, []), /Estimated for/);
+  assert.match(renderHero(repeat, 'en', target, []), /Awaiting confirmation/);
 });
 
 test('a completion and next plan from the same post show the next deadline in overview and hero', () => {

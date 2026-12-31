@@ -498,6 +498,8 @@ export default function App() {
 
                 <EventHistoryTable
                   key={`history-${page}`}
+                  announcements={announcements}
+                  featuredPlanId={displays[selectedProvider.id].plan?.id}
                   initialScope={page ? 'current' : 'all'}
                   locale={locale}
                   selectedProvider={selectedProvider}

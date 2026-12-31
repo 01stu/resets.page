@@ -31,7 +31,8 @@ export function resetDisplay(provider: AIProvider, latest: ResetEvent | null, an
   const progress = plan?.status === 'in_progress' || (!plan && latest?.executionStatus === 'in_progress' && age < DAY);
   const recent = !plan && latest?.executionStatus === 'completed' && age >= 0 && age < 60_000;
   const target = plan?.scheduledFor ? Date.parse(plan.scheduledFor) : NaN;
-  const timed = !progress && Number.isFinite(target) && plan?.scheduleType !== 'approximate';
+  const timed = !progress && Number.isFinite(target);
+  const estimated = plan?.scheduleType === 'approximate';
   const waiting = !!plan && !progress && (timed ? target <= nowMs : nowMs - Date.parse(plan.announcedAt) >= DAY);
   const deadline = plan?.scheduleType === 'deadline';
   const zone = plan?.scheduledTimeZone && zoneLabels[plan.scheduledTimeZone]
@@ -45,7 +46,7 @@ export function resetDisplay(provider: AIProvider, latest: ResetEvent | null, an
     : latest ? formatRelativeDuration(recent ? eventTime! : latest.timestamp, nowMs, locale) : null;
   const timestamp = timed ? plan!.scheduledFor! : plan?.announcedAt ?? (recent ? eventTime : latest?.timestamp);
   const formatted = timestamp ? formatTimestampForZone(timestamp, mode, zone, zoneLabel, locale) : '--';
-  const exact = timed ? (deadline ? t.expected : t.at).replace('{time}', formatted)
+  const exact = timed ? (estimated ? t.estimated : deadline ? t.expected : t.at).replace('{time}', formatted)
     : plan ? `${t.announced} · ${formatted}` : formatted;
   let compact = waiting ? t.pending : primary;
   if (timed && !waiting) {
@@ -55,11 +56,11 @@ export function resetDisplay(provider: AIProvider, latest: ResetEvent | null, an
       minute: locale === 'en' && (mode === 'source' ? target % 3_600_000 === 0 : !new Date(target).getMinutes())
         ? undefined : '2-digit', hour12: locale === 'en',
     }).format(target);
-    compact = deadline ? t.by.replace('{time}', date) : date;
+    compact = estimated ? `≈ ${date}` : deadline ? t.by.replace('{time}', date) : date;
   }
   const color = progress ? 'text-blue-700 dark:text-blue-300' : plan ? 'text-amber-800 dark:text-[#ffbc70]'
     : recent ? 'text-emerald-700 dark:text-emerald-400' : 'text-zinc-950 dark:text-zinc-50';
-  return { plan, others: pending.filter(a => a !== plan), primary, compact, exact, timestamp, zoneLabel,
+  return { plan, primary, compact, exact, timestamp, zoneLabel,
     progress, waiting, deadline, color, countdown: timed && !waiting ? target : null };
 }
 

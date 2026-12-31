@@ -260,15 +260,6 @@ export function LatestResetHero({
               {plan || latest?.sourceType === 'x_post' ? <PostQuote planned={!!plan}>{body}</PostQuote> : body}
             </p>}
             {sourceLink && <div className="flex justify-end">{sourceLink}</div>}
-            {display.others.length > 0 && (
-              <details className="mt-3 space-y-2 text-xs text-zinc-600 dark:text-zinc-300">
-                <summary className="cursor-pointer">{labels.more} ({display.others.length})</summary>
-                {display.others.map(item => <p key={item.id} className="break-words">
-                  <a className="underline" href={item.sourceUrl} target="_blank" rel="noreferrer">{item.product} ↗</a>
-                  {' · '}<PostQuote planned>{announcementBody(item, locale)}</PostQuote>
-                </p>)}
-              </details>
-            )}
           </div>
         </div>
 
